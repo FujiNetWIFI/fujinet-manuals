@@ -532,6 +532,9 @@ The cartridge carries #strong[HDB-DOS], a faithful extension of Tandy's
 Disk Extended Color BASIC. Everything you (or your books and magazines)
 know about disk BASIC still works: #tt("DIR"), #tt("LOAD"), #tt("RUN"),
 #tt("SAVE"), and friends. Chapter 6 covers the few pleasant differences.
+Cartridges with the #strong[FUJI-DOS] ROM add FujiNet commands of their
+own, such as #tt("CONFIG"), #tt("TIME$") and network files; they are
+the subject of Chapter 7.
 
 #v(4pt)
 #gbar
@@ -672,7 +675,8 @@ things happen, in quick succession:
   ..range(10).map(_ => vrow(N(rp(" ", 32))))
 )
 #figcap("5", [The power-up message. Wording varies with your model and
-switch setting.])
+switch setting; a FUJI-DOS ROM says #tt("FUJI-DOS 1.0") instead of
+#tt("HDB-DOS 1.5").])
 
 2. The FujiNet splash screen appears while CONFIG comes over the serial
   cable:
@@ -985,7 +989,7 @@ press #key("ENTER"):
   vrow(I(vleft), N(" ../ "), I("UP"), N("/"), I("DN"), N(" MOVE "), I(vup + "UP"), N("/"), I(vup + "DN"), N(" PAGE" + rp(" ", 3))),
   vrow(I("ENTER"), N(" OR "), I("BREAK"), N(" "), I("F"), N("ILTER "), I("N"), N("EW "), I("C"), N("OPY  ")))
 #figcap("12", [The community's CoCo shelf — programs written for the
-FujiNet (Chapter 7).])
+FujiNet (Chapter 8).])
 
 CONFIG asks which drive slot the disk should go in, and shows the file's
 details while you decide:
@@ -1274,7 +1278,7 @@ one-disk image it just answers #tt("?IO ERROR").
   par[Press the Computer's RESET button (right rear corner of the case),
   then type #tt("DOS") #key("ENTER"). The FujiNet serves CONFIG again,
   with your drives just as you left them. (Powering off and on works
-  too.)]
+  too. With the FUJI-DOS ROM, just type #tt("CONFIG"), Chapter 7.)]
 })
 
 #colbreak()
@@ -1386,6 +1390,252 @@ about HDB-DOS itself, that manual is the authority.]
 #v(4pt)
 #gbar
 ]
+
+// ============================================================
+// FUJI-DOS COMMANDS
+// ============================================================
+#chapter("FUJI-DOS Commands", subs: ("Is It FUJI-DOS?", "Back to CONFIG",
+  "Asking the FujiNet", "String Helpers", "Disks and Printer",
+  "QR Codes and Speed", "Network Files"))
+#ix("FUJI-DOS")
+
+// one command and what it does
+#let cmd(c, d) = par(tt(c) + h(10pt) + text(size: 8.6pt)[— #d])
+
+#cols2[
+The commands in this chapter are not part of HDB-DOS. They belong to the
+#strong[FUJI-DOS ROM], the disk ROM that Rich Stephens built for the
+FujiNet by adding FujiNet commands to HDB-DOS. Everything in Chapter 6
+still works exactly as written; FUJI-DOS simply knows more words.
+
+#sect[Is It FUJI-DOS?]
+
+
+Look at the power-up message (Figure 5). A FUJI-DOS ROM names itself on
+the last line:
+
+#block(inset: (left: 0.2in), tt("FUJI-DOS 1.0"))
+
+If yours says #tt("HDB-DOS 1.5") instead, you have the plain HDB-DOS
+ROM, and every command below will answer #tt("?SN ERROR"). The FujiNet
+still works; you just cannot use these words. FUJI-DOS runs on the
+Color Computer 2 and 3.
+
+#ybox(title: [NOTE])[CoCo 3 BASIC has almost no free command tokens, so
+FUJI-DOS commands are plain words. They are reserved like any BASIC
+keyword: #tt("CONFIG=1") is a syntax error, not an assignment, and so is
+#tt("TIME$=\"12:00:00\"").]
+
+#sect[Back to CONFIG]
+#ix("CONFIG command", "LOBBY command")
+
+Chapter 6 told you to press RESET and type #tt("DOS"). With FUJI-DOS
+there is a shorter road:
+
+#block(inset: (left: 0.2in), {
+  cmd("CONFIG", [put the FujiNet CONFIG disk back in drive 0 and reboot
+  into CONFIG])
+  cmd("LOBBY", [put the game lobby disk in drive 0 and reboot into the
+  Lobby])
+})
+
+#colbreak()
+
+#sect[Asking the FujiNet]
+#ix("TIME$ and DATE$")
+
+The FujiNet keeps the time, knows its own address, and can make up
+numbers. Ask it by name, anywhere a string is allowed:
+
+#block(inset: (left: 0.2in), {
+  cmd("TIME$", [the time as #tt("HH:MM:SS"), 24-hour])
+  cmd("DATE$", [the date as #tt("YYYY-MM-DD")])
+  cmd("IP$", [the FujiNet's IP address])
+  cmd("GUID$", [a new random GUID, 36 lowercase characters])
+})
+
+Each gives #tt("\"\"") if the FujiNet does not answer (and #tt("IP$")
+gives it if there is no address yet). You can read them but not set
+them.
+
+#sect[String Helpers]
+#ix("String functions")
+
+#block(inset: (left: 0.2in), {
+  cmd("UCASE$(S$)", [#tt("S$") with a--z in capitals])
+  cmd("LCASE$(S$)", [#tt("S$") with A--Z in lowercase])
+  cmd("TRIM$(S$)", [#tt("S$") without the spaces and control characters
+  at its ends])
+  cmd("URLENCODE$(S$)", [#tt("S$") ready for a web address: everything
+  but letters, digits and #tt("- . _ ~") becomes #tt("%XX")])
+  cmd("FIELD$(S$,N,D$)", [piece #tt("N") (1--255) of #tt("S$"), split at
+  each #tt("D$"); #tt("\"\"") if there are fewer])
+})
+
+For example, #tt("FIELD$(\"A,B,C\",2,\",\")") is #tt("B"). If
+#tt("URLENCODE$") would give more than 255 characters you get a
+#tt("?LS ERROR").
+
+#sect[Disks and Printer]
+#ix("BACKUP # and DSKINI #", "Printer")
+
+These work on the images in the FujiNet's drive slots, not on the
+floppies Disk BASIC knew. A #tt("#") in front of the slot number tells
+FUJI-DOS which kind you mean; without it, #tt("BACKUP") and
+#tt("DSKINI") are Disk BASIC's own.
+
+#block(inset: (left: 0.2in), {
+  cmd("BACKUP #1 TO #2", [copy the image in slot 1 to the root of the SD
+  card, keeping its name, and mount the copy in slot 2])
+  cmd("DSKINI #1,\"NEW\"", [make blank #tt("NEW.DSK") on the SD card and
+  mount it in slot 1])
+  cmd("COPY \"GAME:#1\" TO \"GAME:#2\"", [copy a file from the disk in
+  slot 1 to the disk in slot 2])
+  cmd("COPY \"GAME:#1\" TO #2", [the same, keeping the name])
+})
+
+Slots are 0 to 3 here. In #tt("COPY"), #tt(":#1") means the first disk
+of the image in slot 1; a name without it is on the current drive, as
+before. #tt("BACKUP") and #tt("DSKINI") answer #tt("?AE ERROR") if the
+file is already on the card.
+
+#block(inset: (left: 0.2in), {
+  cmd("FPRINT ON", [send #tt("PRINT #-2") and #tt("LLIST") to the
+  FujiNet's printer])
+  cmd("FPRINT OFF", [back to the serial port])
+})
+
+Fetch the printout from the Printer page of the web control panel
+(Chapter 5). Each download starts a new one.
+
+#sect[QR Codes and Speed]
+#ix("QR codes", "CPUSPEED")
+
+#block(inset: (left: 0.2in), {
+  cmd("QRCODE \"TEXT\"", [draw the text as a QR code, centered on the
+  32-column screen])
+  cmd("QRCODE @200,\"TEXT\"", [with its top left at #tt("PRINT @") position
+  200])
+  cmd("CPUSPEED", [print a CoCo 3's CPU speed])
+  cmd("CPUSPEED HI", [set it high (#tt("LO") sets it low)])
+})
+
+The code is drawn black on buff with no border, so type #tt("CLS 5")
+first. It is 21, 25 or 29 characters wide, whichever is the smallest
+that holds your text: up to 17, 32 or 53 characters (more if it is all
+capitals and digits). Longer text gives #tt("?LS ERROR"); #tt("WIDTH 40")
+and #tt("WIDTH 80") give #tt("?HP ERROR"). Disk access over the FujiNet
+sets a CoCo 3 back to #tt("HI"); a CoCo 2 is always #tt("LO").
+
+#colbreak()
+
+#sect[Network Files]
+#ix("Network files")
+
+A file name that starts with #tt("N:") opens the network instead of a
+disk. Use it on an ordinary file number, with #tt("PRINT #"),
+#tt("INPUT #"), #tt("LINE INPUT #"), #tt("EOF"), #tt("LOF") and
+#tt("CLOSE"):
+
+#block(inset: (left: 0.2in), {
+  par(tt("OPEN \"I\",#1,\"N:https://icanhazdadjoke.com/\""))
+  par(tt("LINE INPUT #1,A$ : CLOSE #1"))
+})
+
+#tt("N:") uses the network unit that matches the file number (1--8);
+#tt("N1:") to #tt("N8:") picks one. Two open files cannot share a unit.
+A protocol name must follow the colon, so #tt("\"N:1\"") is still file
+#tt("N") on disk 1. The mode letter chooses what the connection does:
+
+#block(breakable: false, align(center, table(columns: (auto, 1fr),
+  align: (center, left), stroke: 0.6pt + ink, inset: 4.5pt,
+  table.header(
+    text(font: f-head, weight: 700, size: 9pt)[Mode],
+    text(font: f-head, weight: 700, size: 9pt)[Use]),
+  [#tt("I")], [read (HTTP GET)],
+  [#tt("O")], [write (HTTP PUT, sent at #tt("CLOSE"))],
+  [#tt("D"), #tt("R")], [read and write (a GET that takes headers; TCP)],
+  [#tt("P")], [HTTP POST: #tt("PRINT #") the body, then read the reply],
+  [#tt("K")], [HTTP DELETE, then read the reply])))
+
+An optional last argument sets the line ending:
+#tt("OPEN \"D\",#1,\"N:...\",E") where #tt("E") is 0 raw, 1 CR, 2 LF, or
+3 CR LF (the default). #tt("PRINT #") ends its lines with it; reading
+accepts CR, LF or CR LF unless it is 0.
+
+#block(inset: (left: 0.2in), {
+  cmd("HEADER #1,\"Name: value\"", [add an HTTP request header (modes
+  #tt("D"), #tt("R"), #tt("P"))])
+  cmd("JSONPARSE #1", [parse the reply for queries; also #tt("XMLPARSE"),
+  #tt("HTMLPARSE")])
+  cmd("JSONQUERY$(1,Q$)", [the value #tt("Q$") selects, up to 255
+  characters; also #tt("XMLQUERY$"), #tt("HTMLQUERY$")])
+  cmd("NREAD$(1,N)", [up to #tt("N") (0--255) raw bytes that are ready,
+  or #tt("\"\"")])
+  cmd("LOF(1)", [bytes ready to read])
+  cmd("LOC(1)", [#tt("-1") while connected, else 0])
+  cmd("NETERR(1)", [the FujiNet's error: 1 OK, 136 end of data, 170 not
+  found, 200 connection refused])
+  cmd("NETERR(0)", [the error from the last #tt("OPEN"); 1 if it
+  worked])
+})
+
+A failed #tt("OPEN") gives #tt("?IO ERROR"). Disk BASIC has no
+#tt("ON ERROR"), so look at #tt("NETERR(0)") after the program stops.
+Query results come back as plain ASCII, with accented letters folded to
+plain ones. XML and HTML parsing, and the reason for a failed #tt("OPEN"),
+need FujiNet firmware newer than 1.6.1.
+
+The FUJI-DOS project's test disk has working programs to copy from:
+#tt("DEMO") (a tour of every command), #tt("WEATHER"), #tt("DADJOKE"),
+#tt("NETCAT"), #tt("QRDEMO") and #tt("NETTEST").
+
+#ybox(title: [NOTE])[FUJI-DOS is written by Rich Stephens and lives at
+github.com/RichStephens/fujidos-coco, which lists every command. It is
+almost entirely HDB-DOS; the credit for that belongs to Boisy Pitre and
+the HDB-DOS contributors.]
+
+#v(4pt)
+#gbar
+]
+
+#pagebreak(weak: true)
+#sect[FUJI-DOS at a Glance]
+#ix("FUJI-DOS summary")
+
+Every command in this chapter belongs to the #strong[FUJI-DOS ROM] and
+answers #tt("?SN ERROR") under plain HDB-DOS.
+
+#v(4pt)
+#table(columns: (auto, 1fr), align: left, stroke: 0.6pt + ink,
+  inset: 4.5pt,
+  table.header(
+    text(font: f-head, weight: 700, size: 9pt)[Command],
+    text(font: f-head, weight: 700, size: 9pt)[What it does]),
+  [#tt("CONFIG")], [Reboot into CONFIG],
+  [#tt("LOBBY")], [Reboot into the game lobby],
+  [#tt("TIME$, DATE$")], [The FujiNet's time (HH:MM:SS) and date (YYYY-MM-DD)],
+  [#tt("IP$, GUID$")], [The FujiNet's IP address; a new random GUID],
+  [#tt("UCASE$(S$), LCASE$(S$)")], [Capitals or lowercase],
+  [#tt("TRIM$(S$)")], [Strip spaces and control characters at both ends],
+  [#tt("URLENCODE$(S$)")], [Make a string safe for a web address],
+  [#tt("FIELD$(S$,N,D$)")], [Piece N of S\$, split at D\$],
+  [#tt("FPRINT ON / OFF")], [Printer output to the FujiNet, or back to the serial port],
+  [#tt("BACKUP #S TO #D")], [Copy the image in slot S to the SD card; mount it in slot D],
+  [#tt("DSKINI #D,\"NAME\"")], [Make a blank NAME.DSK and mount it in slot D],
+  [#tt("COPY \"F:#S\" TO \"F:#D\"")], [Copy a file between the disks in two slots],
+  [#tt("QRCODE \"TEXT\"")], [Draw a QR code (32-column screen; CLS 5 first)],
+  [#tt("CPUSPEED [HI|LO]")], [Show or set a CoCo 3's CPU speed],
+  [#tt("OPEN \"I\",#1,\"N:URL\"")], [Open a network file (modes I O D R P K)],
+  [#tt("HEADER #F,\"N: V\"")], [Add an HTTP request header],
+  [#tt("JSONPARSE #F  (XML, HTML)")], [Parse the reply for queries],
+  [#tt("JSONQUERY$(F,Q$)  (XML, HTML)")], [Pick a value out of the parsed reply],
+  [#tt("NREAD$(F,N)")], [Up to N raw bytes that are ready],
+  [#tt("LOF(F), LOC(F)")], [Bytes ready; -1 while connected],
+  [#tt("NETERR(F), NETERR(0)")], [The FujiNet's error code; the last OPEN's])
+
+#v(4pt)
+#gbar
 
 // ============================================================
 // THE PROGRAM LIBRARY

@@ -24,12 +24,13 @@
 16. [The Web Control Panel](#the-web-control-panel)
 17. [The Game Lobby](#the-game-lobby)
 18. [Using HDB-DOS](#using-hdb-dos)
-19. [The Program Library](#the-program-library)
-20. [Troubleshooting](#troubleshooting)
-21. [Updating the Firmware](#updating-the-firmware)
-22. [Key Reference Charts](#key-reference-charts)
-23. [Glossary](#glossary)
-24. [Learning More](#learning-more)
+19. [FUJI-DOS Commands](#fuji-dos-commands)
+20. [The Program Library](#the-program-library)
+21. [Troubleshooting](#troubleshooting)
+22. [Updating the Firmware](#updating-the-firmware)
+23. [Key Reference Charts](#key-reference-charts)
+24. [Glossary](#glossary)
+25. [Learning More](#learning-more)
 
 ---
 
@@ -504,6 +505,65 @@ drive slot as a read-only diskette, and it fills in the same sector — so
 
 The full HDB-DOS manual is free at cloud9tech.com (the FujiNet team
 didn't write HDB-DOS and can't modify it).
+
+## FUJI-DOS Commands
+
+> These commands are **not** part of HDB-DOS. They belong to the **FUJI-DOS ROM**, the disk ROM Rich Stephens built by adding FujiNet commands to HDB-DOS ([fujidos-coco](https://github.com/RichStephens/fujidos-coco)). Its power-up message ends `FUJI-DOS 1.0`. Under plain `HDB-DOS 1.5` every command below answers `?SN ERROR`. Everything in [Using HDB-DOS](#using-hdb-dos) still works. FUJI-DOS runs on the CoCo 2 and 3.
+
+The commands are plain words, reserved like BASIC keywords: `CONFIG=1` and `TIME$="12:00:00"` are syntax errors.
+
+| Command | What it does |
+|---|---|
+| `CONFIG` | Put the FujiNet CONFIG disk back in drive 0 and reboot into CONFIG |
+| `LOBBY` | Put the game lobby disk in drive 0 and reboot into the Lobby |
+| `TIME$`, `DATE$` | The FujiNet's time (`HH:MM:SS`, 24-hour) and date (`YYYY-MM-DD`); `""` if it doesn't answer |
+| `IP$`, `GUID$` | The FujiNet's IP address (`""` if none); a new random GUID, 36 lowercase characters |
+| `UCASE$(s$)`, `LCASE$(s$)` | `s$` in capitals or lowercase |
+| `TRIM$(s$)` | `s$` without the spaces and control characters at its ends |
+| `URLENCODE$(s$)` | `s$` for a web address: all but letters, digits and `- . _ ~` become `%XX`; `?LS ERROR` if over 255 characters |
+| `FIELD$(s$,n,d$)` | Piece `n` (1-255) of `s$` split at each `d$`, or `""`: `FIELD$("A,B,C",2,",")` is `B` |
+| `FPRINT ON`, `FPRINT OFF` | Send `PRINT #-2` and `LLIST` to the FujiNet printer, or back to the serial port. Get the printout from the printer page of the web control panel |
+| `BACKUP #s TO #d` | Copy the image in drive slot `s` (0-3) to the root of the SD card, keep its name, mount the copy in slot `d` |
+| `DSKINI #d,"NAME"` | Make blank `NAME.DSK` on the SD card and mount it in slot `d` |
+| `COPY "NAME:#s" TO "NAME:#d"`, `COPY "NAME:#s" TO #d` | Copy a file from the disk in slot `s` to the disk in slot `d` |
+| `QRCODE "text"`, `QRCODE @pos,"text"` | Draw a QR code on the 32-column screen, centered or at `PRINT @` position `pos`. Type `CLS 5` first |
+| `CPUSPEED`, `CPUSPEED HI`, `CPUSPEED LO` | Show or set a CoCo 3's CPU speed |
+
+Without the `#`, `BACKUP` and `DSKINI` are Disk BASIC's own. Both FUJI-DOS forms give `?AE ERROR` if the file is already on the card. In `COPY`, `:#n` is the first disk of the image in slot `n`. A QR code is 21, 25 or 29 characters wide and holds up to 17, 32 or 53 characters (more if all capitals and digits); longer text gives `?LS ERROR`, and `WIDTH 40`/`80` give `?HP ERROR`. Disk access sets a CoCo 3 back to `HI`; a CoCo 2 is always `LO`.
+
+### Network Files
+
+A file name starting `N:` opens a FujiNet network device on an ordinary file number, for `PRINT #`, `INPUT #`, `LINE INPUT #`, `EOF`, `LOF` and `CLOSE`:
+
+```
+OPEN "I",#1,"N:https://icanhazdadjoke.com/"
+```
+
+`N:` uses the network unit matching the file number (1-8); `N1:`-`N8:` picks one. Two open files can't share a unit. A protocol name must follow the colon, so `"N:1"` is still disk file `N` on drive 1.
+
+| Mode | Use |
+|---|---|
+| `I` | Read (HTTP GET) |
+| `O` | Write (HTTP PUT, sent at `CLOSE`) |
+| `D`, `R` | Read and write (a GET that takes headers; TCP) |
+| `P` | HTTP POST: `PRINT #` the body, then read the reply |
+| `K` | HTTP DELETE, then read the reply |
+
+An optional last argument sets the line ending, `OPEN "D",#1,"N:...",e`: 0 raw, 1 CR, 2 LF, 3 CR LF (the default).
+
+| Command | What it does |
+|---|---|
+| `HEADER #f,"Name: value"` | Add an HTTP request header (modes `D`, `R`, `P`) |
+| `JSONPARSE #f`, `XMLPARSE #f`, `HTMLPARSE #f` | Parse the reply for queries |
+| `JSONQUERY$(f,q$)`, `XMLQUERY$(f,q$)`, `HTMLQUERY$(f,q$)` | The value `q$` selects, up to 255 characters |
+| `NREAD$(f,n)` | Up to `n` (0-255) raw bytes that are ready; `""` if none |
+| `LOF(f)`, `LOC(f)` | Bytes ready to read; -1 while connected, else 0 |
+| `NETERR(f)` | The FujiNet's error: 1 OK, 136 end of data, 170 not found, 200 connection refused |
+| `NETERR(0)` | The last `OPEN`'s error; 1 if it worked |
+
+A failed `OPEN` gives `?IO ERROR`. Disk BASIC has no `ON ERROR`, so check `NETERR(0)` after the program stops. XML and HTML parsing, ASCII results and the reason for a failed `OPEN` need FujiNet firmware newer than 1.6.1.
+
+The FUJI-DOS test disk has programs to copy from: DEMO, WEATHER, DADJOKE, NETCAT, QRDEMO and NETTEST.
 
 ## The Program Library
 
