@@ -3,6 +3,12 @@
 
 = Inserting the Cartridge
 
+#warning[*Four-port consoles need a USB-C charger.* If your 5200 has four
+controller jacks, plug a USB-C phone charger into the top of the cartridge
+_before_ you turn the console on, every time. The console’s own supply is too
+small for the cartridge’s WiFi: without the charger the picture jumps, or the
+FujiNet menu starts over by itself (Extra Power, below).]
+
 #plate(fig-insert())
 
 #steps(
@@ -12,6 +18,8 @@
    console. Be sure the cartridge fits firmly into the slot but DO NOT FORCE
    IT IN. The top edge, with its USB-C socket, stays standing out of the
    slot.],
+  [*Four-port console:* plug the USB-C charger into the top of the
+   cartridge now (Extra Power, below).],
   [Plug your controller into *jack 1* (below).],
   [Turn your television set on and set the volume control to a comfortable
    level.],
@@ -43,15 +51,14 @@ FujiNet does not mind what is plugged in.]
 #grid(columns: (1.15in, 1fr), column-gutter: 12pt, align: (center + top, left + top),
   art("cart-power", w: 1.05in),
   [
-    The cartridge can run on power from the console, but its WiFi radio
-    needs more, in short bursts, than some consoles have to spare. A *USB-C
-    phone charger* plugged into the top of the cartridge supplies it. The
-    cartridge takes what it needs from the charger and never sends any of it
-    back to the console.
+    The cartridge’s WiFi radio needs more power, in short bursts, than some
+    consoles have to spare. A *USB-C phone charger* plugged into the top of
+    the cartridge supplies it. The cartridge takes what it needs from the
+    charger and never sends any of it back to the console.
 
-    - *Four-port consoles.* Use a charger. The original four-port console
-      feeds the cartridge from the same small supply that runs its own
-      memory and controllers, and WiFi can overload it.
+    - *Four-port consoles: always use a charger.* The four-port 5200 feeds
+      the cartridge from the same small supply that runs its own memory and
+      controllers, and WiFi overloads it.
     - *Two-port consoles* power the cartridge well on their own. Use a
       charger if the picture jumps or the FujiNet menu starts over by itself
       when the WiFi connects.

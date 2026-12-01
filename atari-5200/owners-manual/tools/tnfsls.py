@@ -7,6 +7,10 @@ CLOSEDIR, UMOUNT; tnfsd/tnfs-protocol.md).
 
 With --check, each host:/path names a file the book mentions; the script
 lists its folder and fails if the file is not there.
+
+    python3 tools/tnfsls.py --get apps.irata.online:/mule/atari5200/mule.a52 out.a52
+
+With --get, it reads one file (OPEN read-only, READ, CLOSE) into OUT.
 """
 import socket
 import struct
@@ -61,6 +65,23 @@ class Tnfs:
             self.call(0x12, bytes([h]))
         return names
 
+    def get(self, path):
+        r = self.call(0x29, struct.pack("<HH", 0x0001, 0) + path.encode() + b"\0")
+        if r[4] != 0:
+            raise IOError(f"OPEN {path} failed: {r[4]:#x}")
+        fd = r[5]
+        data = bytearray()
+        try:
+            while True:
+                r = self.call(0x21, bytes([fd]) + struct.pack("<H", 512))
+                if r[4] != 0:
+                    break                 # 0x21: end of file
+                n = struct.unpack("<H", r[5:7])[0]
+                data += r[7:7 + n]
+        finally:
+            self.call(0x23, bytes([fd]))
+        return bytes(data)
+
     def umount(self):
         try:
             self.call(0x01)
@@ -69,6 +90,15 @@ class Tnfs:
 
 
 def main(argv):
+    if argv[:1] == ["--get"]:
+        host, path = argv[1].split(":", 1)
+        t = Tnfs(host)
+        t.mount()
+        data = t.get(path)
+        t.umount()
+        open(argv[2], "wb").write(data)
+        print(f"{host}:{path} -> {argv[2]} ({len(data)} bytes)")
+        return 0
     check = argv[:1] == ["--check"]
     if check:
         bad = 0

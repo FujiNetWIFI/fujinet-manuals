@@ -87,7 +87,15 @@
 #let note(body) = callout("NOTE", body, bold: false)
 #let important(body) = callout("IMPORTANT", body)
 #let caution(body) = callout("CAUTION", body)
-#let warning(body) = callout("WARNING", body)
+// the warning the owner must not miss: framed, its word in the RESET key's red
+#let warning(body) = block(width: 100%, above: 0.9em, below: 0.9em,
+  breakable: false, fill: panel, inset: (x: 7pt, y: 6pt),
+  stroke: (left: 3pt + k-red, rest: 0.6pt + k-red), {
+  set par(justify: false, first-line-indent: 0pt)
+  text(weight: 700, fill: k-red, tracking: 0.4pt)[WARNING:]
+  [ ]
+  body
+})
 // a pointer to the other books, in grey
 #let rules(body) = block(width: 100%, above: 0.9em, below: 0.6em,
   breakable: false, text(size: 7.8pt, fill: gray, body))

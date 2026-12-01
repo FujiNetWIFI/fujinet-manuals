@@ -1,14 +1,14 @@
 # Figures
 
-No photographs: the Rev0 cartridge has not been built. Every picture is
-rendered from the design files and parametric models, drawn in Typst, or
-captured from CONFIG and the games running on the FujiNet cartridge in MAME.
+No photographs. Every picture is rendered from the design files and
+parametric models, drawn in Typst, or captured from CONFIG, the Lobby and the
+games running on the FujiNet cartridge in MAME.
 
 ## Rendered (`make images`; `tools/views.py` names every view)
 
 | File | Section | What | Made from |
 |---|---|---|---|
-| `images/render/cart-hero.png` | 1, inside cover | the cartridge, label side, three-quarter | `tools/make_cart.py` (the book's shell round Rev0's `case/board-anchors.scad`) |
+| `images/render/cart-hero.png` | 1, inside cover | the cartridge, label side, three-quarter | `tools/make_cart.py` (Rev0's printed shell, `case/FujiNet-5200-Shell.scad`, exported by OpenSCAD) |
 | `images/render/cart-face.png` | 2 | the label face, labelled | same |
 | `images/render/cart-top.png` | 2 | the top edge, a USB-C plug and a microSD card in | same |
 | `images/render/cart-power.png` | 4 | with a USB-C charger cable | same |
@@ -23,8 +23,11 @@ Each render has a `.json` beside it giving where the model's named points
 (the RESET button, the lights, the jacks, the buttons...) land in the picture;
 `figs.typ` hangs its leader lines on them, so a label always reaches its part.
 
-The cartridge shell and its label (black, FUJINET over the rainbow, the round
-"5200") are the book's own design: no shell exists yet. The console is drawn
+The cartridge is the hardware repo's printed shell as merged (hw #75, #76):
+its halves, plunger and board come out of OpenSCAD in their assembled
+places. Its label (black, FUJINET 5200 over the rainbow, NETWORK ADAPTER
+CARTRIDGE) is the book's own design, sized to the shell's 66 × 34 mm recess:
+no label is published. The console is drawn
 from the 1982 Owner's Manual's photographs and the published size
 (15 × 13 × 4.25 in). **To check against a real CX5200:** the order of the four
 controller jacks on the front (drawn 1–4 from the left, evenly spaced) and the
@@ -57,17 +60,22 @@ screen's words before the snapshot), against the book's own fujinet-pc
 | `loading` | 8 | Battleship from `apps.irata.online`, caught part-way (the walk waits for 25–85%) |
 | `copy-to`, `copy-here`, `copied` | 9 | Battleship copied to the memory card |
 
-The games (`emu/games.sh`), each against its own server built from
-FujiNetWIFI/servers `origin/main` on localhost, from bench copies of the
-published images with only the server address changed (`tools/patchurl.py`):
+The Lobby and the games (`emu/games.sh`), each against its own server on
+localhost, from the **published** images (`emu/pub.sh`) with only the server
+address changed (`tools/patchurl.py`); Fujirkle, unpublished, is its port's
+own build:
 
-| File | Section |
-|---|---|
-| `fcs-name`, `fcs-tables`, `fcs-table`, `fcs-menu` | 12 |
-| `th-tables`, `th-table` | 13 |
-| `bs-tables`, `bs-place`, `bs-battle` | 14 |
-| `fz-tables`, `fz-ready`, `fz-play` | 15 |
-| `fk-tables`, `fk-play` | 16 |
+| File | Section | Notes |
+|---|---|---|
+| `lobby-name`, `lobby-games`, `lobby-tables` | 11 | the bench Lobby's rooms (`emu/rooms.sh`), named as the live Lobby's |
+| `fcs-name`, `fcs-tables`, `fcs-table`, `fcs-menu` | 12 | |
+| `th-tables`, `th-table` | 13 | |
+| `bs-tables`, `bs-place`, `bs-battle` | 14 | |
+| `fz-tables`, `fz-ready`, `fz-play` | 15 | |
+| `fk-tables`, `fk-play` | 16 | |
+| `fb-arena`, `fb-results`, `fb-room` | 18 | a live game against the server's three robots |
+| `bar-field`, `bar-shop`, `bar-aims` | 19 | a live game with nine robots; the field shots wait on its status rows at `$2A50` |
 
-M.U.L.E. (`mule-*`, §17) is the game's own committed screenshots,
-`fujinet-multiplayer-mule/screenshots/atari5200/`, scaled the same way.
+M.U.L.E. (`mule-*`, §17) is the game's own offline test mode
+(`emu/mule.sh`: its `screenshots/scenes/*.scen` run on the published image),
+scaled the same way; its names and numbers are made up.

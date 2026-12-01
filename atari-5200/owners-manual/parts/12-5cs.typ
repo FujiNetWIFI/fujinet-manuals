@@ -9,7 +9,8 @@ poker hand takes the pot.
 
 == Loading the Game
 
-Load it from the browser: host *apps.irata.online*, folder *ATARI-5200* #into
+The quickest way in is the Game Lobby (Section 11): choose *5 Card Stud* and a
+table, and you are seated there. Or load it from the browser: host *apps.irata.online*, folder *ATARI-5200* #into
 *FUJINET*, game *Five Card Stud.a52*. The first time, the game asks
 #scr("ENTER YOUR NAME"): move around the letters with the joystick, press the
 bottom button to type, and choose *OK* when you are done. If you have already

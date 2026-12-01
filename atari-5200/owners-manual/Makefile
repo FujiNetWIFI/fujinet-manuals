@@ -30,25 +30,35 @@ images: stl
 	python3 tools/flatbg.py build/board-top.png images/render/board-inside.png
 
 # ---- the screens: CONFIG and the games in the FujiNet MAME, against the
-# book's own fujinet-pc and local game servers (emu/bench.sh) -------------
+# book's own fujinet-pc and local servers (emu/bench.sh). CONFIG is the bytes
+# the firmware bakes in; the games are the published images (emu/pub.sh),
+# each pointed at its bench server --------------------------------------------
+FWREPO ?= $(HOME)/Workspace/fujinet-firmware
+FWREV  ?= origin/master
 shots:
+	mkdir -p build/games
+	git -C "$(FWREPO)" show $(FWREV):pico/atari-5200/firmware/baked/fujiconfigrom.h > build/fujiconfigrom.h
+	python3 tools/unbake.py build/fujiconfigrom.h build/games/config.a52
+	emu/pub.sh
 	emu/bench.sh up games
+	emu/rooms.sh
 	emu/tour.sh
 	emu/games.sh
-	for n in 01-title:title 02-lobby:lobby 07-land-auction-bidding:land-auction-bidding \
-	         08-develop-town:develop-town 09-develop-map:develop-map 14-declare:declare; do \
-	  python3 tools/pngscale.py $(HOME)/Workspace/fujinet-multiplayer-mule/screenshots/atari5200/$${n%%:*}.png \
-	    images/screens/mule-$${n#*:}.png 3 >/dev/null; done
 	emu/bench.sh down
+	emu/mule.sh
 
 # ---- the online library the book names (needs the network) --------------
 LIBRARY := "apps.irata.online:/ATARI-5200/FUJINET/Battleship.a52" \
            "apps.irata.online:/ATARI-5200/FUJINET/Five Card Stud.a52" \
            "apps.irata.online:/ATARI-5200/FUJINET/Fujitzee.a52" \
            "apps.irata.online:/ATARI-5200/FUJINET/Texas Hold'em.a52" \
-           "apps.irata.online:/mule/atari5200/mule.a52"
+           "apps.irata.online:/ATARI-5200/FUJINET/lobby.a52" \
+           "apps.irata.online:/mule/atari5200/mule.a52" \
+           "apps.irata.online:/fujiblast/atari-5200/fujiblst.a52" \
+           "apps.irata.online:/fujibarrage/atari5200/barrage.a52"
 library:
-	python3 tools/tnfsls.py apps.irata.online /ATARI-5200/FUJINET /mule/atari5200
+	python3 tools/tnfsls.py apps.irata.online /ATARI-5200/FUJINET /mule/atari5200 \
+	    /fujiblast/atari-5200 /fujibarrage/atari5200
 check-library:
 	python3 tools/tnfsls.py --check $(LIBRARY)
 

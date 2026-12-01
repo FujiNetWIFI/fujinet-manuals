@@ -16,15 +16,13 @@ and turn it ON again.
      ON.])),
   ([The picture jumps when WiFi connects, or the FujiNet menu starts over by
     itself.],
-   ([The console cannot give the cartridge enough power. Plug a USB-C phone
-     charger into the top of the cartridge, before turning the console on
-     (Section 4). On a four-port console, always use one.],)),
+   ([A four-port console with no charger: it cannot power the cartridge.
+     Plug a USB-C phone charger into the top of the cartridge, before turning
+     the console on (Section 4). On a four-port console, always use one.],
+    [A two-port console: use a charger too.])),
   ([The controller does nothing.],
    ([Controller plugged into a jack other than jack 1. Move it to jack 1.],
     [Plug not pushed fully home.])),
-  ([The joystick does nothing, but the keypad works.],
-   ([Use keypad keys 2, 4, 6 and 8 to move in the FujiNet menu, and tell the
-     FujiNet project (see Getting Help).],)),
   ([My network is not in the SELECT NETWORK list.],
    ([Router too far away. Move the console nearer, or the router.],
     [The network uses only 5 GHz. FujiNet needs 2.4 GHz.],
@@ -40,8 +38,8 @@ and turn it ON again.
     [The server is not running, or your Internet connection is down.],
     [SD: no memory card, or it is not formatted FAT32.])),
   ([?NOT A CARTRIDGE IMAGE.],
-   ([The file’s name does not end in .A52, .BIN or .ROM. Rename a .CAR file to
-     .A52 (Section 8).],
+   ([The file’s name does not end in .A52. Rename a 5200 game’s .BIN, .ROM or
+     .CAR file to .A52 (Section 8).],
     [The file is not a 5200 game.])),
   ([?LOAD ERROR 01, 02 or 03.],
    ([A game larger than 128K, a damaged file, or a size FujiNet cannot place.
@@ -49,12 +47,24 @@ and turn it ON again.
   ([The game starts, but is garbled or rolls.],
    ([A PAL game. Use the NTSC version.],
     [Try a .CFG file naming the kind of cartridge (Section 8).])),
+  ([A 128K game, M.U.L.E. or FujiBarrage stays on a dark screen.],
+   ([Older cartridge firmware. Load the newest (Section 20).],)),
   ([I cannot get back to the FujiNet menu.],
    ([Turn the console OFF and ON again. The RESET key on the controller only
      starts the game over.],)),
-  ([A network game says LOBBY NOT AVAILABLE.],
-   ([The 5200 Lobby is still being finished (Section 11). Load the games
-     from the browser.],)),
+  ([The Lobby says Could not query Lobby, or No games are online.],
+   ([FujiNet is not on your WiFi (Section 6), or your Internet connection is
+     down. Press START to look again.],)),
+  ([Leaving a game says LOBBY NOT AVAILABLE.],
+   ([Turn the console OFF and ON, and open the Lobby from HOST SLOTS: PLAY
+     GAME LOBBY (Section 11).],)),
+  ([FujiBlast or FujiBarrage says NO ANSWER FROM, or CONNECTION LOST.],
+   ([The game’s server cannot be reached. Check your WiFi, and try again
+     later. After CONNECTION LOST the game tries again by itself
+     (TRYING AGAIN).],)),
+  ([THE SERVER SAID NO, and UPDATE FUJIBLAST or UPDATE FUJIBARRAGE.],
+   ([Your copy is older than the server’s. Load the game again from the
+     Lobby or from apps.irata.online.],)),
   ([An error with a number, such as ?READ ERROR 01.],
    ([01: the cartridge’s two computers could not talk. Turn the console OFF
      and ON.],

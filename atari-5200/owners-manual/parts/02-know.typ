@@ -19,14 +19,15 @@ sockets for power and the memory card.
     the memory card, or sending a game to the console. It goes back to white
     when it is done.],
   [*Status*, off], [FujiNet is not connected to WiFi (yet).],
+  [*Game*, red, blinking], [A game is loading into the cartridge.],
   [*Game*, red], [A game has been sent to the console since you turned it
     on. It is dark while the FujiNet menu is on the screen.],
 )
 
 == The RESET Button and the Service Holes
 
-The *RESET* button restarts the cartridge itself: both of its small
-computers. The 5200 cannot be told, so after pressing it, turn the console
+The *RESET* button stands just proud of the label face; press it with a
+fingertip. It restarts the cartridge itself: both of its small computers. The 5200 cannot be told, so after pressing it, turn the console
 OFF and ON again. You will rarely need it. Turning the console OFF and ON is
 the everyday way back to the FujiNet menu.
 
@@ -44,12 +45,14 @@ in. The same socket is used to load new firmware.
 
 *Memory card slot.* A microSD card pushes into the slot beside the USB-C
 socket, contacts first and its printed side toward the label. Push it in
-until it clicks; push again to let it out.
+until it clicks, using the notch in the label face over the slot; push again
+to let it out.
 
 == A Look Inside
 
-You never need to open the cartridge, but if you are curious, this is the
-board inside it, seen from the label side.
+You never need to open the cartridge, but if you are curious: its case is two
+halves held by seven screws in the back, and this is the board inside it,
+seen from the label side.
 
 #plate(fig-inside(), caption: [The FujiNet 5200 board, Rev0. The network chip
 does the WiFi, the memory card and the talking to servers; the game chip

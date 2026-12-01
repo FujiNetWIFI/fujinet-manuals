@@ -5,73 +5,105 @@ cartridge (Thom's rule for the owner's manuals, set with the 2600's): what the
 on-screen hints, the READMEs and the hardware design promise. Every place the
 current sources do something else is listed here, with the file and line, so
 it can be fixed in the source (or the book changed). Paths are relative to
-`~/Workspace`; revisions are in README.md. Sources as of 2026-10-30.
+`~/Workspace`; revisions are in README.md.
 
-## CONFIG (`fujinet-config/atari5200`, `cb44218`)
+Second edition (Rev. B), sources as of **2026-12-01**. Items the first edition
+listed (2026-10-30) keep their numbers; resolved ones are at the end.
+
+## CONFIG (`fujinet-config/atari5200`, `7aa38dc`, as baked into fujinet-firmware `689f2242a`)
 
 | # | Source | It does | The book says | Fix |
 |---|---|---|---|---|
-| C1 | `atari5200/fujiin.c:11-12`; nothing in `atari5200/` or fujinet-lib's `bus/atari5200/crt0.s` writes `CONSOL` (`$C01F`) bit 2 | Reads the stick from `PADDL0/1` without turning the pots on. The Programmer's Handbook (`parts/09-pads.typ:16`) says the pots then read nothing on a real console; MAME ignores the bit, so every capture works | The stick moves the bar (§5). §19 has a row for "the joystick does nothing, but the keypad works" | Write `$04` to `CONSOL` in the crt0 (as cc65's joystick driver and M.U.L.E.'s crt0 do). Same in every game's crt0 |
-| C2 | `atari5200/fujiin.c:13-14`, `atari5200/README.md:48` | Calls `TRIG0` the "top fire" and `SKSTAT` bit 3 the "lower fire". `TRIG0` is the **bottom** button (MAME's a5200 inputs, the 1982 Owner's Manual: "the bottom buttons are the fire buttons") | Bottom button = `#` = open; top button = `*` = back (§5) — what the code does | Comments and README only |
+| C2 | `atari5200/fujiin.c:13,15`, `atari5200/README.md:48` | Calls `TRIG0` the "top fire" and `SKSTAT` bit 3 the "lower fire". `TRIG0` is the **bottom** button (MAME's a5200 inputs; the 1982 Owner's Manual: "the bottom buttons are the fire buttons") | Bottom button = `#` = open; top button = `*` = back (§5): what the code does | Comments and README only |
 | C3 | `atari5200/fujiedit.c:38-45` | The keyboard holds `$20`–`$5F`; CASE lowers A–Z only, so `` ` { \| } ~ `` cannot be typed | Says so, and points to the web panel and `fnconfig.ini` (§6, §10) | Add a row for `$60`–`$7E` |
-| C4 | `atari5200/constants.h:40-41`, `atari5200/st_lobby.c:29-72` | PLAY GAME LOBBY boots `ec.tnfs.io:/atari5200/lobby.a52`; `ec.tnfs.io` has no `/atari5200` (root: apple2, atari, c64, coco, intv, msdos, utils), and `fujinet-lobby` has no 5200 client. If all eight hosts are full it overwrites host 8 | Describes the Lobby, with a "being finished" note (§11); host 8 documented | Build and publish the 5200 Lobby |
+| C4 | `atari5200/st_lobby.c:50` | PLAY GAME LOBBY now loads `apps.irata.online:/ATARI-5200/FUJINET/lobby.a52` (`constants.h:40-41`, #395). If apps.irata.online is in no host and all eight are full, it overwrites host 8 | Host 8 documented (§11) | — |
 | C5 | `atari5200/fujiraw.c:59-62` | A FujiNet refusal (NAK) leaves ERR at 0, so it shows as `ERROR 00` | Not mentioned | Show NAK as its own code |
 | C6 | `atari5200/st_copy.c:1-11` | Copies one file; a game's `.CFG` sidecar is not copied with it | Says so (§9) | — |
 
-## The cartridge and its firmware (`fujinet-firmware` `f703133d0`; `pico/atari-5200` last changed `7a53805c8`)
+## The cartridge and its firmware (`fujinet-firmware` `689f2242a`; `pico/atari-5200` last changed `b87a37949`, #2566)
 
 | # | Source | It does | The book says |
 |---|---|---|---|
-| F1 | `lib/media/rs232/diskType.cpp:86-96` | `.A52`, `.BIN`, `.ROM` are cartridge images; `.CAR` is not on the list (mounts as a disk, CONFIG shows `?NOT A CARTRIDGE IMAGE`), although a `.car` header inside an `.a52` is honoured (`pico/atari-5200/firmware/src/a52map.c:167-175`) | Rename `.CAR` to `.A52` (§8, §19) |
-| F2 | `pico/atari-5200/firmware/src/fuji_cart.c:2-3, 66-80` | No reset line: a console power cycle is the only way back to CONFIG | Documented as the way back (§5, §8, §19) |
-| F3 | `pico/atari-5200/firmware/src/fuji_cart.c:85`, `src/fuji_load.c:52` | The red light comes on once an image is handed over, off at power-off | "Game light" (§2) |
-| F4 | `data/webui/config/` | No `fujiversal-atari5200.yaml`; the web panel falls back to `BUILD_RS232.yaml` (serial, printer, modem panels that mean nothing on a 5200) | Web control panel described generally (§10) |
-| F5 | `include/pinmap/fujiversal-atari5200.h:32` | microSD card-detect is wired (IO42) but left unconnected | — |
-| F6 | `include/pinmap/fujiversal-atari5200.h:12-15`; `pico/atari-5200/firmware/include/a52_cart.h:42` | Still describe the cart as "a separate board joined only by USB" (PROVISIONAL), and pin 26's sense as "12 V-safe"; Rev0 is one board and pin 26 is 5 V (`fujinet-hardware/ATARI-5200/FujiNet-5200-Rev0/README.md:285-286`) | — |
-| F7 | `fujinet-hardware/.../README.md:271-279` (Flashing) | The RP is flashed by the S3, by BOOTSEL+RESET, or over SWD; there is no owner-facing update procedure yet | "New versions, and how to load them, are announced at fujinet.online" (§18) |
+| F1 | `lib/media/rom/Atari5200ROM.h:17`, `lib/device/rs232/RS232ROMFormats.h:21-32` | ROMFactory (#2318) claims only `.a52` for the 5200. A `.bin` or `.rom` is offered to the other consoles' formats first (a 2600 or Intellivision size may claim it); `.car` is claimed by none (CONFIG: `?NOT A CARTRIDGE IMAGE`). A `.car` header inside an `.a52`, and a `.cfg` sibling, are still honoured (`Atari5200ROM.cpp:14-41`) | "5200 games end in .A52; rename .BIN, .ROM or .CAR" (§8, §21) |
+| F2 | `pico/atari-5200/firmware/src/fuji_cart.c:2-3` | No reset line: a console power cycle is the only way back to CONFIG | Documented as the way back (§5, §8, §21) |
+| F3 | `pico/atari-5200/firmware/src/fuji_cart.c:85`; `src/fujinet.c:68-69` (#2566) | The red light blinks (~4 Hz) while an image streams in, stays on once it is handed over, off at power-off | "Game light": blinking while loading, then on (§2, §8) |
+| F4 | `data/webui/config/` | Still no `fujiversal-atari5200.yaml` (only `BUILD_RS232.yaml`, `fujiversal-o2.yaml`); the web panel falls back to the RS232 one | Web control panel described generally (§10) |
+| F5 | `include/pinmap/fujiversal-atari5200.h:25-27` | microSD card-detect (IO42) still unused ("until its polarity is confirmed") | — |
+| F6 | `pico/atari-5200/firmware/include/a52_cart.h:42` | Still calls pin 26's sense a "12 V-safe divider"; Rev0's pin 26 is 5 V (hardware README Firmware follow-ups). The pinmap's PROVISIONAL note is fixed | — |
+| F7 | `lib/hardware/fnPicoUpdater.h:4-17`; `build_firmwarezip.py:91` (#2535) | One `fujinet-FUJIVERSAL-ATARI5200-<ver>.zip` updates both chips: the flasher writes the ESP32, the next boot pushes the cart image over PICOBOOT. A flasher run erases NVS, and may replace `/fnconfig.ini` in flash with the zip's filesystem image; the SD copy (`lib/config/fnc_save.cpp:268-271`) is loaded first at boot (`fnc_load.cpp:47-52`) | §20: one file, the FujiNet Flasher, "can clear the settings kept inside the cartridge"; the card's copy restores them. **Verify on a Rev0** which settings survive a flasher run with no card |
+
+## The Game Lobby (`fujinet-lobby` `7649f88`; published `apps.irata.online:/ATARI-5200/FUJINET/lobby.a52`, md5 `35469ec6…`)
+
+| # | Source | It does | The book says |
+|---|---|---|---|
+| L1 | `clients/src/main.c:854-864` | Joining a table reuses a host that already holds the game's host; otherwise it **overwrites host 8**, not the first `(EMPTY)` one | Not mentioned |
+| L2 | `clients/src/main.c:1013-1027` | `*`, the top button or RESET at the list of games goes straight to CONFIG, without asking (the MSX build asks) | "back to the FujiNet menu" (§11) |
+| L3 | `ec.tnfs.io:/atari5200/fbs.a52` | Is **5 Card Stud** (md5 `87d826bc…`, the same as `fcs.a52` and irata's `Five Card Stud.a52`); the real Battleship is `0a0d3ad3…`. The live Lobby's 5200 Battleship tables point there, so they start 5 Card Stud | Battleship's tables in the Lobby (§11, §14) |
+| L4 | `fcs-5200/src/atari5200/util.c:116-135`; `bs-5200/src/atari5200/fujinet.c:109-166`; `fujinet-fujitzee/src/atari5200/fujinet.c:160-181`; Hold'em's published image | The card games' quit looks for the Lobby on **ec.tnfs.io** (`/atari5200/lobby.a52`, an older build, md5 `99773db0…`), not CONFIG's apps.irata.online. Only if ec.tnfs.io is already in a host (a Lobby join puts it in host 8) does it work; otherwise 5 Card Stud, Hold'em and Fujitzee say `LOBBY NOT AVAILABLE` and go to CONFIG, and Battleship says `ADD EC.TNFS.IO IN CONFIG` and stays at its table list | "leave the game, for the Lobby" (§12–15); §21 row for `LOBBY NOT AVAILABLE` |
+| L5 | live Lobby, `lobby.fujinet.online/view?platform=atari5200` (2026-12-01) | Card-game clients are served from `ec.tnfs.io:/atari5200/`, M.U.L.E., FujiBlast, FujiBarrage and RS Football from apps.irata.online; Fujirkle is not listed | Table in §11 |
 
 ## The games
 
 | # | Source | It does | The book says |
 |---|---|---|---|
-| G1 | `th-5200` (branch `add-atari5200` = local `add-atari7800` `a7b2a80`, 11 files uncommitted) | The Texas Hold'em 5200 port is not committed anywhere; the published `/ATARI-5200/FUJINET/Texas Hold'em.a52` (md5 `339055f8…`) was built from this tree | Full section (§13) |
-| G2 | `fk-5200` (`678f8b0`, 8 files uncommitted) | The Fujirkle 5200 port is uncommitted, and **not published** (`/ATARI-5200/FUJINET` has no Fujirkle) | Section with a "not yet in the library" note (§16) |
-| G3 | `bs-5200/src/screens.c:353-354`, `src/atari5200/fujinet.c:108-166` | `5` at the table list tries the Lobby; when it is missing, Battleship stays at its table list (the other games go on to CONFIG) | "leaves Battleship for the Lobby" (§14) |
-| G4 | `bs-5200/src/atari5200/vars.h:78`; `fujinet-multiplayer-mule/clients/mekkogx/Makefile:558` (`BACK_KEY_NAME "LOWER FIRE"`); `fz-5200/src/atari5200/osk.c:93-94`; `fk-5200/src/atari5200/vars.h:107-116`; every port's `input.c` header | The ports call `TRIG0` "top fire" and `SKSTAT` "lower fire", so on-screen hints such as `press LOWER FIRE to rotate` and `LOWER FIRE RUBS OUT` name what is physically the **top** button | Describes the physical buttons; §14 notes the screen's wording |
-| G5 | `fcs-5200/src/util.c:115-135`, `th-5200/src/util.c:106-175`, `fz-5200/src/atari5200/fujinet.c:120-182`, `fk-5200/src/atari5200/fujinet.c:129-194` | Quit tries `ec.tnfs.io:/atari5200/lobby.a52`, shows `LOBBY NOT AVAILABLE`, then returns to CONFIG | "leave the game, for the Lobby" (§12–16); §11 and §19 explain the gap |
-| G6 | `servers/fujinet-game-system/*/server/lobbyClient.go` (`origin/main` `0945622`) | No game server registers an `atari5200` client; `lobby.fujinet.online/view?platform=atari5200` answers "No servers available" | §11 note |
-| G7 | `fujinet-multiplayer-mule` (local `main` `bfa3569`, `origin/main` `c5e3c9a`) | `apps.irata.online:/mule/atari5200/mule.a52` (md5 `ff5e9b50…`) was built from commits not yet pushed | §17 |
-| G8 | `fz-5200/src/atari5200/input.c:97-114` | In Fujitzee `1` and the top button are help; `PAUSE`/`*` the menu; `START` refreshes; `RESET` quits — each game maps the keypad differently (5 Card Stud `PAUSE` = help, Hold'em `PAUSE` = menu, Battleship `RESET` = nothing) | Each section has its own chart; Quick Reference summarises |
+| G1 | `th-5200` (branch `add-atari5200` = `a7b2a80`, 11 files uncommitted) | The Texas Hold'em 5200 port is still not committed anywhere; the published `/ATARI-5200/FUJINET/Texas Hold'em.a52` (md5 `cebfb2ab…`, rebuilt 2026-11-30 with the stick fix) was built from this tree | Full section (§13) |
+| G2 | `fk-5200` (`678f8b0`, 8 files uncommitted) | The Fujirkle 5200 port is uncommitted, **not published**, and not in the Lobby | Section with a "not yet in the library" note (§16) |
+| G3 | `bs-5200/src/screens.c:353-354`, `src/atari5200/fujinet.c:108-166` | `5` at the table list tries the Lobby; when it is missing, Battleship stays at its table list (see L4) | "leaves Battleship for the Lobby" (§14) |
+| G4 | `bs-5200/src/atari5200/vars.h:78`; `fujinet-multiplayer-mule/clients/mekkogx/Makefile:634` (`BACK_KEY_NAME "LOWER FIRE"`); `fujinet-fujitzee/src/atari5200/osk.c:93-94`; `fk-5200/src/atari5200/vars.h:107-116`; every port's `input.c` header | The ports call `TRIG0` "top fire" and `SKSTAT` "lower fire", so hints such as `press LOWER FIRE to rotate` and M.U.L.E.'s `LOWER FIRE RUBS OUT` name what is physically the **top** button | Describes the physical buttons; §14 notes the screen's wording |
+| G8 | `fujinet-fujitzee/src/atari5200/input.c:97-114` | Each game maps the keypad differently (Fujitzee `1`/top = help, `PAUSE`/`*` = menu; 5 Card Stud `PAUSE` = help; Hold'em `PAUSE` = menu; Battleship `RESET` = nothing) | Each section has its own chart; the Quick Reference summarises |
+| M1 | `fujinet-multiplayer-mule` `927c84e`, `clients/mekkogx/src/main.c:240-247` | The title shows for ~0.75 s and needs no press; from the Lobby the table list is skipped; `*` in the colony room leaves at once (in a game it asks) | As the code (§17) |
+| B1 | `fujinet-fujiblast` `bdeba3a`: `src/screens.c:147`; `src/atari/plat.c:49-53` | The waiting room's footer says `ESC: LEAVE    M: SOUND` on the 5200 (no ESC or M: `*` leaves, `#`/PAUSE is sound). The title says `*: LOBBY`, but `*` there goes to CONFIG (`fuji_a5200_config()`). The room list has no way out | "`*`: leave … At the title, back to the FujiNet menu" (§18); the waiting-room picture shows the footer as it is |
+| R1 | `fujinet-fujibarrage` `b033666`: `README.md:150-151`; `src/layout.h:181-287` | The README's 5200 table says "Top button: Shoot, Lower button: Next weapon" (the code's names); physically the **bottom** button shoots and the top one is the next weapon (`src/atari5200/input.c`). The 5200 defines no `QUIT_HINT`: the title and the room list have no way back to CONFIG | The physical buttons (§19) |
+| R2 | `fujinet-fujibarrage` `src/play.c:613-621` | `#` with no items owned plays the error cue and opens nothing | "With none, it beeps" (§19) |
 
-## Hardware (`fujinet-hardware`, `ATARI-5200/FujiNet-5200-Rev0`, `1e04ba8`)
+## Hardware (`fujinet-hardware`, `ATARI-5200/FujiNet-5200-Rev0`, `462beb1`)
 
 | # | Source | It does | The book says |
 |---|---|---|---|
-| H1 | `case/board-anchors.scad` (the only case file) | No shell exists. The book draws its own (`tools/make_cart.py`) round the anchor file's outline, screw holes, button pinholes, light windows, top-edge openings and 30 × 20 mm label recess; the label design is the book's | Drawings throughout; inside cover note |
-| H2 | `README.md:31-32` | Rev0 is not built; everything ran in MAME and host tests | Describes Rev0 as the product |
-| H3 | `README.md:176-179` | The original four-port (CA018087) feeds the cart from VR1, a 0.5 A 78M05 shared with the console; a WiFi burst (~470 mA) can pull it into limit. The universal boards feed the cart from the adapter (pin 11) | "Four-port consoles: use a charger" (§4) — the owner cannot easily tell the two four-port boards apart |
-| H4 | `README.md:267-269` | Power-on race: USB-C before the console avoids it | "Plug the charger in before you turn the console on" (§4) |
+| H1 | `case/FujiNet-5200-Shell.scad` (hw #75, #76) | The shell exists: two printed halves and a RESET plunger, 114 × 104.5 × 19.8 mm, a 66 × 34 × 0.4 mm label recess, open light windows (Ø3.0 status, Ø2.0 game), a microSD finger notch, seven M3 × 16 countersunk screws. No label artwork is published | Renders made from the shell's own STLs (`tools/make_cart.py`); the label is the book's own design |
+| H3 | `README.md:183-186` | The original four-port (CA018087) feeds the cart from VR1, a 0.5 A 78M05 shared with the console; a WiFi burst can pull it into current limit. The universal boards (CA020108, CA021374) feed the cart from the adapter | **WARNING** in §1 and §4, Quick Reference: every four-port console uses a USB-C charger (an owner cannot easily tell the two four-port boards apart) |
+| H4 | `README.md:280-282` | Power-on race: USB-C before the console avoids it | "Plug the charger in before you turn the console on" (§4) |
+| H5 | `case/case-spec.md:98-110` | Five VERIFY items remain for the shell (slot, prongs, edge depth, height, orientation); the v2 fit gauge's result is not recorded | Drawn as designed |
 
-**To verify on a built Rev0:** what RESET (SW1) does in the middle of a game
-(the book: restart the cartridge, then power-cycle); the microSD card's
-orientation (the book: contacts first, printed side toward the label — J3 is
-on F.Cu, the label side); that the two lights show through a shell; console-
-only power on a two-port and a universal four-port; the keypad overlay card's
-size against a real CX52 (it is drawn, not to scale).
+**To verify on a built Rev0** (the board was verified in a real 5200 on
+2026-11-30; none of these is recorded yet): what RESET (SW1) does in the
+middle of a game (the book: restart the cartridge, then power-cycle); the
+microSD card's orientation (the book: contacts first, printed side toward the
+label); that the two lights show through the shell's windows; console-only
+power on a two-port and a universal four-port; which settings survive a
+flasher run without a memory card (F7); the keypad overlay card's size
+against a real CX52 (it is drawn, not to scale).
+
+## Resolved since the first edition
+
+| # | Was | Now |
+|---|---|---|
+| C1 | CONFIG never set `CONSOL` bit 2, so the stick read held down on a real console | Fixed in fujinet-config #411 (`atari5200/fujiin.c:14,36`), baked by fw #2557; the card games, the Lobby, FujiBlast, FujiBarrage and M.U.L.E. all set it. The §19 "joystick does nothing" row is gone |
+| C4 (old) | PLAY GAME LOBBY booted `ec.tnfs.io:/atari5200/lobby.a52`, which did not exist | The Lobby is built (fujinet-lobby #30, #39) and published on apps.irata.online (see C4, L1–L5) |
+| G5 | Quit tried a Lobby that did not exist | Now finds one, but on ec.tnfs.io only (L4) |
+| G6 | No game server listed a 5200 client | servers `f81df83` (2026-11-21) lists them; M.U.L.E., FujiBlast and FujiBarrage list theirs |
+| G7 | M.U.L.E.'s published image was built from unpushed commits | Pushed; the published `mule.a52` (md5 `8bd39a89…`) is origin/main `927c84e` |
+| H2 | Rev0 not built | Built by JLCPCB and verified in a real 5200 (README Status, 2026-11-30) |
+| — | Super Cart bank switches were slow on the real cart (M.U.L.E. black screen) | fw #2563 (O(1) switch); M.U.L.E. and FujiBarrage also switch from RAM. §20 and §21 tell owners of older cartridges to update |
 
 ## The bench (not the product)
 
-- `~/Workspace/servers` is behind `origin/main` (Fujirkle #80 "Let clients
-  replay another player's move", "Fujirkle - Update clients", Hold'em and
-  blackjack commits). Against that stale Fujirkle server the 5200 client shows
-  scores such as 12544 and FINAL ROUND at the start of a game. The book's
-  captures use servers archived from `origin/main` `0945622`.
-- The book's game captures run bench copies of the published images with the
-  server address pointed at localhost (`tools/patchurl.py`); nothing else
-  differs.
+- Every screen is a capture of the **published** image (fetched over TNFS by
+  `emu/pub.sh`) with only its server or Lobby address pointed at the bench
+  (`tools/patchurl.py`), against servers archived from each repo's
+  origin/main. CONFIG is the bytes baked into firmware `689f2242a`
+  (`tools/unbake.py`). Fujirkle, unpublished, is `fk-5200`'s own build.
+- M.U.L.E.'s month screens are its offline test mode (the game's
+  `screenshots/scenes/*.scen`, run on the published image), so the names and
+  numbers are made up.
+- The Lobby's join loads from the bench's memory card too fast to catch its
+  `Loading` line; the hand-over itself was checked (Lobby → FujiBlast →
+  `ROOM BLAST4`, host, `WAITING FOR PLAYERS`).
+- Interrupting a load (MAME closed mid-image) left the next CONFIG run with a
+  blank host list once; a re-run was clean. Bench only.
 
 ## Other manuals
 
 - `atari-5200/programmers-handbook/parts/01-unpack.typ:6` says the ESP32-S3 is
   joined "over a USB cable"; Rev0 is one board (the S3 is the USB host on
-  IO19/20, `fujinet-hardware/.../README.md:3-4,19`).
+  IO19/20, `fujinet-hardware/.../README.md:19`).

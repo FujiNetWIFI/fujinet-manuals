@@ -53,6 +53,9 @@
     [Browser], [choose; left/right: page], [open · load], [up a folder],
       [filter · copy],
     [COPY TO …], [choose], [pick · open], [cancel · back], [-- · copy here],
+    ..row-sep[The Game Lobby],
+    [Games, tables], [choose; left: back], [tables · join], [back],
+      [name · refresh],
     ..row-sep[The games],
     [5 Card Stud, Hold’em], [choose; your move], [sit · move], [menu],
       [help or menu · move],
@@ -62,8 +65,15 @@
       [menu · list again],
     [Fujirkle], [dice; up ROLL, down BANK], [roll · keep · bank], [help],
       [menu · menu],
-    [M.U.L.E.], [walk · choose · bid], [the button], [rub out], [-- · end turn],
+    [M.U.L.E.], [walk · choose · bid], [the button], [rub out; \* leave],
+      [-- · end turn],
+    [FujiBlast], [walk · choose], [bomb (\# sound)], [bomb; \* leave],
+      [sound · start],
+    [FujiBarrage], [aim · power], [fire · buy (\# items)],
+      [next weapon; \* leave], [sound · done],
     ..row-sep[Everywhere],
+    [Four-port 5200], table.cell(colspan: 4)[*USB-C charger in the cartridge
+      before POWER ON, every time.*],
     [Console POWER], table.cell(colspan: 4)[OFF and ON: back to the FujiNet
       menu, from any game.],
     [RESET key], table.cell(colspan: 4)[In the menu, the same as \*; in a game,
@@ -95,7 +105,7 @@
     line(length: 4.52in, stroke: 0.6pt + white)
   })
   place(bottom + left, dx: 0.24in, dy: -0.24in,
-    text(size: 6.6pt, fill: white)[FN5200-OM REV. A])
+    text(size: 6.6pt, fill: white)[FN5200-OM REV. B])
   place(bottom + center, dy: -0.18in, align(center,
     text(weight: 700, size: 7pt, fill: white)[© 2026 the FujiNet Project \ CC BY-SA 4.0]))
   place(bottom + right, dx: -0.24in, dy: -0.24in,

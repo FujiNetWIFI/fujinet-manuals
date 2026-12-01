@@ -17,10 +17,13 @@ the board’s name and revision, printed on the board.
   [USB], [USB-C: power, and firmware loading],
   [Lights], [status (white / orange); game (red)],
   [Buttons], [RESET; three service buttons (BOOTSEL, S3 EN, S3 BOOT)],
-  [Power], [from the cartridge slot, or USB-C],
+  [Power], [from the cartridge slot, or USB-C (always USB-C on a four-port
+    console)],
   [Consoles], [CX5200, four-port and two-port; NTSC],
-  [Games], [up to 128K; .A52, .BIN or .ROM],
-  [Cartridge shell], [to come; the drawings in this manual are its own],
+  [Games], [up to 128K; .A52],
+  [Cartridge shell], [two printed halves and a RESET plunger,
+    114 × 104.5 × 19.8 mm; 7 M3 × 16 countersunk screws],
+  [USB serial], [CP2102N, for loading the network chip’s firmware],
 )
 
 == Related Publications
@@ -42,6 +45,8 @@ the board’s name and revision, printed on the board.
   [*Host*], [A place games are kept: the memory card, or a server on the
     Internet or in your home.],
   [*Lobby*], [FujiNet’s list of open game tables, on every kind of machine.],
+  [*Power-up*], [In FujiBlast, a prize left by a blasted block.],
+  [*Room*], [A game table, in FujiBlast and FujiBarrage.],
   [*NTSC*, *PAL*], [The North American and the European ways of making a TV
     picture. FujiNet and its games are NTSC.],
   [*SSID*], [Your WiFi network’s name.],

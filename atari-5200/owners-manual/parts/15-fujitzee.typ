@@ -9,7 +9,8 @@ hand.
 
 == Loading the Game
 
-Load it from the browser: host *apps.irata.online*, folder *ATARI-5200* #into
+The quickest way in is the Game Lobby (Section 11): choose *Fujitzee* and a
+table, and you are seated there. Or load it from the browser: host *apps.irata.online*, folder *ATARI-5200* #into
 *FUJINET*, game *Fujitzee.a52*. The very first time, it shows how to play;
 press any key to read on. Give your name if it asks. On #scr("choose a game to
 join"), pick a table and press the bottom button. *The Bar* and *Kitchen Table*

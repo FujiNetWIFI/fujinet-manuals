@@ -8,7 +8,8 @@ fleet afloat wins.
 
 == Loading the Game
 
-Load it from the browser: host *apps.irata.online*, folder *ATARI-5200* #into
+The quickest way in is the Game Lobby (Section 11): choose *Battleship* and a
+table, and you are seated there. Or load it from the browser: host *apps.irata.online*, folder *ATARI-5200* #into
 *FUJINET*, game *Battleship.a52*. Give your name if it asks. The list of games
 shows each table and how many of its four seats are taken; the bottom line
 greets you by name. The *AI* tables give you one, two or three robot

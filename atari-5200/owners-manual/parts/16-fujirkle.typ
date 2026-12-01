@@ -8,8 +8,9 @@ lose the whole turn. The first to 10,000 points starts the final round. Up to
 six players, with robots on hand.
 
 #note[Fujirkle for the 5200 is being finished now, and is not yet in the
-library on _apps.irata.online_. When it is, it will sit beside the other games
-in *ATARI-5200* #into *FUJINET*. What follows is how it plays.]
+library on _apps.irata.online_ or in the Game Lobby. When it is, it will sit
+beside the other games in *ATARI-5200* #into *FUJINET*. What follows is how it
+plays.]
 
 == Loading the Game
 
