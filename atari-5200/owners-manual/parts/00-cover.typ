@@ -45,11 +45,11 @@
   }))
   v(1fr)
   set text(size: 7pt, fill: gray)
-  [*FujiNet 5200 Owner’s Manual.* First edition, 2026.]
+  [*FujiNet 5200 Owner’s Manual.* Second edition, December 2026.]
   v(0.45em)
-  [Typeset after the 1982 _ATARI 5200 Owner’s Manual_ as a tribute. FujiNet is an independent project and is not affiliated with, endorsed by, or sponsored by Atari. “Atari” and “5200” are trademarks of their owner and are used here to identify the console this manual is about. The games named in it are the FujiNet project’s own, except M.U.L.E., a trademark of its owner.]
+  [Typeset after the 1982 _ATARI 5200 Owner’s Manual_ as a tribute. FujiNet is an independent project and is not affiliated with, endorsed by, or sponsored by Atari. “Atari” and “5200” are trademarks of their owner and are used here to identify the console this manual is about. The games named in it are the FujiNet project’s own, except M.U.L.E. and RealSports Football, trademarks of their owners.]
   v(0.45em)
-  [This manual describes the FujiNet cartridge for the ATARI 5200 as it is meant to work. The cartridge is new, and the drawings of it are the manual’s own; where today’s firmware and games still differ, the differences are listed in the manual’s errata, kept with its sources.]
+  [This manual describes the FujiNet cartridge for the ATARI 5200, Rev0, as it is meant to work. The drawings of the cartridge are made from its published design files; its label is the manual’s own. Where today’s firmware and games still differ from the manual, the differences are listed in its errata, kept with its sources.]
   v(0.45em)
   [Text and pictures © 2026 the FujiNet Project, CC BY-SA 4.0.]
 })

@@ -2,7 +2,7 @@
 -- clock, then snapshot one and judge it.
 --
 --   STEPS  "wait=HOST SLOTS;k8;k8;hash;wait=/GAMES/;pause=0.4;shot"
---          wait=TEXT   until TEXT is on the screen (60 s at most)
+--          wait=TEXT   until TEXT is on the screen (WAIT_MAX s, 60 unless set)
 --          gone=TEXT   until TEXT has left it
 --          pause=S     S emulated seconds
 --          pct=LO-HI   until the screen shows a percentage from LO to HI
@@ -117,7 +117,7 @@ _G.__walk_sub = emu.add_machine_frame_notifier(function()
   if k == "wait" or k == "gone" then
     local here = T.screen():find(v, 1, true) ~= nil
     if (k == "wait") == here then i = i + 1; t0 = now
-    elseif now > 60 + (_G.__walk_since or now) then
+    elseif now > tonumber(os.getenv("WAIT_MAX") or "60") + (_G.__walk_since or now) then
       print(T.screen()); finish(false, "timed out at " .. s)
     end
     _G.__walk_since = _G.__walk_since or now

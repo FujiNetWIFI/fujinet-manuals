@@ -31,7 +31,7 @@
     lab(v, "label_top", right, -0.1, [Label]),
     lab(v, "led_ws", right, -0.03, [Status light]),
     lab(v, "led_rp", right, 0.06, [Game light]),
-    lab(v, "fingers", right, -0.02, [Connector]),
+    lab(v, "fingers", right, -0.02, [Connector, \ inside the end]),
   ))
 }
 #let fig-top(w: 2.0in) = {

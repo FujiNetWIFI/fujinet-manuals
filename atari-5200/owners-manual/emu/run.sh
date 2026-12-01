@@ -15,7 +15,7 @@ HERE=$(cd "$(dirname "$0")/.." && pwd)
 . "$HERE/emu/ports.env"
 HB=$(cd "$HERE/../programmers-handbook" && pwd)
 
-IMG=$(realpath "${IMG:-$HOME/Workspace/a5book-fw/config/atari5200/build/config.bin}")
+IMG=$(realpath "${IMG:-$HERE/build/games/config.a52}")
 MAME="${MAME:-$HOME/Workspace/mame-a5200}"
 BIN="${MAMEBIN:-./a5200}"
 ROMS="${ROMS:-$HOME/Workspace/mame/roms}"

@@ -2,7 +2,7 @@
 """strcheck.py -- every screen word the book quotes is in the sources.
 
 The book sets what a screen says with #scr("..."). Each one must be found,
-character for character, in CONFIG's 5200 source or in one of the games'
+character for character, in CONFIG's 5200 source, the Lobby's, or one of the games'
 (paths below, relative to ~/Workspace), in the game servers' move names, or
 on a screen the tours captured (build/tour/*.log, read back from the
 console's memory). A quote with a number the program fills in
@@ -19,8 +19,10 @@ import sys
 
 W = os.path.expanduser("~/Workspace")
 TREES = ["fujinet-config/atari5200", "fcs-5200/src", "th-5200/src", "bs-5200/src",
-         "fz-5200/src", "fk-5200/src",
-         "fujinet-multiplayer-mule/clients/mekkogx/src"]
+         "fujinet-fujitzee/src", "fk-5200/src",
+         "fujinet-multiplayer-mule/clients/mekkogx/src",
+         "fujinet-lobby/clients/src", "fujinet-fujiblast/src",
+         "fujinet-fujibarrage/src"]
 files = [f for t in TREES
          for f in glob.glob(os.path.join(W, t, "**", "*.[chs]"), recursive=True)]
 files += [os.path.join(W, "fujinet-multiplayer-mule/clients/mekkogx/Makefile")]
@@ -38,6 +40,8 @@ for name, val in re.findall(r"-D(\w+)='\"(.*?)\"'", block):
 text += open("build/tour/th-table.log", errors="replace").read().replace(
     "|", "/").replace("}", "-") if os.path.exists("build/tour/th-table.log") else ""
 lower = text.lower()
+# a quote's runs of spaces are read as one: the screens pad with two
+flat = re.sub(r"\s+", " ", text)
 
 bad = 0
 seen = set()
@@ -52,7 +56,7 @@ for part in sorted(glob.glob("parts/*.typ")):
         stem = re.sub(r"[ ]?-?\d+$", "", q)
         if not stem.strip():
             continue                      # a number alone (a signal strength)
-        if q in text or stem in text:
+        if q in text or stem in text or q in flat:
             continue
         if q.endswith("?") and q[:-1] in text:
             continue                      # a keyboard prompt

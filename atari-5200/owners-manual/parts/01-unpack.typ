@@ -29,13 +29,17 @@ of them against people far away.
   with the joystick, the keypad and the side buttons.
 - *Your WiFi network’s name and password.* FujiNet uses the 2.4 GHz band,
   which nearly every home router offers.
+- *With a four-port console: a USB-C phone charger and cable*, to power the
+  cartridge (Section 4).
 
-You may also want, though you do not need them to start:
+#warning[A four-port 5200 cannot power the FujiNet cartridge by itself. On a
+console with four controller jacks, always plug a USB-C charger into the top
+of the cartridge before you turn the console on.]
+
+You may also want, though you do not need it to start:
 
 - *A microSD memory card*, formatted FAT32 (most cards come that way), to
   keep games on.
-- *A USB-C phone charger and cable*, for extra power. With a four-port
-  console you will most likely need one; see Section 4.
 
 #note[FujiNet makes no changes to your console. Take the cartridge out and
 your 5200 is exactly as it was.]

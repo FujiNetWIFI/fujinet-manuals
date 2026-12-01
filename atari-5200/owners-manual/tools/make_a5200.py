@@ -125,7 +125,7 @@ CART_Z = 32.0   # the cartridge's z=0 (its connector's tip) in console z
 cart = {}
 for f in sorted(glob.glob(os.path.join(OUT, "c_*.stl"))):
     name = os.path.basename(f)[2:-4]
-    if name.startswith("usb") or name == "sd_card":
+    if name in ("usb_plug", "usb_metal", "usb_cable", "sd_card"):
         continue
     t_ = xform(load_stl(f), None, (SLOT_X, (SLOT_Y0 + SLOT_Y1) / 2 - 0.8,
                                    CART_Z))

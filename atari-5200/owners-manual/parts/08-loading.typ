@@ -10,9 +10,9 @@ there is nothing else to do.
   ("loading", [Loading]), w: 1.72in)
 
 *LOADING* shows the game’s name, which host it comes from, and a bar that
-fills as it loads, with the bytes counted under it. Then it says
-#scr("BOOTING"), the screen changes, and the game starts just as if its own
-cartridge were in the slot.
+fills as it loads, with the bytes counted under it; the cartridge’s red light
+blinks. Then it says #scr("BOOTING"), the screen changes, and the game starts
+just as if its own cartridge were in the slot.
 
 #important[To leave a game and go back to the FujiNet menu, turn the console
 OFF and ON again (Section 5). The #RESET key on the controller only starts the
@@ -25,15 +25,20 @@ load. Nothing needs to be copied:
 
 #tbl((1.1in, 1.1in, 1fr),
   th[Host], th[Folder], th[What is there],
-  [*apps.irata.online*], [*ATARI-5200* #into *FUJINET*], [The FujiNet network
-    games: Battleship, Five Card Stud, Fujitzee and Texas Hold’em
-    (Sections 12--15)],
+  [*apps.irata.online*], [*ATARI-5200* #into *FUJINET*], [The Game Lobby
+    (Section 11), and the network games Battleship, Five Card Stud, Fujitzee
+    and Texas Hold’em (Sections 12--15)],
   [*apps.irata.online*], [*mule* #into *atari5200*], [M.U.L.E. (Section 17)],
+  [*apps.irata.online*], [*fujiblast* #into *atari-5200*], [FujiBlast
+    (Section 18)],
+  [*apps.irata.online*], [*fujibarrage* #into *atari5200*], [FujiBarrage
+    (Section 19)],
   [*tnfs.fujinet.online*], [], [The FujiNet project’s library for every
     computer and console],
 )
 
-Open the host, open the folder, and choose the game.
+Open the host, open the folder, and choose the game. The Game Lobby
+(Section 11) loads all of the network games for you, straight to a table.
 
 == From the Memory Card
 
@@ -78,9 +83,9 @@ heart, so nearly every game loads just by choosing it:
   [Super Cart, 64K or 128K], [modern homebrews, and M.U.L.E.],
 )
 
-*File names.* FujiNet loads files whose names end in *.A52*, *.BIN* or
-*.ROM*. A game file ending in `.CAR` loads once it is renamed to end in
-`.A52`. Games may be up to 128K.
+*File names.* FujiNet loads 5200 games from files whose names end in
+*.A52*. A 5200 game file ending in `.BIN`, `.ROM` or `.CAR` loads once it is
+renamed to end in `.A52`. Games may be up to 128K.
 
 *Games FujiNet does not recognise* -- a new homebrew, say -- are judged by
 their size. If one will not start, a small text file beside it, with the
@@ -108,7 +113,7 @@ PAL machine may roll, or run too fast.]
 #tbl((1.45in, 1fr),
   th[Screen says], th[What it means],
   [#scr("?NOT A CARTRIDGE IMAGE")], [The file is not a 5200 game -- or its
-    name does not end in .A52, .BIN or .ROM.],
+    name does not end in .A52.],
   [#scr("?LOAD ERROR 01")], [Larger than 128K.],
   [#scr("?LOAD ERROR 02")], [The file is cut short. Copy it again.],
   [#scr("?LOAD ERROR 03")], [A size that matches no kind of cartridge. Try a

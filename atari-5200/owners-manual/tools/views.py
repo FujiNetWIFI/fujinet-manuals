@@ -23,10 +23,11 @@ S = os.path.join(B, "stl")
 SHELL = "#3a3940"
 BANDS = json.load(open(os.path.join(S, "cart.json")))["bands"]
 CART = ([("front", SHELL), ("rear", SHELL), ("pcb", "#2d5a3a"),
-         ("fingers", "#d9b23c"), ("button", "#3d3d40"), ("pinholes", "#050505"),
-         ("bezels", "#141414"), ("led_white", "#f6f6f6"), ("led_red", "#e8352a"),
+         ("fingers", "#d9b23c"), ("button", "#4a4950"), ("pinholes", "#050505"),
+         ("led_white", "#f6f6f6"), ("led_red", "#e8352a"),
          ("label", "#121212"), ("label_word", "#f4f1ea"),
-         ("label_num", "#f4f1ea"), ("ports", "#050505"), ("screws", "#a0a0a0")]
+         ("label_num", "#f4f1ea"), ("label_tag", "#f4f1ea"),
+         ("usb_socket", "#b8b8bc"), ("ports", "#050505"), ("screws", "#a0a0a0")]
         + [(f"stripe{i}", c) for i, c in enumerate(BANDS)])
 USB = [("usb_plug", "#e9e9e9"), ("usb_metal", "#c9c9c9"),
        ("usb_cable", "#e9e9e9")]

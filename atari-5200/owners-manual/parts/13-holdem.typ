@@ -8,7 +8,8 @@ kind of table, with robots to fill the seats.
 
 == Loading the Game
 
-Load it from the browser: host *apps.irata.online*, folder *ATARI-5200* #into
+The quickest way in is the Game Lobby (Section 11): choose *Texas Hold’em* and a
+table, and you are seated there. Or load it from the browser: host *apps.irata.online*, folder *ATARI-5200* #into
 *FUJINET*, game *Texas Hold’em.a52*. The name screen, the table list and the
 tables -- *The Basement*, *The Den* and the three *AI Rooms* -- work as in
 5 Card Stud (Section 12).
