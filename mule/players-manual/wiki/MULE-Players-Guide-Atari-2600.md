@@ -4,7 +4,7 @@
 
 ---
 
-<img src="images/mule-atari-2600-02-lobby.png" width="480" alt="M.U.L.E. title screen">
+<img src="images/mule-atari-2600-01-title.png" width="480" alt="M.U.L.E. title screen">
 
 ## Contents
 
@@ -33,7 +33,7 @@ This edition of M.U.L.E. is played over the Internet with **FujiNet**. Your 2600
 ### What You Will Need
 
 - An Atari 2600 (any model)
-- A FujiNet 2600 cartridge
+- A FujiNet 2600 cartridge, with firmware from 9 December 2026 or later
 - A joystick in the left port
 
 ### About This Guide
@@ -75,7 +75,7 @@ If you came from the Lobby, the game already knows your name and the room, and i
 
 - The 2600 can't draw the original pictures, so it draws the map with letters: F, E, S and C mark Food, Energy, Smithore and Crystite M.U.L.E.s. Mountains and the river are shown in the ground of each plot, and each owner's colour frames their plots.
 - In the town, the buildings are letters too: C S E F for the outfitters, A L P for the assay office, land office and pub, and the corral.
-- Messages scroll through a row at the bottom of the screen.
+- The title, the lobby, the summary and a good's status are text, 36 characters across. Elsewhere a message scrolls through a row of the screen; on the summary it stands whole, on four rows.
 - FIRE also sits out a declaration, so you don't need a separate key for it.
 
 ### Controls
@@ -211,6 +211,8 @@ Each colonist's **money**, **land** and **goods** are added up into a total. The
 
 #### 2. The Transport Ship
 
+<img src="images/mule-atari-2600-04-transport-ship.png" width="480" alt="Transport ship">
+
 **In the first month the colony ship lands and drops you off.**
 
 Enjoy the view. After the twelfth month it comes back to take a look at what you've done.
@@ -310,6 +312,8 @@ After production comes trading. Each good is auctioned in turn: **Smithore** fir
 Bars show each colonist's amount: what they had, what they used, what spoiled and what they produced. The line across the bars is your **critical level**, what you'll need next month: next month's Food, or the Energy your M.U.L.E.s will use. Above it you have a surplus to sell. Below it you're short.
 
 #### 15. Declaring
+
+<img src="images/mule-atari-2600-14-declare.png" width="480" alt="Declare">
 
 **Decide whether you're a Buyer or a Seller.**
 
