@@ -11,12 +11,16 @@
 # silently talks to a page that decodes nothing.
 set -euo pipefail
 cd "$(dirname "$0")"
-FN2600="${FN2600:-$HOME/Workspace/fn-2600/pico/atari-2600}"
+FN2600="${FN2600:-${FUJI_FIRMWARE:-$HOME/Workspace/fujinet-firmware}/pico/atari-2600}"
 if command -v asl >/dev/null 2>&1; then AS=asl P2BIN=p2bin
 elif [ -x "$HOME/asl/asl" ]; then AS="$HOME/asl/asl" P2BIN="$HOME/asl/p2bin"
 else echo "build.sh: no Macroassembler AS found (tried PATH and ~/asl)" >&2; exit 1; fi
 mkdir -p build
 python3 "$FN2600/tools/checkdefs.py" "$FN2600/firmware/include/fuji_mailbox.h" ../common/fujinet.inc
+# The handbook's own equates for the rest of the window, checked the same way.
+cat ../common/fujinet.inc ../common/devdefs.inc > build/alldefs.inc
+python3 "$FN2600/tools/checkdefs.py" "$FN2600/firmware/include/fuji_mailbox.h" build/alldefs.inc \
+    --extra "$(tr -s ' \n' ',' < ../common/devdefs.map | sed 's/,$//')"
 
 claim_off() { echo $(( $1 - 0x800 + 0x0710 )); }
 build_one() {
@@ -40,6 +44,36 @@ build_one() {
     python3 "$FN2600/tools/checkrom.py" "build/$name.bin"
     echo "build/$name.bin: $size bytes"
 }
+# A hybrid (chapter 15): fujihyb.asm, the firmware's own test client, assembled
+# once per 4K bank, then "FUJI" and the board's name stamped at $1F10 of the
+# last bank. Four ROMs: build/fujihyb-{f6,f6sc,f4,f4sc}.bin.
+build_hybrid() {
+    local name=$1 nbanks=$2 sc=$3 board=$4
+    local parts=() b
+    for ((b = 0; b < nbanks; b++)); do
+        $AS -q -L -i ../common -D "BANK=$b,NBANKS=$nbanks,SC=$sc" fujihyb.asm
+        mv fujihyb.p "build/$name.$b.p"
+        mv -f fujihyb.lst "build/$name.$b.lst" 2>/dev/null || true
+        $P2BIN "build/$name.$b.p" "build/$name.$b.bin" -r '$1000-$1FFF' -l 0
+        rm -f "build/$name.$b.p"
+        parts+=("build/$name.$b.bin")
+    done
+    cat "${parts[@]}" > "build/$name.bin"
+    rm -f "${parts[@]}"
+    local size; size=$(stat -c%s "build/$name.bin")
+    printf 'FUJI%s' "$board" | dd of="build/$name.bin" bs=1 seek="$(claim_off "$size")" conv=notrunc status=none
+    python3 "$FN2600/tools/checkrom.py" "build/$name.bin"
+    echo "build/$name.bin: $size bytes"
+}
 clients=("$@")
-[ ${#clients[@]} -eq 0 ] && clients=(hello fujitest fujiboot fujidir netget)
-for c in "${clients[@]}"; do build_one "$c"; done
+[ ${#clients[@]} -eq 0 ] && clients=(hello fujitest fujiboot fujidir netget appkey clock hello36 cards36 netget36 fujihyb)
+for c in "${clients[@]}"; do
+    if [ "$c" = fujihyb ]; then
+        build_hybrid fujihyb-f6 4 0 F6
+        build_hybrid fujihyb-f6sc 4 1 F6
+        build_hybrid fujihyb-f4 8 0 F4
+        build_hybrid fujihyb-f4sc 8 1 F4
+    else
+        build_one "$c"
+    fi
+done

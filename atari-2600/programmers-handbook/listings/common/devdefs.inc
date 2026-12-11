@@ -125,3 +125,38 @@ PFM_AUX EQU     $04
 PFM_ALL EQU     $07
 PFM_CLR EQU     $80             ; PFCEL: clear the bits instead of set
 PFSLOTS EQU     4
+
+; ---------------- the blit port, transforms 14-22 ----------------
+FB_POKE EQU     14              ; plane byte dst = the low byte of src
+FB_PPOKE EQU    15              ; plane bytes dst.. = path buffer bytes src..
+FB_PFTIL EQU    16              ; a packed tile bitset -> the playfield tables
+FB_PFTCL EQU    17              ; one tile: dst = kinds, cnt = row, src = column
+FB_PTILE EQU    18              ; the same bitset, out of a path buffer
+FB_MULE EQU     19              ; the M.U.L.E. map
+TILEW   EQU     20              ; tiles across
+TILEH   EQU     19              ; tile rows
+TILEBY  EQU     48              ; bytes in a whole bitset
+
+; ---------------- the 36-column kernel (fuji_mailbox.h FN_K36_*) ----------------
+FB_K36  EQU     20              ; src low byte 1 on, 0 off; SH = band row
+FB_K36BG EQU    21              ; dst = row or K36BAR, cnt = the colour
+FB_K36GL EQU    22              ; src = a glyph table, dst = bank << 8 | code
+K36COL  EQU     36
+K36ROW  EQU     14
+K36BK0  EQU     $10             ; the first kernel bank; K36BK0+K36NBK on odd frames
+K36NBK  EQU     7
+K36RET  EQU     $0F             ; the kernel selects this: the console's own bank
+K36ZERO EQU     $17F8           ; two zero bytes in every kernel bank
+K36EXIT EQU     $17FA           ; where the kernel selects K36RET
+K36BACK EQU     $17FD           ; where the console's bank takes over again
+K36BAR  EQU     $FF             ; K36BG: the selection bar, not a row
+K36USER EQU     $80             ; the first code a client may load a glyph into
+K36GLEN EQU     12              ; bytes a glyph, one a line
+K36HRT  EQU     $03             ; the suits, at CP437's codes
+K36DIA  EQU     $04
+K36CLB  EQU     $05
+K36SPD  EQU     $06
+
+; ---------------- hybrids, and a RIOT flag vcs.inc does not name ----------------
+FNBOARD EQU     $1F14           ; "F6" or "F4" in a hybrid's last bank
+TIMINT  EQU     $0285           ; bit 7: the timer has passed zero

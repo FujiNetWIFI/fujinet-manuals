@@ -132,7 +132,7 @@
     if caption != none { [ #caption] }
   }))
 })
-// a real screen from the FujiNet MAME, kept at hard pixels
+// a real screen from Stella in FujiNet Go 2600, kept at hard pixels
 #let shot(name, w: 2.2in, caption: none) = fig(
   box(stroke: 0.6pt + ink, image("images/screens/" + name + ".png", width: w)),
   caption: caption)

@@ -1,0 +1,5 @@
+Hello from the network.
+This page came over HTTP, and the
+picture never went dark: the 6507
+launched each step and looked for
+its answer once a frame.

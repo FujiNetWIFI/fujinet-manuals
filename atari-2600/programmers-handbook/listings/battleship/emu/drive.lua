@@ -3,13 +3,19 @@
 -- Types a name if the keyboard comes up, picks BS_TABLE (default AI1) off
 -- the table list BY READING THE SCREEN, readies up, places five ships, and
 -- fires until a result comes back -- snapshotting the moments that matter
--- and, after every poll, reading the reply window's gamefields and the
--- cartridge's playfield tables back and requiring them to agree byte for
--- byte. That last check is the one nothing else can make: a board can look
--- right in a screenshot and be one row off.
+-- and, after every compose, reading the board cells the client sent the
+-- cartridge back out of the k36text share (k36.lua) and requiring each to be
+-- the glyph the reply window's gamefields, your hulls and the cursor say it
+-- should be. That last check is the one nothing else can make: a board can
+-- look right in a screenshot and be one row off.
 --
--- Every wait is on the CLIENT'S OWN state -- the live bank at $1F0E and the
--- zero-page cells -- never on frame numbers. A network round trip takes as
+-- THE 2600 CLIENTS ARE TESTED IN STELLA (the Go 2600 desktop's core); MAME's
+-- TIA mis-draws the 36-column kernel's first columns. This harness reads the
+-- cartridge's text model, not the picture, so it is not affected, but it is
+-- kept building rather than relied on.
+--
+-- Every wait is on the CLIENT'S OWN state -- the console's bank (k36.lua's
+-- write tap) and the zero-page cells -- never on frame numbers. A network round trip takes as
 -- long as the server takes. Inputs are edge-detected by the client, so every
 -- press is released again with frames in between.
 --
@@ -22,8 +28,7 @@
 --                           prove the cartridge's sequence carried across
 --   DRIVE_MODE=sounds       play, and log every cue that starts
 
-package.path = (os.getenv("A2600_EMU") or ".") .. "/?.lua;" .. package.path
-local font = require("vcsfont")
+local K36 = dofile((os.getenv("A2600_EMU") or ".") .. "/k36.lua")
 
 local want = (os.getenv("BS_TABLE") or "AI1"):upper():gsub("[^%w]", "")
 local PLAY_FRAMES = tonumber(os.getenv("PLAY_FRAMES") or "6000")
@@ -48,7 +53,7 @@ if MODE == "resettest" and _G._rt.phase == "after" then
             -- collided with an answered sequence and timed out.
             local now, before = sp:readv_u8(ACKSEQ), t.before
             local advanced = ((now - before) % 255) >= 1 and ((now - before) % 255) < 40
-            local bank, cnt = sp:readv_u8(BANK), sp:readv_u8(0xAB)
+            local bank, cnt = K36.bank(), sp:readv_u8(0xAB)
             print(string.format("RESET: ACKSEQ %02X after the reset (was %02X), bank %d, %d tables",
                                 now, before, bank, cnt))
             manager.machine.video:snapshot()
@@ -67,8 +72,9 @@ local ZP = { ENT = 0xA3, CLASS = 0xB6, STAT = 0xA5, ACT = 0xA7, PCNT = 0xA4,
              MYST = 0xA6, POLL = 0xA1, MODE = 0xB4, LIVE = 0xB3, SHIP = 0xAB,
              SHIPS = 0xB7,
              REQ = 0x8F, ERR = 0x9A, STEP = 0x9B, ERR2 = 0xBE }
-local BANK, RPLY, PLANES = 0x1F0E, 0x1B00, 0x1800
+local RPLY = 0x1B00
 local BANKLOB, BANKGAM, BANKNET, BANKMNU, BANKNAM, BANKPLC, BANKCMP = 0, 1, 2, 3, 4, 5, 6
+local BANKQD, BANKDUO = 7, 8
 
 local sp
 local n, phase, mark = 0, "boot", 0
@@ -85,51 +91,52 @@ local placing = false
 sp = manager.machine.devices[":maincpu"].spaces["program"]
 local function rd(a) return sp:readv_u8(a) end
 
-local function read_row(row)
-    local s = ""
-    for col = 0, 11 do
-        local plane, left, key = col // 2, (col % 2) == 0, 0
-        for line = 0, 4 do
-            local b = rd(PLANES + plane * 128 + row * 6 + line)
-            local ink = left and ((b >> 5) & 7) or ((b >> 1) & 7)
-            key = (key << 3) | ink
-        end
-        s = s .. (font.glyph[key] or "?")
-    end
-    return s
-end
+local function read_row(row) return K36.text(row) end
 
--- The fleet strips, text rows 3 and 4: six columns a seat, a space and five
--- pips, in slot order. What they must say is shipsLeft[5] of that seat's
--- record in the reply window -- '#' afloat, '=' sunk -- so read the strips
--- back through the font and compare, which is the only check that sees the
--- content rather than the geometry.
-local PLOFSL = { [0] = 1, 2, 0, 3 }             -- slot -> player, quadrants
+-- This client's glyph codes (src/bsdefs.inc).
+local GLSMALL, GLSCUR, GLPIP, GLBWAT, GLBCUR, GLBHULL, GLBHHIT =
+      0x80, 0xA0, 0xB0, 0xB4, 0xB7, 0xBA, 0xC0
+local SIZES = { 5, 4, 3, 3, 2 }
+local SLOTMAP = { [0] = 2, 0, 1, 3 }            -- player -> slot, quadrants
+local PLOFSL = { [0] = 1, 2, 0, 3 }             -- slot -> player
+local SLROW = { [0] = 2, 2, 8, 8 }
+local SLCOL = { [0] = 2, 22, 2, 22 }
+
+-- The fleets: five pips a seat, which must say shipsLeft[5] of that seat's
+-- record -- afloat or sunk -- in the glyph for the side of the pair each
+-- pip is on. Quadrants: the names rows 1 and 7, from columns 11 and 31. Two
+-- seats: rows 9 (theirs) and 11 (yours), from column 24.
 local fleetchecks = 0
+local function pips_ok(row, col, player)
+    for ship = 0, 4 do
+        local afloat = rd(RPLY + 49 + player * 115 + 110 + ship) ~= 0
+        local want = GLPIP + 2 * ((col + ship) & 1) + (afloat and 0 or 1)
+        local got = K36.code(row, col + ship)
+        if got ~= want then
+            print(string.format("FAIL: player %d pip %d at row %d: %02X, want %02X",
+                                player, ship, row, got, want))
+            return false
+        end
+    end
+    return true
+end
 local function check_fleets()
-    local pc, stat = rd(ZP.PCNT), rd(ZP.STAT)
+    local pcnt, stat, mode = rd(ZP.PCNT), rd(ZP.STAT), rd(ZP.MODE)
     if stat < 10 then return end                -- no gamefields yet
     fleetchecks = fleetchecks + 1
-    for pair = 0, 1 do
-        local got = read_row(pair == 0 and 3 or 4)
-        local want = ""
-        for half = 0, 1 do
-            local p = PLOFSL[pair * 2 + half]
-            if p >= pc then
-                want = want .. "      "
-            else
-                want = want .. " "
-                for j = 0, 4 do
-                    want = want .. (rd(RPLY + 49 + p * 115 + 110 + j) ~= 0 and "#" or "=")
-                end
+    local good = true
+    if mode == 1 then
+        for slot = 0, 3 do
+            local player = PLOFSL[slot]
+            if player < pcnt then
+                good = pips_ok(slot < 2 and 1 or 7, (slot & 1) == 0 and 11 or 31, player) and good
             end
         end
-        if got ~= want then
-            fails = fails + 1
-            print(string.format("FAIL: fleet row %d reads %q, want %q",
-                                pair == 0 and 3 or 4, got, want))
-        end
+    else
+        if pcnt > 1 then good = pips_ok(9, 24, 1) and good end
+        good = pips_ok(11, 24, 0) and good
     end
+    if not good then fails = fails + 1 end
 end
 
 local function snap(why)
@@ -152,41 +159,89 @@ local function release()
     end
 end
 
--- The cartridge's playfield tables against the reply window: for every
--- player's gamefield, the HIT and MID bytes the bit map says, compared with
--- what the tables hold for that player's slot.
-local REG_OF = { 0, 0, 1, 1, 1, 1, 2, 2, 2, 2 }
-local BITS_OF = { 0x30, 0xC0, 0xC0, 0x30, 0x0C, 0x03, 0x03, 0x0C, 0x30, 0xC0 }
-local SLOTMAP = { [0] = { 1, 0, 2, 3 }, [1] = { 2, 0, 1, 3 } }
-local function check_tables()
-    local pcnt, mode, stat = rd(ZP.PCNT), rd(ZP.MODE), rd(ZP.STAT)
-    if stat < 10 then return end
-    checks = checks + 1
-    local bad = 0
-    for p = 0, pcnt - 1 do
-        local slot = SLOTMAP[mode][p + 1]
-        local half, pair = slot & 1, slot >> 1
-        local base = RPLY + 49 + p * 115 + 10
-        for y = 0, 9 do
-            local hit, mid = { 0, 0, 0 }, { 0, 0, 0 }
-            for x = 0, 9 do
-                local v = rd(base + y * 10 + x)
-                local r = REG_OF[x + 1] + 1
-                if v == 1 then hit[r] = hit[r] | BITS_OF[x + 1] end
-                if v == 1 or v == 2 then mid[r] = mid[r] | BITS_OF[x + 1] end
+-- Every board cell the client sent the cartridge against the reply window:
+-- the gamefields, your hulls (and the winner's at game over, which v=2 sends
+-- as myShips[5-9]) and the cursor, on a live enemy -- which on a small board
+-- blinks, so there either picture is right.
+local function hulls(base)
+    local out = {}
+    for ship = 0, 4 do
+        local place = rd(RPLY + 39 + base + ship)
+        if place < 200 then
+            local down, pos = (place >= 100) and 1 or 0, place % 100
+            for seg = 0, SIZES[ship + 1] - 1 do
+                local part = (seg == 0) and 0 or ((seg == SIZES[ship + 1] - 1) and 2 or 1)
+                out[pos + (down == 1 and 10 * seg or seg)] = { down, part }
             end
-            for r = 1, 3 do
-                local plane = (r - 1) + 3 * half
-                local entry = pair * 10 + y
-                local gh = rd(PLANES + plane * 128 + 30 + entry)
-                local gm = rd(PLANES + plane * 128 + 30 + 20 + entry)
-                if gh ~= hit[r] or gm ~= mid[r] then
-                    bad = bad + 1
-                    if bad <= 4 then
-                        print(string.format("TABLE MISMATCH player %d slot %d row %d reg %d: hit %02X/%02X mid %02X/%02X",
-                              p, slot, y, r - 1, gh, hit[r], gm, mid[r]))
-                    end
+        end
+    end
+    return out
+end
+local function sstate(value, hull)
+    if value == 1 then return 3 elseif value == 2 then return 1 elseif hull then return 2 end
+    return 0
+end
+local function check_cells()
+    local pcnt, mode, cls = rd(ZP.PCNT), rd(ZP.MODE), rd(ZP.CLASS)
+    local act, live, curx, cury = rd(ZP.ACT), rd(ZP.LIVE), rd(ZP.CURX), rd(ZP.CURY)
+    if cls < 2 then return end
+    checks = checks + 1
+    local own = hulls(0)
+    local win = (cls == 3 and act > 0 and act < pcnt) and hulls(5) or {}
+    local function hulls_of(player)
+        if player == 0 then return own end
+        if cls == 3 and player == act then return win end
+        return {}
+    end
+    local bad = 0
+    local function miss(what, got, want)
+        bad = bad + 1
+        if bad <= 4 then print(string.format("CELL MISMATCH %s: %02X, want %02X", what, got, want)) end
+    end
+    local small = {}
+    if mode == 1 then
+        for player = 0, pcnt - 1 do
+            small[#small + 1] = { player, SLROW[SLOTMAP[player]], SLCOL[SLOTMAP[player]] }
+        end
+    else
+        small[1] = { 0, 2, 24 }
+    end
+    for slotno, board in ipairs(small) do
+        local player, row0, col0 = board[1], board[2], board[3]
+        local field, hull = RPLY + 49 + player * 115 + 10, hulls_of(player)
+        for grow = 0, 4 do
+            for col = 0, 9 do
+                local upper = sstate(rd(field + 20 * grow + col), hull[20 * grow + col])
+                local lower = sstate(rd(field + 20 * grow + 10 + col), hull[20 * grow + 10 + col])
+                local plain = GLSMALL + 16 * (col & 1) + 4 * upper + lower
+                local got = K36.code(row0 + grow, col0 + col)
+                local good = got == plain
+                if not good and (live & (1 << player)) ~= 0 and curx == col and (cury >> 1) == grow then
+                    local half = cury & 1
+                    good = got == GLSCUR + 8 * (col & 1) + 4 * half + (half == 0 and lower or upper)
                 end
+                if not good then
+                    miss(string.format("player %d small r%d x%d", player, grow, col), got, plain)
+                end
+            end
+        end
+    end
+    if mode == 0 and pcnt > 1 then
+        local field, hull = RPLY + 49 + 115 + 10, hulls_of(1)
+        for row = 0, 9 do
+            for col = 0, 9 do
+                local value, cell = rd(field + 10 * row + col), 10 * row + col
+                local idx = (value == 1) and 2 or ((value == 2) and 1 or 0)
+                local want
+                if (live & 2) ~= 0 and col == curx and row == cury then
+                    want = GLBCUR + idx
+                elseif hull[cell] and value ~= 2 then
+                    want = ((value == 1) and GLBHHIT or GLBHULL) + 3 * hull[cell][1] + hull[cell][2]
+                else
+                    want = GLBWAT + idx
+                end
+                local got = K36.code(2 + row, 2 + 2 * col)
+                if got ~= want then miss(string.format("big (%d,%d)", col, row), got, want) end
             end
         end
     end
@@ -232,16 +287,16 @@ local function done(ok)
         print("CUES: " .. table.concat(out, " "))
     end
     print(string.format("DID: %s", table.concat(did, "; ")))
-    print(string.format("shots %d, results %d, table checks %d, mismatching %d",
+    print(string.format("shots %d, results %d, cell checks %d, mismatching %d",
                         shots, results, checks, fails))
-    print(string.format("fleet strip checks %d", fleetchecks))
+    print(string.format("fleet checks %d", fleetchecks))
     print(ok and "PASS" or "FAIL")
     phase, mark = "exit", n
 end
 
 _G._reqtap = sp:install_write_tap(ZP.REQ, ZP.REQ, "req", function(off, data, mask)
     if data ~= lastreq then
-        print(string.format("REQ %d at frame %d (bank %d)", data, n, rd(BANK)))
+        print(string.format("REQ %d at frame %d (bank %d)", data, n, K36.bank()))
         lastreq = data
     end
     if data == 5 then seenleave = true end
@@ -257,17 +312,24 @@ _G._drive = emu.add_machine_frame_notifier(function()
     end
     if gap > 0 then gap = gap - 1; return end
 
-    local bank = rd(BANK)
-    -- a poll just came back: the composer ran; check its work
-    if lastbank == BANKCMP and bank == BANKGAM then check_tables() end
+    local bank = K36.bank()
+    -- a poll just came back: the composers ran; check their work
+    if (lastbank == BANKCMP or lastbank == BANKQD or lastbank == BANKDUO)
+       and bank == BANKGAM then
+        check_cells()
+    end
     lastbank = bank
 
     if phase == "boot" then
         if n < 120 then return end
         if bank == BANKNAM then
-            seq, seqi = { "P1 Button 1", "P1 Right", "P1 Button 1", "P1 Right",
-                          "P1 Button 1", "P1 Down", "P1 Down", "P1 Down",
-                          "P1 Button 1" }, 1
+            -- The keyboard is CONFIG's: the cursor position IS the
+            -- character, ASCII 32 + row*32 + col. Down a row is '@', right
+            -- of it A B C; SELECT opens ACCEPT / CANCEL / CLEAR, and FIRE
+            -- takes ACCEPT.
+            seq, seqi = { "P1 Down", "P1 Right", "P1 Button 1", "P1 Right",
+                          "P1 Button 1", "P1 Right", "P1 Button 1",
+                          "Select Game", "P1 Button 1" }, 1
             phase = "typing"
             did[#did + 1] = "typed a name"
         elseif bank == BANKLOB and rd(ZP.ENT) == 1 then
@@ -298,9 +360,9 @@ _G._drive = emu.add_machine_frame_notifier(function()
         end
         local target
         for r = 0, cnt - 1 do
-            local t = read_row(3 + r):upper():gsub("[^%w]", "")
-            print(string.format("  table %d: %q", r, read_row(3 + r)))
-            if t:sub(1, #want) == want then target = r end
+            local tname = read_row(2 + r):upper():gsub("[^%w]", "")
+            print(string.format("  table %d: %q", r, read_row(2 + r)))
+            if tname:sub(1, #want) == want then target = r end
         end
         snap("the table list")
         if not target then
@@ -376,9 +438,9 @@ _G._drive = emu.add_machine_frame_notifier(function()
             if seqi <= #seq then press(seq[seqi]); seqi = seqi + 1 end
             return
         end
-        -- The fleet strips are composed a frame behind the status row, so
-        -- check them on a settled frame rather than on the state edge.
-        if bank == BANKGAM and class == 2 and rd(ZP.MODE) == 1 and n % 64 == 0 then
+        -- The fleets are composed after the status row, so check them on a
+        -- settled frame rather than on the state edge.
+        if bank == BANKGAM and class == 2 and rd(ZP.ENT) == 9 and n % 64 == 0 then
             check_fleets()
         end
         if bank ~= BANKGAM then return end

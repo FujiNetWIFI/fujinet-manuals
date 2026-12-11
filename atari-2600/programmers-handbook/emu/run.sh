@@ -4,7 +4,7 @@
 #   emu/run.sh <image.bin> [lua-script]      (script = basename in emu/)
 #
 # With a script it runs headless and exits; without one it opens a window.
-# The MAME tree must have had fn-2600/pico/atari-2600/emu/apply.sh run against
+# The MAME tree must have had fujinet-firmware/pico/atari-2600/emu/apply.sh run against
 # it, and for anything that touches the network a fujinet-pc must be listening
 # on BoIP 127.0.0.1:9995 -- which takes ONE client, so a stray MAME starves
 # the next run and the symptom is a hang. Kill strays first.
@@ -23,7 +23,7 @@ pkill -f "^[.]/mame a2600" 2>/dev/null && sleep 1 || true   # anchored: never ou
 sleep "${SETTLE:-1}"   # let fujinet-pc's one-client BoIP listener come back
 args=(a2600 -cartslot "${SLOT:-fujinet}" -cart "$ROM" -snapshot_directory "$SNAP")
 export A2600_EMU="$HERE"
-export FN2600_EMU="${FN2600:-$HOME/Workspace/fn-2600/pico/atari-2600}/emu"
+export FN2600_EMU="${FN2600:-${FUJI_FIRMWARE:-$HOME/Workspace/fujinet-firmware}/pico/atari-2600}/emu"
 export DRIVE_EXPECT="${DRIVE_EXPECT:-$HERE/../build/expect.txt}"
 if [ -n "$SCRIPT" ]; then
     args+=(-autoboot_script "$HERE/$SCRIPT.lua" -video none -sound none

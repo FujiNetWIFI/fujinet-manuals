@@ -16,6 +16,7 @@
   [`$1E00`--`$1EFF`], [the TX stream: any store appends (write-only)],
   [`$1F00`--`$1F1F`], [status cells],
   [`$1F10`], [`FUJI`],
+  [`$1F14`], [a hybrid's `F6` or `F4`],
   [`$1F20`--`$1FFB`], [the fixed tail],
   [`$1FFC`, `$1FFE`], [RESET, BRK])
 
@@ -24,13 +25,14 @@
 #tbl((auto, auto, auto, auto),
   th[Cell], th[Name], th[Cell], th[Name],
   [`$1F00`], [ACKSEQ], [`$1F09`--`$1F0A`], [`F`, `N`],
-  [`$1F01`], [STATUS: bit 0 link, bit 1 busy], [`$1F0B`], [PROTO_VER = 2],
+  [`$1F01`], [STATUS: bit 0 link], [`$1F0B`], [PROTO_VER = 2],
   [`$1F02`], [ERR], [`$1F0C`], [SLICE_ECHO],
   [`$1F03`], [REPLY_CMD `$06` / `$15`], [`$1F0D`], [TEXTGEN],
   [`$1F04`--`$1F05`], [RXLEN], [`$1F0E`], [BANK],
   [`$1F06`], [BOOT_STATE], [`$1F0F`], [FLAGS: bit 1 claim],
-  [`$1F07`], [BOOT_PCT], [`$1F17`--`$1F18`], [PATHLEN],
-  [`$1F08`], [BOOT_ERR], [`$1F19`], [BLITGEN])
+  [`$1F07`], [BOOT_PCT], [`$1F14`--`$1F15`], [BOARD: `F6`, `F4`],
+  [`$1F08`], [BOOT_ERR], [`$1F17`--`$1F18`], [PATHLEN],
+  [], [], [`$1F19`], [BLITGEN])
 
 #sect[Registers and one-shots]
 
@@ -47,7 +49,15 @@
 
 #sect[Path operations and blits]
 
-Path: 0 reset, 1 pop, 2 emit padded, 3 emit raw, 4 pop char, 5--8 select 0--3, 9 commit, 10 seed. Blits: 0 raw, 1 text, 2 field, 3 hulls, 4 sea, 5 cell, 6 paint, 7 path, 8 tcell, 9 card, 10 pfclr, 11 pfield, 12 pfhull, 13 pfcell.
+Path: 0 reset, 1 pop, 2 emit padded, 3 emit raw, 4 pop char, 5--8 select 0--3, 9 commit, 10 seed. Blits: 0 raw, 1 text, 2 field, 3 hulls, 4 sea, 5 cell, 6 paint, 7 path, 8 tcell, 9 card, 10 pfclr, 11 pfield, 12 pfhull, 13 pfcell, 14 poke, 15 pathpoke, 16 pftile, 17 pftcell, 18 pathtile, 19 mulemap, 20 k36, 21 k36bg, 22 k36glyph.
+
+#sect[The 36-column kernel]
+
+14 rows × 36 columns; banks `$10` (and `$17` on the other parity) to `$1D`; `$0F` is the console's own bank. The kernel returns to `$17FD` of the bank it was entered from, after selecting `$0F` at `$17FA`; `$17F8`--`$17F9` read as zero in its banks. Glyph codes `$80`--`$FF`, twelve bytes each, bit 6 leftmost; the suits at 3--6. `K36BAR` = `$FF`.
+
+#sect[A hybrid's last bank]
+
+`$1000`--`$17FF` the game; `$1800`--`$1F1F` the mailbox as above; `$1F10` `FUJI`, `$1F14` `F6` or `F4`; `$1F20`--`$1FFF` the game's tail, hotspots and vectors. Every bank's RESET vector the same, in the tail.
 
 #sect[The transaction]
 
@@ -55,4 +65,4 @@ DEVICE, CMD, NPARAM, DATA_RST; then NPARAM × (size, value) and the payload into
 
 #sect[The library's zero page]
 
-`$80` FNSEQ, `$81` PAD3, `$82` SAVSP, `$83` FNCNT, `$86` FNDEV, `$87` FNCMD, `$88` FNNPR, `$89` FNTMO, `$8A`--`$8B` FNPTRL/H, `$8E` FNPCNT, `$A8`--`$A9` INCUR/INPREV. The swap stub lands at `$80`--`$9D`.
+`$80` FNSEQ, `$81` PAD3, `$82` SAVSP, `$83` FNCNT, `$86` FNDEV, `$87` FNCMD, `$88` FNNPR, `$89` FNTMO, `$8A`--`$8B` FNPTRL/H, `$8E` FNPCNT, `$A8`--`$A9` INCUR/INPREV. The swap stub lands at `$80`--`$A6`. The 36-column programs use `$81` K36PAR, `$82` SAVSP and `$84` FRMPH.

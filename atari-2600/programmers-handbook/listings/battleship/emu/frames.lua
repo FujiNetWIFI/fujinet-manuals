@@ -12,6 +12,7 @@
 --
 -- Without DRIVE_LUA it boots and sits wherever it lands.
 if os.getenv("DRIVE_LUA") then dofile(os.getenv("DRIVE_LUA")) end
+local K36 = dofile((os.getenv("A2600_EMU") or ".") .. "/k36.lua")
 
 local FRAME = 1 / 59.92
 local LINE  = FRAME / 262
@@ -32,7 +33,7 @@ local sp = manager.machine.devices[":maincpu"].spaces["program"]
 _G._frames = sp:install_write_tap(0x00, 0x00, "vsync", function(off, data, mask)
     if (data & 0x02) == 0 then return end          -- VSYNC going ON only
     local t = manager.machine.time:as_double()
-    local bank = sp:readv_u8(0x1F0E)
+    local bank = K36.bank()           -- not $1F0E: mid-picture that is the kernel's
     if last then
         local gap = t - last
         n = n + 1

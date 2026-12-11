@@ -9,3 +9,4 @@ bB.asm
 includes.bB
 2600basic_variable_redefs.h
 listings/snippets/
+tools/__pycache__/
