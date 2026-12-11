@@ -43,7 +43,7 @@ TARGETS = {
     "lynx":       ((4, 4), None,               (8, 10, 16, 16)),
     "intv":       ((1, 1), None,               (64, 48, 64, 64)),
     "astrocade":  ((2, 2), None,               (32, 34, 32, 24)),
-    "atari-2600": ((4, 2), None,               None),
+    "atari-2600": ((2, 2), None,               None),   # shots are 2x wide already
 }
 
 # the test board's plots (teststart.c): plot number per icon

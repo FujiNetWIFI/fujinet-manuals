@@ -1,7 +1,9 @@
 {
  "scenes": [
+  "01-title",
   "02-lobby",
   "03-summary",
+  "04-transport-ship",
   "05-land-grant",
   "06-land-auction-show",
   "07-land-auction-bidding",
@@ -11,6 +13,7 @@
   "11-production",
   "12-colony-event",
   "13-goods-status",
+  "14-declare",
   "15-trading",
   "16-game-over"
  ],

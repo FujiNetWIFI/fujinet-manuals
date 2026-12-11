@@ -308,14 +308,14 @@ a2600:
   tnfs: tnfs://irata.online/mule/atari-2600/mule2600.bin
   needs:
     - An Atari 2600 (any model)
-    - A FujiNet 2600 cartridge
+    - A FujiNet 2600 cartridge, with firmware from 9 December 2026 or later
     - A joystick in the left port
   boot:
     - The FujiNet cartridge loads *mule2600.bin* and starts it. Press FIRE to start and join.
   notes:
     - "The 2600 can't draw the original pictures, so it draws the map with letters: F, E, S and C mark Food, Energy, Smithore and Crystite M.U.L.E.s. Mountains and the river are shown in the ground of each plot, and each owner's colour frames their plots."
     - "In the town, the buildings are letters too: C S E F for the outfitters, A L P for the assay office, land office and pub, and the corral."
-    - Messages scroll through a row at the bottom of the screen.
+    - "The title, the lobby, the summary and a good's status are text, 36 characters across. Elsewhere a message scrolls through a row of the screen; on the summary it stands whole, on four rows."
     - FIRE also sits out a declaration, so you don't need a separate key for it.
   keys:
     stick: the joystick
