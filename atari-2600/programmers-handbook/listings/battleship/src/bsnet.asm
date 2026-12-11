@@ -5,22 +5,15 @@
 ; game bank needs the board kernel, the composer and the input. A poll
 ; happens every ninety frames, so paying a bank switch for one costs nothing.
 ;
-; IT CARRIES THE BOARD KERNEL, though it composes nothing. A transaction is
+; IT KEEPS THE PICTURE UP, though it composes nothing. A transaction is
 ; several socket round trips and the transport's wait for ACKSEQ is a spin
 ; loop; spun blind, the picture stops for the duration and the set sees a
-; flash once a poll. net.inc spends every wait in DFRAME instead, redrawing
-; the boards out of the tables the cartridge is still holding -- the reply
-; window is not repainted until the READ, so what is on screen stays true.
+; flash once a poll. net.inc spends every wait in DFRAME instead, and the
+; cartridge's kernel draws the rows it already has -- the reply window is not
+; repainted until the READ, so what is on screen stays true.
 ;
-; THE SWITCH IN IS TAKEN INSIDE THE VBLANK HOOK: the game bank switches here
-; from its hook and this bank finishes that frame (DFRAME2) before it starts
-; talking. THE SWITCH OUT IS TAKEN BETWEEN FRAMES, in the overscan the last
-; frame's DFRAME2 armed: the composer's work and the game bank's re-entry
-; both fit in it. Every frame across a poll is 262 lines, which is what "no
-; shudder" means.
-;
-; The lobby's /tables and the menu's /leave come in blanked, on a screen
-; change, and are spun blind: there is nothing to keep up.
+; Every way in starts with DFRUN, which finishes the frame in hand whether the
+; switch was taken inside another bank's vblank hook or between frames.
 
         CPU     6502
         INCLUDE "vcs.inc"
@@ -28,21 +21,30 @@
         INCLUDE "bsdefs.inc"
 
 BSBANK  EQU     BANKNET
-BSHASINP EQU    0               ; it draws nothing and reads no input
-BSHASUI EQU     0               ; ...and touches no player record
+BSHASUI EQU     0               ; it touches no player record
 BSHASED EQU     0
 BSHASNET EQU    1               ; it is the only bank that issues requests
 BSHASCLS EQU    0
 BSHASSTR EQU    0
 BSHASRPL EQU    0
 BSHASDEC EQU    0
+BSHASHL EQU     0
+BSHASTC EQU     0
+BSHASBRD EQU    0
+BSHASSML EQU    0
+BSHASBIG EQU    0
+BSHASHUL EQU    0
+BSHASCEL EQU    1
+SNDFULL EQU     1               ; it starts no cue, but steps the one playing
+SNDLAST EQU     3
 
         INCLUDE "../build/tail.inc"
 
         ORG     $1000
 
 ; ---------------------------------------------------------------------------
-NENTRY: lda     BSENT
+NENTRY: jsr     DFRUN           ; finish the frame in hand
+        lda     BSENT
         cmp     #ENTABLE
         bne     NE1
         jmp     NTABLE
@@ -52,9 +54,7 @@ NE1:    cmp     #ENLEAVE
 NE2:
 
 ; ---------------------------------------------------------------------------
-; A game request. The screen is mid-frame: finish it first.
-        jsr     DFRAME2
-
+; A game request.
 ; A STAGED REQUEST RIDES THE POLL: /attack, /ready and /place all return the
 ; next state, so there is no separate submit anywhere in this client.
         lda     BSREQ2
@@ -104,19 +104,16 @@ NG2:    sta     BSPOLL
         sta     BSENT
         lda     #BANKPLC
         jmp     BSGOTO
-; The reply came in during the last frame's overscan -- NPGO checks once a
-; frame, after DFRAME has returned -- so the switch is taken HERE, between
-; frames, and the composer's work lands inside that overscan.
+; Back through the composer, which puts the reply on the screen -- or, for a
+; failed poll, says so on the status row.
 NBACKG: lda     #ENGAME
         sta     BSENT
         lda     #BANKCMP
         jmp     BSGOTO
 
 ; ---------------------------------------------------------------------------
-; The lobby's table list, blanked.
-NTABLE: lda     #2
-        sta     VBLANK
-        lda     #RQTABLE
+; The lobby's table list.
+NTABLE: lda     #RQTABLE
         jsr     APICALL
         beq     NTOK
         lda     #0
@@ -134,22 +131,21 @@ NBACKL: lda     #ENLOBBY
 ; server frees the seat. Then STRAIGHT ON TO A FRESH /tables, because the
 ; list the lobby is still holding has us sitting at one of them -- and
 ; falling into NTABLE is also what puts the lobby up WARM rather than cold.
-NLEAVE: lda     #2
-        sta     VBLANK
-        lda     #RQLEAVE
+NLEAVE: lda     #RQLEAVE
         jsr     APICALL
         jmp     NTABLE
 
 ; ---------------------------------------------------------------------------
-; APPVBL -- nothing. Every frame this bank draws is drawn from INSIDE a
-; transaction, and polling for another here would re-enter APICALL through
-; its own settle loop.
-APPVBL: rts
+; APPVBL -- the sound, and nothing else. Every frame this bank draws is drawn
+; from INSIDE a transaction, and polling for another here would re-enter
+; APICALL through its own settle loop. The cue a shot started keeps playing.
+APPVBL: jmp     SNDTICK
 
         INCLUDE "bslib.inc"
         INCLUDE "net.inc"
         INCLUDE "url.inc"
         INCLUDE "state.inc"
-        INCLUDE "dispgame.inc"
+        INCLUDE "sound.inc"
+        INCLUDE "bsdisp36.inc"
 
         END

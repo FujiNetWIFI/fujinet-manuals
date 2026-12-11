@@ -1,13 +1,18 @@
 #!/usr/bin/env bash
 # build.sh -- assemble the Atari 2600 Battleship client.
 #
-#   ./build.sh            the client:    build/battleship.bin, 16384 bytes
-#   ./build.sh layout     the screen with no network: build/layout.bin
+#   ./build.sh            the client: build/battleship.bin, 32768 bytes
 #
 # The client is (N+1) x 2048 bytes: N 2K banks then the 2K fixed half, which
 # is the layout vcs_set_image expects. MAME's vcs_cart_slot_device::call_load()
 # accepts only 4096/8192/16384/32768, so N is 1, 3, 7 or 15 and nothing
-# between. Six banks are needed; the seventh is a stub back to bank 0.
+# between. Ten banks are real; fifteen is the size that holds them, so the
+# rest are stubs.
+#
+# It draws on the cartridge's 36-column kernel, so it needs firmware with
+# FN_BLIT_K36, FN_BLIT_K36BG and FN_BLIT_K36GLYPH (fujinet-firmware #2641,
+# #2645 and #2646). On anything older the first frame jumps into a kernel bank
+# that is not there.
 #
 # The "FUJI" claim is stamped into the fixed half. Without it the cartridge
 # treats the image as a game and the mailbox goes dead the moment it boots.
@@ -37,14 +42,18 @@ mkdir -p build
 # assembling anything: a drifted address assembles cleanly, runs, draws a
 # screen, and silently talks to a page that decodes nothing.
 #
-# The blit, playfield and path equates are passed with --extra rather than
+# The blit, kernel and path equates are passed with --extra rather than
 # living in that tool's shared table: a name listed there and missing from a
 # client's .inc is a failure, so the table can only hold what EVERY client
 # has. The appkey command bytes are FUJI device ids from fujiCommandID.h, not
 # the mailbox header, so they are not listed.
 python3 "$VCS/tools/checkdefs.py" \
     "$VCS/firmware/include/fuji_mailbox.h" src/fujinet.inc \
-    --extra "FB_TCELL=FN_BLIT_TCELL,FB_PATH=FN_BLIT_PATH,FB_TEXT=FN_BLIT_TEXT,FB_PFCLR=FN_BLIT_PFCLR,FB_PFLD=FN_BLIT_PFIELD,FB_PFHUL=FN_BLIT_PFHULL,FB_PFCEL=FN_BLIT_PFCELL,PFROW0=FN_PF_ROW0,PFKLEN=FN_PF_KIND_LEN,PFM_HIT=FN_PFM_HIT,PFM_MID=FN_PFM_MID,PFM_AUX=FN_PFM_AUX,PFM_ALL=FN_PFM_ALL,PFM_CLR=FN_PFM_CLEAR,PFSLOTS=FN_PF_SLOTS,FNBGEN=FN_B_BLITGEN,FH_BSL=FN_HOT_BLIT_SL,FH_BSH=FN_HOT_BLIT_SH,FH_BDL=FN_HOT_BLIT_DL,FH_BDH=FN_HOT_BLIT_DH,FH_BCNT=FN_HOT_BLIT_CNT,FH_BGO=FN_HOT_BLIT_GO,FP_POPCH=FN_PATH_POPCH,FP_SEL0=FN_PATH_SEL0,FP_SEL1=FN_PATH_SEL1,FP_SEL3=FN_PATH_SEL3,FP_SEED=FN_PATH_SEED,FP_COMMIT=FN_PATH_COMMIT,FNTROW=FN_T_ROWS,FNTCLH=FN_T_CELL_H"
+    --extra "FB_TCELL=FN_BLIT_TCELL,FB_PATH=FN_BLIT_PATH,FB_TEXT=FN_BLIT_TEXT,FB_RAW=FN_BLIT_RAW,FNBGEN=FN_B_BLITGEN,FH_BSL=FN_HOT_BLIT_SL,FH_BSH=FN_HOT_BLIT_SH,FH_BDL=FN_HOT_BLIT_DL,FH_BDH=FN_HOT_BLIT_DH,FH_BCNT=FN_HOT_BLIT_CNT,FH_BGO=FN_HOT_BLIT_GO,FP_POPCH=FN_PATH_POPCH,FP_SEL0=FN_PATH_SEL0,FP_SEL1=FN_PATH_SEL1,FP_SEL3=FN_PATH_SEL3,FP_SEED=FN_PATH_SEED,FP_COMMIT=FN_PATH_COMMIT,FNTROW=FN_T_ROWS,FNTCLH=FN_T_CELL_H,FB_K36=FN_BLIT_K36,FB_K36BG=FN_BLIT_K36BG,FB_K36GLY=FN_BLIT_K36GLYPH,K36USER=FN_K36_USER,K36GLEN=FN_K36_GLYPHLEN,K36COL=FN_K36_COLS,K36ROW=FN_K36_ROWS,K36BK0=FN_K36_BANK0,K36NBK=FN_K36_NBANK,K36BACK=FN_K36_BACK,K36BAR=FN_K36_BAR"
+
+# The board's glyphs, from the pictures in tools/mkglyphs.py: one copy, which
+# the cold start hands to the cartridge.
+python3 tools/mkglyphs.py > build/boardglyph.inc
 
 # Regenerated every run, so a stale value cannot survive an environment
 # change.
@@ -80,48 +89,50 @@ stampclaim() {
     echo "$f: $size bytes"
 }
 
-# ---------------- the layout ROM: one flat 4K image ----------------
-if [ "${1:-}" = "layout" ]; then
-    # The baked tables and the baked fleet strips, from the picture in
-    # tools/mklayout.py. Generated here and not by hand: build/ is ignored, so
-    # a stale copy is the normal state of a fresh tree, and a stale one fails
-    # tools/pfcheck.py somewhere that looks like the kernel's fault.
-    python3 tools/mklayout.py > build/layoutpf.inc
-    assemble layout
-    bankfits layout $((0x1800))
-    "$P2BIN" build/layout.p build/layout.bin -r '$1000-$1FFF' -l 0
-    rm -f build/layout.p
-    stampclaim build/layout.bin
-    python3 "$VCS/tools/checkrom.py" build/layout.bin
-    exit 0
-fi
-
-# ---------------- the client: seven banks and the fixed half ----------------
-BANKS="bslobby bsgame bsnet bsmenu bsname bsplace bscomp"
+# ---------------- the client: fifteen banks and the fixed half --------------
+BANKS="bslobby bsgame bsnet bsmenu bsname bsplace bscomp bsquad bsduo bsplscr"
+NSTUB=5
 
 # THE TAIL IS ASSEMBLED FIRST: it holds the shared transport, and the banks
 # reach it through build/tail.inc, generated from the addresses the tail
 # actually assembled to. Nothing keeps a list of those by hand.
 assemble bstail
 python3 tools/mktail.py build/bstail.lst \
-    FNRW,FNARM,FNCHK,FNBEG,FNPB,FNPW,FNGO,FNACK,\
-FNROWA,FNCHR,FNENDR,FNSPC > build/tail.inc
-cat build/tail.inc | tail -1 | sed 's/^; */  tail: /'
+    KGO,FNRW,FNBEG,FNPB,FNPW,FNACK,\
+FNROWA,FNCHR,FNENDR,FNSPC,NEWFRM,FNFCHK > build/tail.inc
+tail -1 build/tail.inc | sed 's/^; */  tail: /'
 
+assemble bsstub
+bankfits bsstub $((0x1800))
+"$P2BIN" build/bsstub.p build/bsstub.bin -r '$1000-$17FF' -l 0
+rm -f build/bsstub.p
+
+# Every real bank must stop before $17FD, where the kernel hands the frame
+# back (bsdisp36.inc's ORG K36BACK is the one thing allowed there).
 parts=()
 for b in $BANKS; do
     assemble "$b"
-    bankfits "$b" $((0x1800))
+    bankfits "$b" $((0x17FD))
     "$P2BIN" "build/$b.p" "build/$b.bin" -r '$1000-$17FF' -l 0
     rm -f "build/$b.p"
     parts+=("build/$b.bin")
 done
+for i in $(seq 1 $NSTUB); do parts+=("build/bsstub.bin"); done
 
 "$P2BIN" build/bstail.p build/bstail.bin -r '$1800-$1FFF' -l 0
 rm -f build/bstail.p
 
 cat "${parts[@]}" build/bstail.bin > build/battleship.bin
-rm -f "${parts[@]}" build/bstail.bin
+rm -f build/bs*.bin
 
 stampclaim build/battleship.bin
-python3 "$VCS/tools/checkrom.py" build/battleship.bin
+
+# checkrom.py scans every bank as code, and a table or a string in the middle
+# of one throws the scan out of step -- an operand that happens to be $91
+# reads as STA (zp),Y. Every DB and DW is skipped, as the listings say.
+lists=()
+i=0
+for b in $BANKS; do lists+=("$i:build/$b.lst"); i=$((i + 1)); done
+# shellcheck disable=SC2046
+python3 "$VCS/tools/checkrom.py" $(python3 tools/dataranges.py "${lists[@]}") \
+    build/battleship.bin

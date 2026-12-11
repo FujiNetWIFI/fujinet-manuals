@@ -109,8 +109,10 @@ VALBAD: lda     #FNEBADL
         rts
         ENDIF
 
+        IFDEF   BSHASCEL
 ; ---------------------------------------------------------------------------
-; CELLNO -- A = the cursor's cell, y*10 + x. Clobbers BSTMP2.
+; CELLNO -- A = the cursor's cell, y*10 + x. Clobbers BSTMP2. Opt-in, as
+; FNRPLP below is: a bank that wants it defines BSHASCEL.
 CELLNO: lda     BSCURY
         asl     a
         sta     BSTMP2
@@ -121,6 +123,7 @@ CELLNO: lda     BSCURY
         clc
         adc     BSCURX
         rts
+        ENDIF
 
 ; BSHASUI is the REPLY-WINDOW half of what used to be one flag; the stick is
 ; bslib.inc's BSHASINP. No bank but the game one wants both, and the place
@@ -163,38 +166,15 @@ PLR2B:  dex
 PLR9:   sta     FNPTRL
         rts
 
-; GCURS -- the cursor: one FB_PFCEL with mask A at the cursor's cell, on
-; every slot in BSLIVE. Shared by the game bank, which moves it, and the
-; composer, which puts it back after a poll.
-; GCURS -- one FB_PFCEL with mask A at the cursor's cell, on every slot in
-; BSLIVE.
-GCURS:  sta     BSTMP
-        jsr     CELLNO          ; clobbers BSTMP2
-        sta     BSTMP2
-        ldx     #0
-GC1:    stx     BSIDX
-        lda     SLOTBIT,x
-        and     BSLIVE
-        beq     GC2
-        lda     BSTMP
-        ldy     BSTMP2
-        jsr     FNBARG          ; A = the mask, X = the slot, Y = the cell
-        lda     #FB_PFCEL
-        jsr     FNBLIT
-GC2:    ldx     BSIDX
-        inx
-        cpx     #PFSLOTS
-        bne     GC1
-        rts
-
-SLOTBIT: DB     1, 2, 4, 8
-
+        IFDEF   BSHASRPP
 ; FNRPLP -- append up to X bytes of the string at FNPTRL/H to the row being
 ; composed, stopping at NUL and padding the rest with spaces so a shorter
 ; value leaves no debris. The pointer form of FNRPLA, for records past 256.
 FNRPLP: ldy     #0
 FNRPP1: lda     (FNPTRL),y
         beq     FNRPP2
+        cmp     #' '
+        bcc     FNRPP2          ; a control byte ends it too
         sta     FNRSEL+FH_TCHR
         iny
         dex
@@ -205,4 +185,5 @@ FNRPP2: lda     #' '
         dex
         bne     FNRPP2
         rts
+        ENDIF
         ENDIF

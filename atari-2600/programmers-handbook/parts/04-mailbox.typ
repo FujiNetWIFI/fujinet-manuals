@@ -14,7 +14,7 @@ while (ADDR_IN == addr) { data_prev = data; data = DATA_IN; }
 append(data_prev);
 ```
 
-This is not new. It is how every PlusROM game talks to its cartridge, and how every Superchip cartridge implements its 128 bytes of RAM. The console side of it is simply a store: `STA $1E00` appends a byte to the request, and the cartridge's bus loop is fast enough --- 250 MHz against an 838-nanosecond bus cycle --- to watch it happen.
+This is not new. It is how every PlusROM game talks to its cartridge, and how every Superchip cartridge implements its 128 bytes of RAM. The console side of it is simply a store: `STA $1E00` appends a byte to the request, and the cartridge's bus loop is fast enough --- an RP2354A at 250 MHz against an 838-nanosecond bus cycle --- to watch it happen.
 
 #important[A read of a write-only page is bit-identical to a write of it. A stray `LDA $1D10` decodes as a register access carrying whatever the floating bus held. Nothing on the console can tell the cartridge otherwise, so the protocol is shaped to survive it.]
 
@@ -32,7 +32,7 @@ An arm carries no value. A commit with nothing armed is discarded. One stray acc
 
 #sect[The registers]
 
-The arm addresses are `$1D00` plus the register number. Only the first `$80` bytes of the control page arm registers; the rest are one-shot operations, which Section 18 lists.
+The arm addresses are `$1D00` plus the register number. Only the first `$80` bytes of the control page arm registers; the rest are one-shot operations, which Section 20 lists.
 
 #tbl((auto, auto, 1fr),
   th[Reg], th[Name], th[Meaning],
@@ -42,8 +42,8 @@ The arm addresses are `$1D00` plus the register number. Only the first `$80` byt
   [`$05`], [DATA_RST], [any value: rewind the TX stream's write pointer],
   [`$06`], [RXSLICE], [which 512-byte slice of the reply the window shows],
   [`$10`], [SEQ], [nonzero and not the current ACKSEQ: launch the transaction],
-  [`$11`], [BOOTLOCK], [`$B5`: arm the ROM swap, once an image is staged],
-  [`$12`, `$13`], [BOOTSEL], [`$B5` then `$4A`, as consecutive writes: reboot the cartridge's RP2040 into its USB bootloader])
+  [`$11`], [BOOTLOCK], [`$B5`: arm the ROM swap, once an image is staged (Section 12)],
+  [`$12`, `$13`], [BOOTSEL], [`$B5` then `$4A`, as consecutive writes: reboot the cartridge's RP2354A into its USB bootloader, for a firmware update])
 
 Register numbers `$00` to `$13` are the same on every cartridge in the family, so the firmware's `fujimail.c` compiles for this console byte-identically.
 
@@ -57,13 +57,15 @@ Each parameter is a size byte, then that many value bytes little-endian. After t
 
 #note[SET_DIRECTORY_POSITION takes one parameter of two bytes, not two parameters of one byte, and getting that wrong produces a NAK with nothing to point at. The size byte is not decoration: it is how the adapter knows the shape.]
 
+#caution[Send every parameter a FUJI device command (`$70`) takes. The adapter reads them by position and doesn't check the count, so a command with one too few stops the adapter's firmware outright. On the cartridge the ESP32-S3 restarts, and the transaction times out with the link down; in FujiNet Go the adapter runs inside the emulator, and the emulator stops with it. The command cards in Section 17 give every command's parameters.]
+
 #sect[Launching, and the sequence number]
 
 A transaction runs when the SEQ register is committed with a value that is nonzero and different from the cartridge's current ACKSEQ. The value to use is always ACKSEQ + 1, wrapping from 255 to 1; zero is reserved as "never used".
 
-#caution[Derive the next sequence number from the cartridge's own ACKSEQ cell at `$1F00`, never from a counter in RAM. A console RESET restarts the program and re-zeroes its variables but does not reset the cartridge. A program-local counter would restart at 1, collide with a sequence already answered, and every later transaction would be dropped in silence. Every port in this family learned this the hard way.]
+#caution[Derive the next sequence number from the cartridge's own ACKSEQ cell at `$1F00`, never from a counter in RAM. A program that restarts itself on the RESET switch, or is restarted by an emulator, re-zeroes its variables, but the cartridge keeps its own. A program-local counter would restart at 1, collide with a sequence already answered, and every later transaction would be dropped in silence. Every port in this family learned this the hard way.]
 
-While the transaction runs, the cartridge frames the request as a FujiBus packet, sends it over USB to the adapter, and waits up to five seconds for the reply (sixty for MOUNT_IMAGE and COPY_FILE, which take as long as the network does). Then it paints, in this order: the reply into the window, the reply command (`$06` ACK or `$15` NAK), the error code, the reply length, the link status, and last of all ACKSEQ. That single store is the whole interlock: by the time the console can see ACKSEQ match, everything behind it is already in place.
+While the transaction runs, the cartridge frames the request as a FujiBus packet, sends it over USB to the adapter, and waits for the reply: five seconds for most commands, sixty for MOUNT_IMAGE and COPY_FILE, and ninety for a network channel's OPEN, STATUS, READ and CLOSE, which take as long as the network does. Then it paints, in this order: the reply into the window, the reply command (`$06` ACK or `$15` NAK), the error code, the reply length, the link status, and last of all ACKSEQ. That single store is the whole interlock: by the time the console can see ACKSEQ match, everything behind it is already in place.
 
 #seq((("CONSOLE", lime), ("CARTRIDGE", cyan), ("ADAPTER", orange)),
   msg(0, 1, "arm+commit DEVICE, CMD, NPARAM, DATA_RST"),
@@ -85,7 +87,7 @@ The cartridge paints these at the bottom of the status page. All of them are pla
 #tbl((auto, auto, 1fr),
   th[Cell], th[Name], th[Meaning],
   [`$1F00`], [ACKSEQ], [echoes SEQ when the reply is ready],
-  [`$1F01`], [STATUS], [bit 0: the USB link to the adapter is up; bit 1: busy],
+  [`$1F01`], [STATUS], [bit 0: the USB link to the adapter is up. (The header names bit 1 "busy"; nothing sets it.)],
   [`$1F02`], [ERR], [the transport's verdict: 0 ok, 1 no link, 2 timeout, 3 bad frame, 4 too big],
   [`$1F03`], [REPLY_CMD], [`$06` if the adapter said ACK, `$15` for NAK],
   [`$1F04`, `$1F05`], [RXLEN], [the reply's length, little-endian],
@@ -95,10 +97,12 @@ The cartridge paints these at the bottom of the status page. All of them are pla
   [`$1F09`, `$1F0A`], [MAGIC], [`F`, `N`: a cartridge is answering],
   [`$1F0B`], [PROTO_VER], [2],
   [`$1F0C`], [SLICE_ECHO], [the slice number, painted last after a slice change],
-  [`$1F0D`], [TEXTGEN], [the last text row rendered, plus a bit that toggles each time],
-  [`$1F0E`], [BANK], [the bank currently served],
-  [`$1F0F`], [FLAGS], [bit 1: the claim was honoured],
-  [`$1F17`, `$1F18`], [PATHLEN], [how many bytes the active path buffer holds],
+  [`$1F0D`], [TEXTGEN], [bit 7 toggles each time a text row has been rendered; wait on that bit alone],
+  [`$1F0E`], [BANK], [the bank currently served; while the 36-column kernel draws, one of its banks, `$10`--`$1D`],
+  [`$1F0F`], [FLAGS], [bit 1: the claim was honoured. Bit 0, "armed", is set by the emulators when the gate opens and never by the cartridge: don't test it],
+  [`$1F10`--`$1F13`], [CLAIM], [`FUJI`, from the image (Section 3)],
+  [`$1F14`, `$1F15`], [BOARD], [a hybrid's `F6` or `F4`, from the image (Section 15)],
+  [`$1F17`, `$1F18`], [PATHLEN], [how many bytes the selected path buffer holds (Section 7)],
   [`$1F19`], [BLITGEN], [bumped after every blit has landed on the planes])
 
 A NAK is not a transport error: ERR stays 0 and REPLY_CMD carries `$15`. The library's `FNACK` turns that into its own code, `$EE`. A reply longer than 1024 bytes is truncated, not refused.
@@ -163,4 +167,4 @@ wait
   if FNRCMD <> 6 then goto fail : rem 6. ACK or NAK?
   ch = FNRPLY[0] : rem the SSID starts at reply offset 0")
 
-The BASIC version draws a frame per poll, so the picture stays up while the adapter works; the assembly version, as written, spins with the screen blanked, which is what the first-contact program in Section 9 does before it turns the display on. Battleship in Section 19 shows the assembly way of drawing frames while waiting.
+The BASIC version draws a frame per poll, so the picture stays up while the adapter works; the assembly version, as written, spins with the screen blanked, which is what the first-contact program in Section 10 does before it turns the display on. Battleship in Section 21 shows the assembly way of drawing frames while waiting.

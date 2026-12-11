@@ -1,7 +1,7 @@
 #import "../lib.typ": *
 = Install the Tools
 
-Everything in this handbook was built and run on a Linux machine with the tools below. Nothing here needs a real cartridge: the FujiNet cartridge model in MAME is bit-faithful to the RP2040 firmware's bus behaviour, and it talks to a real FujiNet, `fujinet-pc`, over a socket. A program that works here works on the cartridge, with the one exception the handbook flags where it matters: emulation answers inside the store, and hardware answers a little later.
+Everything in this handbook was built and run on a Linux machine with the tools below. Nothing here needs a real cartridge: FujiNet Go 2600 runs Stella with a FujiNet cartridge model built from the cartridge firmware's own sources, and a FujiNet adapter in the same program. A program that works there works on the cartridge, with the one exception the handbook flags where it matters: emulation answers inside the store, and the cartridge answers a little later.
 
 #sect[Macroassembler AS]
 
@@ -12,7 +12,7 @@ asl -q -L -i ../common netget.asm
 p2bin netget.p build/netget.bin -r '$1000-$1FFF' -l 0
 ```
 
-The handbook's assembly sources are in `listings/asm/`, the library they include in `listings/common/`, and `listings/asm/build.sh` runs the whole flow for every program: the equate check, the assembler, the image, the claim, and the static check described in Section 3.
+The handbook's assembly sources are in `listings/asm/`, the library they include in `listings/common/`, and `listings/asm/build.sh` runs the whole flow for every program: the equate check, the assembler, the image, the claim, and the static check described in Section 3. It finds the cartridge's tools in a fujinet-firmware checkout, `$FUJI_FIRMWARE`.
 
 #sect[batari Basic and dasm]
 
@@ -23,37 +23,32 @@ export bB=$HOME/Workspace/batari-Basic
 $bB/2600basic.native.sh hello.bas
 ```
 
-The handbook's BASIC sources are in `listings/bas/`, and `listings/bas/build.sh` does the extra work a FujiNet client needs, which Section 8 explains: it prepends the constants, compiles, appends the fixed half of the cartridge image, and runs the static check.
+The handbook's BASIC sources are in `listings/bas/`, and `listings/bas/build.sh` does the extra work a FujiNet program needs, which Section 9 explains: it prepends the constants, compiles, finishes the image (the fixed half of a client, or the tag of a hybrid), and runs the static check.
 
-#sect[MAME with the FujiNet cartridge]
+#sect[FujiNet Go 2600]
 
-The cartridge bring-up carries a MAME cartridge device that is the RP2040 firmware's own `fujimail.c` and `vcs_render.c`, compiled into MAME. Graft it into a MAME source tree and build:
+FujiNet Go 2600 is the desktop emulator of the FujiNet family for this console, for Linux, macOS and Windows. Its Stella carries the FujiNet cartridge (`CartFUJI`), which speaks the mailbox protocol from the cartridge firmware's vendored sources, and it starts a FujiNet adapter, the firmware's PC build, in the same process. With no cartridge loaded it boots CONFIG, as the real cartridge does.
 
-```
-~/Workspace/fn-2600/pico/atari-2600/emu/apply.sh ~/Workspace/mame
-make -C ~/Workspace/mame -j$(nproc) NOWERROR=1 REGENIE=1
-```
+- *Open Cartridge…* runs a program straight from disk, as if it were on the cartridge's SD card and had just been booted. Stella names the board, and a FujiNet client or hybrid is recognised by its claim.
+- *Import Cartridge to SD…* copies a program to the adapter's SD card, where CONFIG lists it. Boot it from there to test the whole path.
+- *Escape* reboots to CONFIG: the power cycle a booted game can't otherwise be undone with.
+- *F12* opens the debugger. Its FujiNet tab shows every packet between the cartridge and the adapter, its BASIC tab steps a batari Basic program by its source lines, and its Prompt tab runs any Stella debugger command.
 
-The device is the `fujinet` cartridge slot option. It reaches the adapter through bus-over-IP, on `127.0.0.1:9995` unless `FUJINET_TCP` says otherwise.
+#sect[The handbook's bench]
 
-#important[MAME must run from its own source tree, or its `-autoboot_script` option is silently ignored. Where there is no display, `SDL_VIDEODRIVER=dummy` must be set, or MAME dies before it reads `-video none`. The handbook's `emu/run.sh` does both.]
-
-#sect[fujinet-pc]
-
-`fujinet-pc-rs232` is the FujiNet firmware built to run on a PC. Its bus-over-IP listener takes one client, so a MAME left running starves the next one and the symptom is a hang, not an error. `emu/run.sh` kills any stray MAME before it starts another.
+The checks in this handbook ran headless, through a small program in `emu/stella/`. `vcsprobe` links FujiNet Go 2600's session and Stella core, loads a program (or boots CONFIG), and follows a script: joystick moves, console switches, waits, frame captures, frame lengths and the mailbox's status cells.
 
 ```
-cd ~/Workspace/fujinet-pc-rs232/build/dist
-./run-fujinet
+DESK=~/src/fujinet-go-atari2600-desktop emu/stella/build.sh
+emu/stella/sd.sh
+RUNTIME=.../fujinet-go-atari2600-0.14.0/usr \
+  emu/stella/run.sh out/hello listings/asm/build/hello.bin w2000 Q3 vhello T
 ```
 
-Its `SD/` directory is the adapter's SD card, host slot 0 in the programs here, and `SD/FujiNet/` holds the appkeys.
+`build.sh` needs a desktop tree built with `-DFRONTEND=none`. `sd.sh` makes the bench's SD card. `run.sh` runs `vcsprobe` in a private network namespace with the adapter from a desktop release, and can start an HTTP server or a game server beside it. `Q3` reports three seconds of frame lengths. Every frame should be 262 lines; that is the only honest test of a display kernel. `T` prints the status cells. `tools/stellashot.py` turns captured frames into the screens printed here. The 36-column kernel draws half of each character per frame, so it needs two frames, which `V` captures.
 
-#sect[Running a program]
+#sect[MAME]
 
-```
-emu/run.sh listings/bas/build/hello.bin          # in a window
-emu/run.sh listings/bas/build/hello.bin frames   # headless, with a harness
-```
+The firmware tree still carries a MAME cartridge device, `pico/atari-2600/emu/apply.sh`, and the handbook's MAME harnesses (`emu/*.lua`) still build. This edition doesn't use them to judge a program: MAME's TIA misdraws the first two columns of the 36-column kernel, even in its author's own ROM, where Stella draws every column right.
 
-The harnesses in `emu/` are how every program in this handbook was checked, and they are described with the programs. Three are worth knowing from the start: `probe.lua` says whether a cartridge is answering and honoured the claim; `txn.lua` reports the last transaction's status cells and the reply; `frames.lua` taps `VSYNC` and reports any frame that is not 262 lines, which is the only honest test of a display kernel.
+#note[Both emulators run the cartridge's work inside the store that asks for it, so a reply, a composed row or a blit is there by the next instruction. The cartridge does that work on another core, a few microseconds later. Every program here waits for the cartridge's counters, as Section 4 shows, so it works either way.]

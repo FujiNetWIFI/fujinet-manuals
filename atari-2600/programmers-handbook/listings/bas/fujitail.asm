@@ -24,8 +24,9 @@ FNAM2   = $4A
         .byte   0               ;   the raw image starts at $1800
         ORG     $1F10
         .byte   "FUJI"          ; the claim -- FN_R_CLAIM
-        ORG     $1F14
-        .byte   1, 6, 1         ; FN_R_HDR: bank count, cell height, layout rev
+; $1F14-$1F15 is FN_R_BOARD. A hybrid puts "F6" or "F4" there, and the
+; cartridge reads it from the image to tell one from a client, so a client
+; leaves it as the fill.
 
 ; The cold stub. The RESET switch restarts the 6507 with whatever bank was
 ; last selected still mapped, and this console's cartridge port has no reset

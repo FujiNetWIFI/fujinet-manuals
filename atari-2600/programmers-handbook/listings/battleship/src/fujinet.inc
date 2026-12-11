@@ -8,10 +8,11 @@
 ;
 ; TRIMMED: the FUJI device's file, directory and boot commands are gone. This
 ; program mounts nothing and boots nothing. What is left is the transport, the
-; text ports, the blit port -- including the PLAYFIELD transforms the cartridge
-; grew for this client -- the path buffers (where the player name and the
-; table id live, because console RAM cannot hold them), the appkey commands
-; and the input map.
+; text ports, the blit port with the 36-column kernel's blits, the path buffers
+; (where the player name and the table id live, because console RAM cannot hold
+; them), the appkey commands and the input map. The PLAYFIELD transforms the
+; cartridge grew for this client's old board kernel (FN_BLIT_PFIELD and its
+; three siblings) are not used any more: the boards are glyphs now.
 ;
 ; EQUATES ONLY. This file is included BEFORE the ORG; the code half is
 ; bslib.inc and goes inside it. Including the code half early instead
@@ -19,6 +20,9 @@
 ; `20 00 00` -- which assembles cleanly and fails at run time.
 
 ; ---------------- cart -> console, painted ----------------
+; FNTEXT, FNTCOL, FNTROW and FNTCLH are the OLD 12-column kernel's text
+; planes. This client draws on the 36-column kernel (K36* below) and reads
+; none of them; checkdefs.py's shared table is what every client mirrors.
 FNTEXT  EQU     $1800           ; six 128-byte text planes
 FNRPLY  EQU     $1B00           ; the reply window, 512 bytes
 FNACKS  EQU     $1F00           ; echoes SEQ when the reply is ready
@@ -124,29 +128,30 @@ FB_PATH EQU     7               ; cnt chars of the path buffer -> text row dst
 FB_TCELL EQU    8               ; ONE character (low byte of src) into ONE
                                 ;   cell, dst = row * FNTCOL + col
 
-; The PLAYFIELD board -- the four-quadrant display, composed by the cartridge
-; into six tables the kernel streams into PF0/PF1/PF2 twice a scanline. Plane
-; r holds register r's tables (0-2 the left half's PF0/PF1/PF2, 3-5 the
-; right's) at bytes PFROW0.. : three KINDS of PFKLEN entries each, one entry
-; per cell row, 0-9 the top pair of boards and 10-19 the bottom pair. A SLOT
-; is pairrow*2 + half: 0 top-left, 1 top-right, 2 bottom-left, 3 bottom-right.
-; The tables sit between text rows 4 and 15, so a bank in board mode never
-; renders rows 5-14.
-FB_PFCLR EQU    10              ; dst = slot, src low = a kind mask: clear
-FB_PFLD EQU     11              ; src = reply offset of a gamefield[100],
-                                ;   dst = slot: HIT and MID from the cells
-FB_PFHUL EQU    12              ; src = reply offset of cnt placements,
-                                ;   dst = slot: OR their cells into AUX
-FB_PFCEL EQU    13              ; dst = slot, cnt = cell, src low = a kind
-                                ;   mask, PFM_CLR set to clear instead
-PFROW0  EQU     30              ; the first table byte of every plane
-PFKLEN  EQU     20              ; entries per table
-PFM_HIT EQU     $01             ; the kind masks
-PFM_MID EQU     $02
-PFM_AUX EQU     $04
-PFM_ALL EQU     $07
-PFM_CLR EQU     $80
-PFSLOTS EQU     4
+; ---------------- the 36-column kernel ----------------
+; The cartridge writes Omegamatrix's 36-character kernel as code, with the
+; glyphs as its operands, and serves it as banks K36BK0 up. FB_K36 with src 1
+; turns it on; text rows then go to it, and FB_TCELL's dst is row * K36COL +
+; col. FB_K36BG sets a row's background, or the bar's (dst = K36BAR).
+; FB_K36GLY loads this client's own glyphs -- the board's cells -- from its
+; ROM (src = the table, dst = bank << 8 | first code, cnt = how many): 12
+; bytes each, a 7-pixel layer over a column pair, which draws the XOR of its
+; two columns' layers.
+;
+; THE CARTRIDGE PUTS ITS OWN BAR on the lowest row from 2 down with a '>' in
+; column 0. This client never writes a '>' there: its highlight is a row
+; background it sets itself (HLSYNC in bslib.inc), which works on every row.
+FB_K36  EQU     20              ; src low byte 1 on; src high byte a band row
+FB_K36BG EQU    21              ; dst = row or K36BAR, cnt = colour
+FB_K36GLY EQU   22              ; src = table, dst = bank << 8 | code, cnt = n
+K36USER EQU     $80             ; the first code a client may load
+K36GLEN EQU     12              ; bytes a glyph
+K36COL  EQU     36
+K36ROW  EQU     14
+K36BK0  EQU     $10             ; the even frame's first bank
+K36NBK  EQU     7               ; banks a frame
+K36BACK EQU     $17FD           ; where this bank gets the frame back
+K36BAR  EQU     $FF
 
 ; ---------------- error codes ----------------
 FNEOK   EQU     0
@@ -165,7 +170,6 @@ FNNPR   EQU     $88
 FNTMO   EQU     $89             ; timeout in ~0.6s quanta
 FNPTRL  EQU     $8A
 FNPTRH  EQU     $8B
-FNPCNT  EQU     $8C             ; bytes written into the current path payload
 INCUR   EQU     $A8             ; input, both halves
 INPREV  EQU     $A9
 

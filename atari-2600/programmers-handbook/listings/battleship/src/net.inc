@@ -174,27 +174,17 @@ NSM2:   sta     BSMIN0
         rts
 
 ; ---------------------------------------------------------------------------
-; NFRAME -- one frame of waiting, and the whole reason this bank has a display
-; kernel in it.
+; NFRAME -- one frame of waiting: a REAL frame, always. The cartridge's
+; kernel draws the rows it already has, and the reply window is not repainted
+; until the READ, so what is on screen stays true right up to the moment it
+; changes. The old board kernel could only draw boards here, which is why the
+; lobby's fetches used to go blank; every screen is the cartridge's now.
 ;
-; For a game request that is a REAL frame: the playfield tables and the text
-; rows still hold what the game bank composed out of the last reply, and the
-; reply window is not repainted until the READ, so redrawing them is both
-; correct and free. For the lobby's one-off RQTABLE and RQLEAVE it is the
-; old blind delay, because this bank carries the BOARD kernel and only that
-; -- and those two happen on a screen change, where nobody can see a blank.
-;
-; It clobbers X and Y on both paths, which is why the settle loop counts its
-; repeats in BSDLY. This port's first caller counted in Y as well and every
-; wait ran 256 times over -- seventy seconds where seventeen milliseconds were
-; meant, which looks exactly like a server that never answers.
-NFRAME: lda     BSREQ
-        cmp     #RQTABLE
-        beq     NFBLND
-        cmp     #RQLEAVE
-        beq     NFBLND
-        jmp     DFRAME
-NFBLND: jmp     BSWAIT
+; It clobbers X and Y, which is why the settle loop counts its repeats in
+; BSDLY. This port's first caller counted in Y as well and every wait ran 256
+; times over -- seventy seconds where seventeen milliseconds were meant, which
+; looks exactly like a server that never answers.
+NFRAME  EQU     DFRAME
 
 ; ---------------------------------------------------------------------------
 ; NPGO -- FNGO, paced by the display instead of by a spin loop.
@@ -302,19 +292,3 @@ APRD:   jsr     NREAD
 ; next APICALL's leading NCLOSE retires the connection, and closing here would
 ; wipe a window the caller may still be rendering the last good reply from.
 APRD1:  jmp     VALID8
-
-; BSWAIT -- one frame, roughly. A plain counted delay, used only where the
-; screen is blanked anyway: there is no vertical-blank interrupt on this
-; console, and the lobby's fetches have no picture to keep.
-;
-; IT CLOBBERS X AND Y, because it counts in them. Battleship's first caller
-; counted its own repeats in Y as well, so every wait ran 256 times over --
-; seventy seconds where seventeen milliseconds were meant, which looks exactly
-; like a server that never answers.
-BSWAIT: ldx     #16             ; ~17ms at 1.19MHz
-BSW1:   ldy     #0
-BSW2:   dey
-        bne     BSW2
-        dex
-        bne     BSW1
-        rts

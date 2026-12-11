@@ -14,7 +14,7 @@ local shown = 0
 
 local function now() return manager.machine.time:as_double() end
 
-_G._bt_bank = sp:install_write_tap(0x1D80, 0x1D86, "bank", function(off, data, mask)
+_G._bt_bank = sp:install_write_tap(0x1D80, 0x1D8E, "bank", function(off, data, mask)
     events[#events + 1] = { t = now(), what = string.format("->bank %d", off - 0x1D80) }
 end)
 _G._bt_vsync = sp:install_write_tap(0x00, 0x00, "vsync", function(off, data, mask)

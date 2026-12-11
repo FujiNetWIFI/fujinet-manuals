@@ -2,9 +2,10 @@
 ;
 ; The five placements are staged in console RAM -- five bytes at SHIPS, each
 ; pos + 100*dir, the server's own encoding -- and sent when all five are
-; down, through BANKNET like every request. The board shows them as the
-; cartridge composes them: every hull as a bracket, the one being placed
-; blinking, all through FB_PFCEL one cell at a time.
+; down, through BANKNET like every request. The board is the BIG one -- a
+; cell a column pair and a row -- whatever the seat count, because it is the
+; only board on this screen, and its hulls are ship segments: a bow, a
+; middle, a stern, across or down. The ship whose turn it is blinks.
 ;
 ; A RANDOM LEGAL FLEET IS ROLLED FIRST AND THEN ADJUSTED, which is what every
 ; sibling does and is the right way round: the player is never made to solve
@@ -14,17 +15,23 @@
 ;
 ; THE ROLL IS ONE CANDIDATE A FRAME, in the vblank hook, not a loop in
 ; PENTRY. A candidate costs up to about 1,650 cycles -- the hunt has to walk
-; every hull already down -- and a whole fleet is thousands more than the
-; two thousand two hundred an entry between frames has. Spread, the worst
-; frame is one candidate and the picture never moves; a fleet takes about ten
-; frames to land, which is a sixth of a second and looks like a deal. Nothing
-; reads the stick until it is down.
+; every hull already down -- and a whole fleet is thousands more than a
+; vblank has. Spread, the worst frame is one candidate; a fleet takes about
+; ten frames to land, which is a sixth of a second. Then the screen is
+; composed, a step at a time as the composer does it, and nothing reads the
+; stick until it is up.
 ;
-; Bounds AND overlaps are checked here now. Bounds always were -- a hull
-; running off the edge is a thing the player can see going wrong. Overlaps
-; used to be left to the server, which cost a refusal, a round trip, and all
-; five ships redone; the roll has to know about them anyway, so the same test
-; refuses a move that would sit on another hull, with a tone, for free.
+; A MOVE IS A FEW CELLS, NOT A SCREEN. The cells the ship was drawn on and
+; the cells it is drawn on now are redrawn through FB_TCELL, as many a frame
+; as there is room for (PWORK) -- each one worked out from the five
+; placements as it is sent, so a move that arrives while the last is still
+; being drawn only queues another pass.
+;
+; Bounds AND overlaps are checked here. Bounds always were -- a hull running
+; off the edge is a thing the player can see going wrong. Overlaps used to be
+; left to the server, which cost a refusal, a round trip, and all five ships
+; redone; the roll has to know about them anyway, so the same test refuses a
+; move that would sit on another hull, with a tone, for free.
 
         CPU     6502
         INCLUDE "vcs.inc"
@@ -32,59 +39,100 @@
         INCLUDE "bsdefs.inc"
 
 BSBANK  EQU     BANKPLC
-BSHASINP EQU    1
-BSHASUI EQU     0               ; your own board only: no PLRECP, no GCURS
+BSHASUI EQU     0               ; your own board only: no player record
 BSHASED EQU     0
 BSHASNET EQU    0
 BSHASCLS EQU    0
 BSHASSTR EQU    1
 BSHASRPL EQU    0
 BSHASDEC EQU    0
+BSHASHL EQU     0
+BSHASTC EQU     1               ; a move is cells
+BSHASBRD EQU    0
+BSHASSML EQU    0
+BSHASBIG EQU    0
+BSHASHUL EQU    0
+BSHASCEL EQU    1
 SNDFULL EQU     1
 SNDLAST EQU     3               ; move, select, place, refused
 
         INCLUDE "../build/tail.inc"
 
-; The hull walk's cells, live only inside PHULLS and POVL -- one walk at a
-; time, which is why three are enough. The game bank's clock cells, which it
-; reloads on its next compose -- NOT its edge memory at $AE-$B0, which has to
-; survive placement or the first poll after it hears a phantom shot.
+; PDEC's cells: a placement split into its bow and direction, for PLOAD. The
+; game bank's clock cells, which the composer reloads on its next pass -- NOT
+; the edge memory at $AE-$B0, which has to survive placement or the first
+; poll after it hears a phantom shot.
 BSPOS   EQU     BSCLK
 BSSEG   EQU     BSTICK
 BSPDIR  EQU     BSPOLL
-; The roll's own cells, on the same terms. BSSEL is the lobby's list cursor
-; and the keyboard's cell; BSERR2 is APICALL's result, which the network bank
-; writes before anything reads it again; BSBLINK is zeroed after the roll.
+; The roll's own cells, on the same terms. BSSEL is the lobby's list cursor;
+; BSERR2 is APICALL's result, which the network bank writes before anything
+; reads it again.
 BSRNDL  EQU     BSSEL
 BSRNDH  EQU     BSERR2
 BSCND   EQU     BSTMP2          ; the candidate, pos + 100*dir. CELLNO
                                 ;   clobbers BSTMP2 and is called before it
+; The redraw's, in the composer's cells (bsdefs.inc): nothing composes while
+; this bank is mapped.
+BSPEND  EQU     BSHM0L          ; the pending ship as drawn: pos + 100*dir,
+                                ;   or $FF where it is not drawn
+BSJPOS  EQU     BSHM0H          ; the redraw's walk: its cell,
+BSJSEG  EQU     BSHM1L          ;   the cells left,
+BSJDIR  EQU     BSHM1H          ;   and the step: 1 across, 10 down
+PDIRTY  EQU     BSCMOD2         ; nonzero: the pending ship must be redrawn
+BSJPH   EQU     BSREVL          ; the redraw's phase: 0 none, 1 the cells it
+                                ;   was on, 2 the cells it is on
+BSPTMP  EQU     BSHEND          ; PCOVD's scratch
+PCXY    EQU     BSCELL          ; PCELL's cell, as y*16 + x
+; THE FLEET, DECODED: each ship's bow as y*16 + x, so asking whether it covers
+; a cell is a subtraction and a compare, not a division by ten for every ship
+; on every cell. The settle loop's cells: no transaction runs while placing.
+DSHIP   EQU     BSPRV0          ; five of them, $94-$98, $FF where unrolled
+DPEND   EQU     BSMIN1          ; the pending ship as drawn, likewise
+PRROW   EQU     BSTRIES         ; PCELL's row cache: the row, as y*16, or
+PRMASK  EQU     BSAVL1          ;   $FF to work it out again; the ships on it
+BSPMSG  EQU     BSMODE          ; the status row's message: TMSG's index
+PSCRNO  EQU     $FE             ; BSOLDC before the screen is up: no
+                                ;   placement is $FE
+
+PSROLL  EQU     30              ; ticks: one candidate of the roll
+PSWORK  EQU     16              ; ticks: one cell of a redraw, with its
+                                ;   row worked out: about 900 cycles
+
+; The status messages.
+PMPLACE EQU     0
+PMOFF   EQU     1
+PMLAP   EQU     2
+PMAGAIN EQU     3
 
         ORG     $1000
 
 ; The seed. FNACKS is the cartridge's sequence echo -- transactions have run
 ; by the time anyone places, so it differs run to run -- and BSFRAME counts
 ; how long the lobby took, which is human. INTIM would be the obvious third,
-; and is not read here: reading it CLEARS the TIMINT latch the kernel waits
-; on, and this runs inside an overscan that is already armed.
-PENTRY: lda     FNACKS
+; and is not read here: reading it CLEARS the TIMINT latch the frame engine
+; waits on.
+PENTRY: jsr     DFRUN
+        lda     BSENT
+        cmp     #ENPLRUN
+        bne     PE0
+        jmp     DLOOP           ; the screen is up: place
+PE0:    lda     FNACKS
         eor     BSFRAME
         sta     BSRNDL
         lda     FNRPLY+GOMVTIM
         eor     #$A5
         ora     #1              ; an all-zero LFSR never leaves zero
         sta     BSRNDH
-        lda     #1              ; the layout follows the seat count
-        ldx     BSPCNT
-        cpx     #3
-        bcs     PE2
-        lda     #0
-PE2:    sta     BSMODE          ; no DINIT: the network bank's kernel is this
-        ldx     #NSHIPS-1       ;   one, and the TIA is as it left it
-        lda     #$FF            ; an empty slate for the roll to fill, a ship
-PE1:    sta     SHIPS,x         ;   a frame
+        ldx     #NSHIPS-1       ; an empty slate for the roll to fill, a ship
+        lda     #$FF            ;   a frame
+PE1:    sta     SHIPS,x
+        sta     DSHIP,x         ; and nothing decoded
         dex
         bpl     PE1
+        sta     BSPEND
+        lda     #PSCRNO         ; the screen is not up yet
+        sta     BSOLDC
         lda     #0
         sta     BSSHIP
         sta     BSDIR
@@ -92,17 +140,17 @@ PE1:    sta     SHIPS,x         ;   a frame
         sta     BSCURX
         sta     BSCURY
         sta     BSLIVE
-        jsr     PCLEAR
-        jsr     PTEXT
-        lda     BSENT
-        cmp     #ENPLFAIL
-        bne     PE3
-        ldx     #(TAGAIN)&$FF   ; the server refused the last set
-        ldy     #(TAGAIN)>>8
-        jsr     PSTAT
-PE3:    jsr     PHULLS          ; all of it inside the overscan the network
-PRUN:   jsr     DFRAME          ;   bank's last frame armed
-        jmp     PRUN
+        sta     PDIRTY
+        sta     BSJPH
+        sta     SNDPTR          ; whatever cue was playing: this bank has
+        sta     AUDV0           ;   only the first four
+        lda     #PMPLACE
+        ldx     BSENT
+        cpx     #ENPLFAIL
+        bne     PE2
+        lda     #PMAGAIN        ; the server refused the last set
+PE2:    sta     BSPMSG
+        jmp     DLOOP
 
 ; ---------------------------------------------------------------------------
 APPVBL: jsr     SNDTICK
@@ -110,7 +158,13 @@ APPVBL: jsr     SNDTICK
         cmp     #$FF
         bne     PA0
         jmp     PROLLF
-PA0:    jsr     INREPT
+PA0:    lda     BSOLDC          ; the fleet is down: the screen, a frame
+        cmp     #PSCRNO         ;   after the last candidate, which is most
+        bne     PA0A            ;   of a vblank on its own
+        jmp     PRF4
+PA0A:   lda     BSILAT          ; drain the latch DFRAME filled in
+        ldx     #0
+        stx     BSILAT
         sta     BSINP
         and     #IN_RST
         beq     PA1
@@ -122,7 +176,7 @@ PA1:    lda     BSINP
         and     #INDIRS
         beq     PA2
         jsr     PMOVE
-        jmp     PHULLS
+        jmp     PLIT
 PA2:    lda     BSINP
         and     #IN_SEL
         beq     PA3
@@ -131,18 +185,26 @@ PA2:    lda     BSINP
         sta     BSDIR
         lda     #SNDMOVE
         jsr     SNDSOFT
-        jmp     PHULLS
+        jmp     PLIT
 PA3:    lda     BSINP
         and     #IN_FIRE
         beq     PA4
-        jmp     PPLACE
+        jsr     PPLACE
+        jmp     PWORK
 PA4:    inc     BSBLINK         ; the pending ship blinks
         lda     BSBLINK
         and     #BLINKFR-1
-        bne     PAX
-        jmp     PHULLS
-PAX:    rts
+        bne     PA5
+        inc     PDIRTY
+PA5:    jmp     PWORK
+; PLIT -- the ship moved: lit at once, wherever the blink was.
+PLIT:   lda     #0
+        sta     BSBLINK
+        inc     PDIRTY
+        jmp     PWORK
 
+; ---------------------------------------------------------------------------
+; PMOVE -- the stick moved the cursor, and the pending ship with it.
 PMOVE:  lda     BSINP
         lsr     a
         bcc     PM1             ; up
@@ -181,15 +243,33 @@ PPLACE: jsr     FITS
         lda     BSCND
         ldx     BSSHIP
         sta     SHIPS,x
+; The ship is drawn now as any placed one is, and in the blink's dark half it
+; was not drawn at all: the next redraw starts from its cells.
+        sta     BSOLDC
+        jsr     PDCD            ; keeps X
+        sta     DSHIP,x
+        lda     #$FF            ; the fleet changed: the row cache goes
+        sta     PRROW
         inx
         cpx     #NSHIPS
         bcs     PSEND
-        stx     BSSHIP
+        txa
+        pha
+        lda     #' '            ; the marker off the last ship...
+        jsr     PMARK
+        pla
+        sta     BSSHIP
+        lda     #'>'            ; ...and onto this one
+        jsr     PMARK
         jsr     PLOAD           ; the next ship, where the roll put it
         lda     #SNDPLC
         jsr     SNDFIRE
-        jsr     PTEXT
-        jmp     PHULLS
+        inc     PDIRTY
+        lda     BSPMSG
+        beq     PPX
+        lda     #PMPLACE        ; a refusal on the status row is answered
+        jmp     PSTAT
+PPX:    rts
 
 PSEND:  lda     #SNDSEL
         jsr     SNDFIRE
@@ -200,16 +280,25 @@ PSEND:  lda     #SNDSEL
         lda     #BANKNET
         jmp     BSGOTO
 
-PBADO:  lda     #(TLAP)&$FF
-        ldy     #(TLAP)>>8
-        bne     PBADS           ; always: neither string is at $xx00
-PBAD:   lda     #(TOFF)&$FF
-        ldy     #(TOFF)>>8
-PBADS:  sta     BSTMP           ; SNDFIRE keeps Y and BSTMP, not X
+PBADO:  lda     #PMLAP
+        bne     PBADS           ; always
+PBAD:   lda     #PMOFF
+PBADS:  pha
         lda     #SNDERR
         jsr     SNDFIRE
-        ldx     BSTMP
+        pla
         jmp     PSTAT
+
+; PMARK -- character A in the panel's marker column, on ship BSSHIP's row.
+PMARK:  pha
+        ldx     BSSHIP
+        lda     PMROW,x
+        tax
+        pla
+        ldy     #CPANEL
+        jmp     TCELL
+
+PMROW:  DB      RBIG, RBIG+1, RBIG+2, RBIG+3, RBIG+4
 
 ; FITS -- Z set if the current ship fits on the board from the cursor.
 FITS:   ldx     BSSHIP
@@ -230,42 +319,6 @@ FIT2:   cmp     #BRDDIM
 FITNO:  lda     #1
         rts
 
-; ---------------------------------------------------------------------------
-; PHULLS -- your board's AUX plane: every staged ship EXCEPT the one being
-; placed, and that one on the blink's lit phase at wherever the cursor has
-; it. Every slot is filled from the first frame now, so this paints the whole
-; fleet -- and painting "all but the one being moved" is exactly the picture
-; POVL reasons about.
-PHULLS: jsr     PSLOT0
-        tax
-        stx     BSLIVE          ; your slot, for the cells below
-        lda     #PFM_AUX
-        ldy     #0
-        jsr     FNBARG
-        lda     #FB_PFCLR
-        jsr     FNBLIT
-        ldx     #0
-PH1:    cpx     #NSHIPS
-        bcs     PH2
-        cpx     BSSHIP
-        beq     PH1A            ; the pending one: the blink below draws it
-        stx     BSIDX
-        lda     SHIPS,x
-        jsr     HULL
-        ldx     BSIDX
-PH1A:   inx
-        bne     PH1             ; always
-PH2:    lda     BSBLINK
-        and     #BLINKFR
-        bne     PH9
-        jsr     FITS
-        bne     PH9             ; off the edge: show nothing rather than a
-        jsr     PCAND           ;   hull wrapping into the next row
-        ldx     BSSHIP
-        stx     BSIDX
-        jmp     HULL
-PH9:    rts
-
 ; PCAND -- A = the cursor as pos + 100*dir, the server's own encoding.
 PCAND:  jsr     CELLNO          ; A = y*10 + x; clobbers BSTMP2
         ldx     BSDIR
@@ -275,8 +328,7 @@ PCAND:  jsr     CELLNO          ; A = y*10 + x; clobbers BSTMP2
 PCA1:   rts
 
 ; PDEC -- start a hull walk: BSPOS = pos and BSPDIR = dir from A, which is
-; pos + 100*dir, and BSSEG = the length of ship X. The head HULL used to
-; carry inline, so POVL can walk a hull too.
+; pos + 100*dir, and BSSEG = the length of ship X.
 PDEC:   ldy     #0
         cmp     #BRDCELL
         bcc     PDC1
@@ -288,88 +340,85 @@ PDC1:   sty     BSPDIR
         sta     BSSEG
         rts
 
-; PSTEP -- the walk along one cell and one segment down. Z set when it is
-; finished. BSPOS cannot wrap: the hull was bounds-checked before the walk.
-PSTEP:  lda     BSPOS
-        clc
-        ldy     BSPDIR
-        beq     PST1
-        adc     #BRDDIM         ; down a row
-        bne     PST2            ; always: pos + 10 is at least 10
-PST1:   adc     #1              ; along
-PST2:   sta     BSPOS
-        dec     BSSEG
-        rts
-
-; HULL -- the cells of ship BSIDX placed at A (pos + 100*dir), into AUX.
-HULL:   ldx     BSIDX
-        jsr     PDEC
-HU2:    lda     #PFM_AUX
-        ldx     BSLIVE
-        ldy     BSPOS
-        jsr     FNBARG
-        lda     #FB_PFCEL
-        jsr     FNBLIT
-        jsr     PSTEP
-        bne     HU2
-        rts
-
 ; ---------------------------------------------------------------------------
-; POVL -- Z set if the candidate hull -- ship BSSHIP at cell BSCND in
-; direction BSDIR -- is clear of every OTHER staged ship.
+; POVL -- Z set if the candidate -- ship BSSHIP at the cursor in direction
+; BSDIR -- is clear of every OTHER placed ship.
 ;
-; No occupancy map: a hundred bytes is most of this console's RAM. Instead
-; each staged hull is WALKED and each of its cells asked whether the
-; candidate covers it, which is arithmetic. One walk is live at a time, so
-; PHULLS's three cells are all it costs.
-POVL:   ldx     #NSHIPS-1
-PVL1:   cpx     BSSHIP
-        beq     PVL7
+; No occupancy map: a hundred bytes is most of this console's RAM. A ship is
+; one row or one column, a rectangle, so two of them overlap exactly when
+; their column ranges overlap and their row ranges do -- four compares a
+; ship, out of the fleet as decoded (DSHIP). Walking every hull cell by cell
+; and asking whether the candidate covered it made a candidate most of a
+; vblank.
+POXH    EQU     BSCMOD          ; the candidate's last column
+POYH    EQU     BSCELL          ;   and last row
+
+POVL:   ldx     BSSHIP
+        ldy     SHPSIZ,x
+        dey                     ; its length - 1
+        tya
+        ldx     BSCURX
+        stx     POXH
+        ldx     BSCURY
+        stx     POYH
+        ldx     BSDIR
+        bne     POV1
+        clc
+        adc     BSCURX          ; across: the columns run on
+        sta     POXH
+        jmp     POV2
+POV1:   clc
+        adc     BSCURY          ; down: the rows do
+        sta     POYH
+POV2:   ldx     #NSHIPS-1
+POV3:   txa
+        cmp     BSSHIP
+        beq     POV9
         lda     SHIPS,x
         cmp     #$FF
-        beq     PVL7            ; not placed yet: nothing to hit
-        stx     BSIDX
-        jsr     PDEC
-PVL2:   lda     BSPOS
-        jsr     PINC
-        bne     PVL9            ; they share a cell
-        jsr     PSTEP
-        bne     PVL2
-        ldx     BSIDX
-PVL7:   dex
-        bpl     PVL1
-        lda     #0              ; Z set: clear
-        rts
-PVL9:   lda     #1
-        rts
-
-; PINC -- Z CLEAR if cell A is one of the candidate's. Across, the candidate
-; owns BSCND .. BSCND+len-1 and cannot wrap, because FITS said so; down, it
-; owns BSCND plus ten times each segment.
-PINC:   sec
-        sbc     BSCND
-        bcc     PIN8            ; before its first cell
-        ldx     BSSHIP
-        ldy     SHPSIZ,x        ; the candidate's length, in a cell because
-        sty     BSTMP           ;   there is no CPY absolute,X
-        ldy     BSDIR
-        beq     PIN5
+        beq     POV9            ; not placed yet: nothing to hit
         ldy     #0
-PIN1:   cmp     #BRDDIM
-        bcc     PIN4
-        sbc     #BRDDIM
-        iny
-        cpy     BSTMP
-        bcc     PIN1
-        bcs     PIN8            ; past the last segment
-PIN4:   cmp     #0              ; under ten: only an exact multiple counts,
-        beq     PIN9            ;   and Y < length is already known
-        bne     PIN8
-PIN5:   cmp     BSTMP
-        bcs     PIN8
-PIN9:   lda     #1              ; Z clear: covered
+        cmp     #BRDCELL
+        bcc     POV4
+        iny                     ; down
+POV4:   lda     SHPSIZ,x
+        sec
+        sbc     #1
+        sta     BSTMP           ; its length - 1
+        lda     DSHIP,x
+        and     #$0F
+        sta     BSPTMP          ; its first column
+        lda     POXH
+        cmp     BSPTMP
+        bcc     POV9            ; it starts right of the candidate
+        lda     BSPTMP
+        cpy     #0
+        bne     POV5
+        clc
+        adc     BSTMP           ; across: its last column
+POV5:   cmp     BSCURX
+        bcc     POV9            ; it ends left of the candidate
+        lda     DSHIP,x
+        lsr     a
+        lsr     a
+        lsr     a
+        lsr     a
+        sta     BSPTMP          ; its first row
+        lda     POYH
+        cmp     BSPTMP
+        bcc     POV9            ; it starts below the candidate
+        lda     BSPTMP
+        cpy     #0
+        beq     POV6
+        clc
+        adc     BSTMP           ; down: its last row
+POV6:   cmp     BSCURY
+        bcc     POV9            ; it ends above the candidate
+        lda     #1              ; Z clear: they overlap
         rts
-PIN8:   lda     #0
+POV9:   dex
+        bpl     POV3
+        lda     #0              ; Z set: clear
         rts
 
 ; ---------------------------------------------------------------------------
@@ -401,33 +450,6 @@ PROLL:  jsr     PRND10
         sta     BSDIR
         rts
 
-; PROLLF -- ONE candidate for ship BSSHIP, this frame. A miss costs nothing
-; but the frame; there is no bound and none is needed, because a ten by ten
-; board always has room for the five and the expected wait is two candidates
-; a ship. When the last lands the fleet is handed over: the cursor onto the
-; first ship, the row redrawn, and the hulls painted -- once, not five times,
-; because a paint and a candidate together would not fit the same vblank.
-PROLLF: jsr     PROLL
-        jsr     FITS
-        bne     PRFX
-        jsr     PCAND
-        sta     BSCND
-        jsr     POVL
-        bne     PRFX
-        lda     BSCND
-        ldx     BSSHIP
-        sta     SHIPS,x
-        inx
-        cpx     #NSHIPS
-        bcs     PRF4
-        stx     BSSHIP
-PRFX:   rts
-PRF4:   lda     #0
-        sta     BSSHIP
-        jsr     PLOAD
-        jsr     PTEXT
-        jmp     PHULLS
-
 ; PLOAD -- the cursor onto the seeded placement of ship BSSHIP, so the stick
 ; starts where the roll put it rather than at the origin.
 PLOAD:  ldx     BSSHIP
@@ -446,102 +468,184 @@ PLD1:   inx
         stx     BSCURY
         rts
 
-; PSLOT0 -- A = your slot: top-right with two players, bottom-left with more.
-PSLOT0: lda     #SLTR
-        ldx     BSMODE
-        beq     PSL1
-        lda     #SLBL
-PSL1:   rts
+; ---------------------------------------------------------------------------
+; PROLLF -- ONE candidate for ship BSSHIP, this frame. A miss costs nothing
+; but the frame; there is no bound and none is needed, because a ten by ten
+; board always has room for the five and the expected wait is two candidates
+; a ship. When the last lands the fleet is handed over: the cursor onto the
+; first ship, and the screen composed.
+PROLLF: lda     #PSROLL         ; only with the room for one: a candidate
+        jsr     PROOM           ;   is most of a vblank
+        bcc     PRFX
+        jsr     PROLL
+        jsr     FITS
+        bne     PRFX
+        jsr     PCAND
+        sta     BSCND
+        jsr     POVL
+        bne     PRFX
+        lda     BSCND
+        ldx     BSSHIP
+        sta     SHIPS,x
+        jsr     PDCD            ; keeps X: POVL reads the decoded fleet
+        sta     DSHIP,x
+        inx
+        cpx     #NSHIPS
+        bcs     PRFX            ; the last: the next frame hands over
+        stx     BSSHIP
+PRFX:   rts
+PRF4:   lda     #0
+        sta     BSSHIP
+        jsr     PLOAD
+        jsr     PDCALL
+        jsr     PPEND           ; what the compose will draw
+        sta     BSPEND
+        sta     BSOLDC
+        jsr     PDCD
+        sta     DPEND
+        lda     #$FF
+        sta     PRROW
+        lda     #ENPLSCR        ; the screen is another bank's
+        sta     BSENT
+        lda     #BANKPSC
+        jmp     BSGOTO
 
 ; ---------------------------------------------------------------------------
-; PTEXT -- the status row and the name over your board.
-PTEXT:  lda     #RSTAT
-        jsr     FNROWA
-        ldx     #(TPLACE)&$FF
-        ldy     #(TPLACE)>>8
-        jsr     FNSETP
-        jsr     FNSTRA
-        lda     BSSHIP
+; PPEND -- A = the pending ship as it is to be drawn: the cursor as pos +
+; 100*dir in the blink's lit half if it fits, $FF otherwise.
+PPEND:  lda     BSBLINK
+        and     #BLINKFR
+        bne     PPN9
+        jsr     FITS
+        bne     PPN9
+        jmp     PCAND
+PPN9:   lda     #$FF
+        rts
+
+; PWORK -- redraw the pending ship, a cell at a time, while there is room: the
+; cells it was drawn on, then the cells it is drawn on now. Up to five each,
+; whatever its length -- the old one may have been another ship's -- and a
+; cell past the board is skipped.
+PWORK:  lda     #PSWORK
+        jsr     PROOM
+        bcc     PWX
+        lda     BSJPH
+        bne     PW2
+        lda     PDIRTY
+        beq     PWX             ; nothing to do
+        lda     #0
+        sta     PDIRTY
+        jsr     PPEND
+        ldx     BSOLDC
+        sta     BSOLDC
+        sta     BSPEND
+        jsr     PDCD            ; keeps X
+        sta     DPEND
+        lda     #$FF            ; the pending ship moved: the row cache goes
+        sta     PRROW
+        txa
+        ldy     #1
+        jsr     PJSTART
+        jmp     PWORK
+PW2:    jsr     PJCELL
+        jmp     PWORK
+PWX:    rts
+
+; PJSTART -- the redraw's walk over the placement in A, as phase Y; straight
+; on to the next phase if there is nothing there. The walk is in y*16 + x.
+PJSTART: cmp    #$FF
+        beq     PJS3
+        sty     BSJPH
+        ldx     #1
+        cmp     #BRDCELL
+        bcc     PJS1
+        sbc     #BRDCELL        ; C is set
+        ldx     #$10
+PJS1:   stx     BSJDIR
+        jsr     PDCD0
+        sta     BSJPOS
+        lda     #NSHIPS
+        sta     BSJSEG
+        rts
+PJS3:   cpy     #2
+        bcs     PJS9            ; the last phase: done
+        iny
+        lda     BSPEND
+        jmp     PJSTART
+PJS9:   lda     #0
+        sta     BSJPH
+        rts
+
+; PJCELL -- one cell of the walk: redrawn as it is now, then the next. A walk
+; across stops at its row's end and one down at the board's bottom.
+PJCELL: lda     BSJPOS
+        jsr     PCELL
+        pha
+        lda     BSJPOS
+        lsr     a
+        lsr     a
+        lsr     a
+        lsr     a
         clc
-        adc     #'1'
-        jsr     FNCHR
-        jsr     FNENDW
-        lda     #RLABA
-        ldx     BSMODE
-        beq     PT1
-        lda     #RLABB
-PT1:    jsr     FNROWA
-        lda     BSMODE
-        bne     PT2
-        lda     #7              ; two players: you are on the right
-        jsr     FNSPC
-PT2:    ldx     #(TYOU)&$FF
-        ldy     #(TYOU)>>8
-        jsr     FNSETP
-        jsr     FNSTRA
-        jmp     FNENDW
+        adc     #RBIG
+        tax                     ; the row
+        lda     BSJPOS
+        and     #$0F
+        asl     a               ; a cell is a pair; C is clear
+        adc     #CBIG
+        tay
+        pla
+        jsr     TCELL
+        dec     BSJSEG
+        beq     PJC8
+        lda     BSJPOS
+        clc
+        adc     BSJDIR
+        sta     BSJPOS
+        cmp     #BRDDIM*$10
+        bcs     PJC8            ; down: off the bottom
+        and     #$0F
+        cmp     #BRDDIM
+        bcc     PJC9            ; across: still on the row
+PJC8:   ldy     BSJPH
+        lda     #$FF
+        jmp     PJS3
+PJC9:   rts
 
-; PSTAT -- the status row from the string at X/Y.
-PSTAT:  jsr     FNSETP
-        lda     #RSTAT
-        jsr     FNROWA
-        jsr     FNSTRA
-        jmp     FNENDW
-
-; PCLEAR -- the rows this screen owns blank, every slot cleared.
-PCLEAR: ldx     #0
-PCL1:   stx     BSIDX
-        lda     PCLROWS,x
-        jsr     FNROWA
-        jsr     FNENDW
-        ldx     BSIDX
-        inx
-        cpx     #11
-        bne     PCL1
-        ldx     #PFSLOTS-1
-PCL2:   stx     BSIDX
-        lda     #PFM_ALL
-        ldy     #0
-        jsr     FNBARG
-        lda     #FB_PFCLR
-        jsr     FNBLIT
-        ldx     BSIDX
+; PDCALL -- the whole fleet, decoded. PDCD -- one placement, pos + 100*dir,
+; to its bow's y*16 + x; $FF stays $FF. PDCD0 -- a cell 0-99 likewise. They
+; keep X.
+PDCALL: ldx     #NSHIPS-1
+PDA1:   lda     SHIPS,x
+        jsr     PDCD
+        sta     DSHIP,x
         dex
-        bpl     PCL2
-        lda     BSMODE
-        bne     PCLX
-        lda     #RLOW0          ; the two-player layout's hint rows
-        jsr     FNROWA
-        ldx     #(THINT1)&$FF
-        ldy     #(THINT1)>>8
-        jsr     FNSETP
-        jsr     FNSTRA
-        jsr     FNENDW
-        lda     #RLOW0+1
-        jsr     FNROWA
-        ldx     #(THINT2)&$FF
-        ldy     #(THINT2)>>8
-        jsr     FNSETP
-        jsr     FNSTRA
-        jsr     FNENDW
-PCLX:   rts
+        bpl     PDA1
+        rts
+PDCD:   cmp     #$FF
+        beq     PDX
+        cmp     #BRDCELL
+        bcc     PDCD0
+        sbc     #BRDCELL        ; C is set
+PDCD0:  ldy     #0
+PDD1:   cmp     #BRDDIM
+        bcc     PDD2
+        sbc     #BRDDIM         ; C is set
+        iny
+        bne     PDD1            ; always
+PDD2:   sta     BSPTMP
+        tya
+        asl     a
+        asl     a
+        asl     a
+        asl     a
+        ora     BSPTMP
+PDX:    rts
 
-PCLROWS: DB     0, 1, 2, 3, 4, 15, 16, 17, 18, 19, 20
-
-; The classic five, longest first, matching the server's myShips[] order.
-SHPSIZ: DB      5, 4, 3, 3, 2
-
-TPLACE: DB      "PLACE SHIP ",0
-TYOU:   DB      "YOU",0
-TOFF:   DB      "WON'T FIT",0
-TLAP:   DB      "SHIPS TOUCH",0
-TAGAIN: DB      "REFUSED-AGAIN",0
-THINT1: DB      "SEL TURNS",0
-THINT2: DB      "FIRE PLACES",0
-
+        INCLUDE "place.inc"
         INCLUDE "bslib.inc"
         INCLUDE "state.inc"
         INCLUDE "sound.inc"
-        INCLUDE "dispgame.inc"
+        INCLUDE "bsdisp36.inc"
 
         END
