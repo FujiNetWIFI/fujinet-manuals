@@ -1,0 +1,18 @@
+; SpectraNet mode: SpectraNet's own firmware boots from the card, takes its address by DHCP,
+; then mounts a TNFS server and lists it
+; settings 0F
+; tnfs taptest.tap earload.tzx
+; timeout 240
+wait "IP:" 40
+sleep 1
+shot sn-boot
+wait "1982 Sinclair Research Ltd" 20
+sleep 1
+type "%mount 0,\"tnfs://127.0.0.1/\"\r"
+wait "0 OK" 30
+sleep 1
+type "%cat\r"
+wait "taptest.tap" 30
+sleep 2
+shot sn-cat
+pass

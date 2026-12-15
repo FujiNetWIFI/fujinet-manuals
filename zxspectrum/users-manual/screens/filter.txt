@@ -1,0 +1,24 @@
+ FujiNet CONFIG                 
+? SD:/zx/tapes/ ????????????????
+ earload.tzx                    
+ files.tap                      
+ streams.tap                    
+ taptest.tap                    
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+????????????????????????????????
+ Only: *.tap                    
+ ENTER Done  BREAK Cancel       
+ DELETE Rub out                 
+                                
+ HOME-NETWORK 192.168.1.42      

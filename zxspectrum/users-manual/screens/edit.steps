@@ -1,0 +1,17 @@
+; E: a host slot's name
+; timeout 120
+wait "Host Slots" 40
+sleep 1
+key 4
+sleep 1
+key E
+wait "Host name, or SD:" 20
+sleep 1
+type "fujinet.pl"
+sleep 1
+shot edit-host
+key ENTER
+wait "fujinet.pl" 20
+sleep 2
+shot host-edited
+pass

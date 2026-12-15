@@ -1,0 +1,15 @@
+; mounter.c: the host slots, the tapes in SD:/zx/run/, the one chosen (fujiinfo) put in slot 1,
+; sent to the card and booted
+; mount 0 %BUILD%/c/mounter.tap
+; mount 2 %BUILD%/asm/fujiinfo.tap
+; timeout 240
+boot
+wait "Which one?" 120
+must "fujiinfo.tap"
+must "fujinet.online"
+sleep 1
+type "1"
+wait "Booting it." 60
+wait "MAC" 90
+must "Dummy Cafe"
+pass

@@ -1,0 +1,24 @@
+                                
+Program: survey                 
+SSID     HOME-NETWORK           
+Hostname FujiNet                
+IP       192.168.1.42           
+Gateway  192.168.1.1            
+Netmask  255.255.255.0          
+DNS      192.168.1.1            
+MAC      24:0A:C4:5E:71:80      
+Version  v1.6-zx-dev            
+                                
+1 SD                            
+2 fujinet.online                
+3 apps.irata.online             
+4 fujinet.diller.org            
+5 FujiNet.Atari8bit.net         
+6 atarionline.eu                
+7 fujinet.pl                    
+8 -                             
+                                
+Press a key.                    
+                                
+                                
+                                

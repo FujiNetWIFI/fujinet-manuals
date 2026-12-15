@@ -1,0 +1,54 @@
+; C: copy a file from one host to another (here, from one folder of the SD to another)
+; seed zx/tapes/taptest.tap taptest.tap
+; seed zx/tapes/files.tap filetest.tap
+; seed zx/snapshots/snaptest.z80 snaptest.z80
+; seed zx/cartridges/fnhello.rom fnhello.rom
+; timeout 240
+wait "Host Slots" 40
+sleep 1
+key ENTER
+wait "zx/" 30
+sleep 1
+key ENTER
+wait "tapes/" 30
+sleep 1
+key CS+6 0.3
+sleep 0.5
+key CS+6 0.3
+sleep 1
+key ENTER
+wait "taptest.tap" 30
+sleep 1
+key CS+6 0.3
+sleep 1
+key C
+wait "Copy to which host?" 20
+sleep 2
+shot copy-host
+key ENTER
+wait "C Copy here" 30
+sleep 2
+shot copy-root
+key ENTER
+wait "snapshots/" 30
+sleep 1
+key CS+6 0.3
+sleep 1
+key ENTER
+wait "snaptest.z80" 30
+sleep 2
+shot copy-dest
+key C
+wait "Copying||Host Slots" 30
+shot copying
+wait "Back to the hosts" 60
+sleep 1
+key CS+5 0.3
+wait "tapes/" 20
+key CS+6 0.3
+sleep 0.5
+key ENTER
+wait "snapshots/||snaptest" 20
+sleep 2
+shot copied
+pass

@@ -1,0 +1,20 @@
+; CONFIG's WiFi screens: a FujiNet that isn't on a network yet
+; env FN_SHOT_WIFI=1
+; ini WiFi SSID
+; timeout 120
+wait "WiFi Networks" 40
+wait "Choose a network" 30
+sleep 2
+shot wifi-scan
+key ENTER
+wait "Password:" 20
+sleep 1
+type "fujinet82"
+sleep 1
+shot wifi-password
+key ENTER
+wait "BREAK Stop" 20
+sleep 0.5
+shot wifi-connect
+wait "Host Slots" 40
+pass

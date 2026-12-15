@@ -1,0 +1,24 @@
+FujiNet ZX Spectrum             
+                                
+CONFIG needs 48K: use % commands
+                                
+                                
+Model 01                        
+Mounting slot 1                 
+No boot image                   
+                                
+BREAK: BASIC                    
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                

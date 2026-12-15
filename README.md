@@ -12,3 +12,5 @@ The following manuals are here:
 * [[FujiNet-Programmers-Manual-for-the-TRS-80-Model-I]]
 * [[FujiNet-Users-Manual-for-the-Superboard-II-and-Challenger-1P]]
 * [[FujiNet-Programmers-Manual-for-the-Superboard-II-and-Challenger-1P]]
+* [[FujiNet-Users-Manual-for-the-ZX-Spectrum]]
+* [[FujiNet-Programmers-Manual-for-the-ZX-Spectrum]]

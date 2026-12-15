@@ -1,0 +1,106 @@
+{
+ "de9": [
+  -56.5,
+  79.5
+ ],
+ "de9_note": "J5 DE9 (Kempston), flange on the west edge",
+ "ear_jack": [
+  -60,
+  56.5
+ ],
+ "ear_jack_note": "J4 EAR jack, nose west",
+ "esp32": [
+  31.25,
+  60
+ ],
+ "esp32_note": "U17 center: its antenna over the east edge",
+ "j1_row_back": 9.88,
+ "j1_row_back_note": "J1 tail rows north of the south edge",
+ "j1_row_front": 4.8,
+ "j1_row_front_note": "J1 tail rows north of the south edge",
+ "key_depth": 7.0,
+ "key_w": 1.8,
+ "key_x": -24.13,
+ "led_rp": [
+  -53,
+  53.4
+ ],
+ "led_rp_note": "D1 RP activity LED",
+ "led_ws": [
+  31,
+  88.4
+ ],
+ "led_ws_note": "D3 WS2812B status LED",
+ "microsd": [
+  34.2,
+  27
+ ],
+ "microsd_note": "J6 microSD, slot east",
+ "pcb_depth": 98.0,
+ "pcb_holes": [
+  [
+   -62.5,
+   4
+  ],
+  [
+   -46,
+   94
+  ],
+  [
+   40.5,
+   94
+  ],
+  [
+   41,
+   14.6
+  ]
+ ],
+ "pcb_holes_note": "M3 NPTH",
+ "pcb_r": 2.0,
+ "pcb_t": 1.6,
+ "pcb_w_east": 44.0,
+ "pcb_w_west": 66.0,
+ "pitch": 2.54,
+ "sw_bootsel": [
+  1,
+  88
+ ],
+ "sw_bootsel_note": "SW4 RP2354B BOOTSEL: pin-hole",
+ "sw_dip": [
+  -38,
+  85
+ ],
+ "sw_dip_note": "SW2 DIP switch: window",
+ "sw_nmi": [
+  -28,
+  88
+ ],
+ "sw_nmi_note": "SW3 NMI (FujiNet menu): plunger",
+ "sw_reset": [
+  -8,
+  88
+ ],
+ "sw_reset_note": "SW5 RP2354B + ESP32-S3 RESET: pin-hole",
+ "sw_s3boot": [
+  19,
+  88
+ ],
+ "sw_s3boot_note": "SW7 ESP32-S3 BOOT (IO0): pin-hole",
+ "sw_s3en": [
+  10,
+  88
+ ],
+ "sw_s3en_note": "SW6 ESP32-S3 EN: pin-hole",
+ "sw_zxrst": [
+  -19,
+  88
+ ],
+ "sw_zxrst_note": "SW1 Spectrum RESET: plunger",
+ "tab_depth": 10.0,
+ "tab_w": 73.0,
+ "usb_c": [
+  -62.8,
+  44
+ ],
+ "usb_c_note": "J7 USB-C, mouth west"
+}

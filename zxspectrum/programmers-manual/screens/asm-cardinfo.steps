@@ -1,0 +1,12 @@
+; cardinfo.asm: the card's model, settings and forced-off from the mailbox, and its SETTINGS
+; command (changing nothing) answering 0, from a tape in slot 1
+; mount 0 %BUILD%/asm/cardinfo.tap
+; timeout 150
+boot
+wait "SETTINGS said" 90
+must "Settings      7"
+must "Forced off    0"
+must "SETTINGS said 0"
+sleep 1
+shot asm-cardinfo
+pass

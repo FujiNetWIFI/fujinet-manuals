@@ -1,0 +1,21 @@
+; webget.bas: a page by HTTP, line by line, to report 8 at its end; then %close
+; mount 1 %BUILD%/basic/webget.tap
+; http
+; timeout 150
+boot
+menu 3
+wait "1982 Sinclair Research Ltd||1982 Amstrad" 20
+sleep 1
+type "%tapein 2\r"
+wait "0 OK" 20
+sleep 1
+type "j\"\"\r"
+wait "8 End of file" 60
+must "This page came over the network"
+must "through an N: device."
+sleep 1
+type "%close #4\r"
+wait "0 OK" 20
+sleep 1
+shot basic-webget
+pass

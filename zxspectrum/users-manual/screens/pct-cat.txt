@@ -1,0 +1,24 @@
+earload.tzx                     
+files.tap                       
+streams.tap                     
+taptest.tap                     
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+0 OK, 0:1                       

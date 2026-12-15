@@ -1,0 +1,29 @@
+; the NMI button's menu over a running program, save a snapshot, CONFIG and back
+; mount 0 nmitest.sna
+; seed zx/tapes/taptest.tap taptest.tap
+; timeout 240
+boot
+wait "NMITEST RUNNING" 40
+sleep 1
+shot nmitest
+nmi
+wait "6 CONFIG, then return" 10
+sleep 1
+shot nmi-menu
+key 2
+wait "Saved" 90
+sleep 1
+shot nmi-saved
+key 1
+wait "NMITEST RUNNING" 10
+sleep 1
+nmi
+wait "6 CONFIG, then return" 10
+sleep 1
+key 6
+wait "BREAK Back" 30
+sleep 2
+shot nmi-config
+key BREAK 0.3
+wait "NMITEST RUNNING" 20
+pass
