@@ -1,0 +1,24 @@
+                                
+Bytes: fujiinfo                 
+FujiNet  v1.6-zx-dev            
+SSID     HOME-NETWORK           
+Hostname FujiNet                
+IP       192.168.1.42           
+Gateway  192.168.1.1            
+DNS      192.168.1.1            
+Netmask  255.255.255.0          
+MAC      24:0A:C4:5E:71:80      
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+0 OK, 10:3                      

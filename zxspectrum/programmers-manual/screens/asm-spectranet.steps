@@ -1,0 +1,21 @@
+; spectranet.asm: in SpectraNet mode, from TNFS: a line to the echo server through SpectraNet's
+; SOCKET, CONNECT, SEND and RECV, its answer (in capitals) back
+; settings 0F
+; tnfs %BUILD%/asm/spectranet.tap
+; echo
+; timeout 180
+wait "IP:" 40
+wait "1982 Sinclair Research Ltd||1982 Amstrad" 20
+sleep 1
+type "%mount 0,\"tnfs://127.0.0.1/\"\r"
+wait "0 OK" 30
+sleep 1
+type "%tapein \"spectranet.tap\"\r"
+wait "0 OK" 30
+sleep 1
+type "j\"\"\r"
+wait "HELLO SPECTRANET" 60
+wait "0 OK" 20
+sleep 1
+shot asm-spectranet
+pass

@@ -1,0 +1,10 @@
+; clock.asm: an Interface 2 cartridge in slot 1 asks the clock device for the time each second
+; mount 0 %BUILD%/asm/clock.rom
+; timeout 150
+boot
+wait "FujiNet clock" 90
+wait ":" 20
+must "-"
+sleep 3
+dump
+pass

@@ -1,0 +1,11 @@
+; a +3: CONFIG at power on, then its menu, where 48 BASIC has the % statements
+; model specpls3
+; timeout 180
+wait "Host Slots" 40
+sleep 2
+shot hosts-plus3
+key BREAK 0.3
+wait "48 BASIC" 30
+sleep 3
+shot menu-plus3
+pass

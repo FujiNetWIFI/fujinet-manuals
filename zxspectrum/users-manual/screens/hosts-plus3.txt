@@ -1,0 +1,24 @@
+ FujiNet CONFIG                 
+? Host Slots ???????????????????
+ 1 SD                           
+ 2 fujinet.online               
+ 3 apps.irata.online            
+ 4 Empty                        
+ 5 Empty                        
+ 6 Empty                        
+ 7 Empty                        
+ 8 Empty                        
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+????????????????????????????????
+                                
+ ENTER Browse  E Edit  1-8 Slot 
+ RIGHT Slots  C Info  K Card    
+ BREAK Boot slot 1              
+ HOME-NETWORK 192.168.1.42      

@@ -1,0 +1,24 @@
+HOME-NETWORK -41                
+KITCHEN-2G -55                  
+GUEST -63                       
+ARCADE -70                      
+NEIGHBOR -78                    
+FREE-CAFE -86                   
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+0 OK, 0:1                       

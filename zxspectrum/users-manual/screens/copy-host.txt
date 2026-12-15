@@ -1,0 +1,24 @@
+ FujiNet CONFIG                 
+? Copy to which host? ??????????
+ 1 SD                           
+ 2 fujinet.online               
+ 3 apps.irata.online            
+ 4 Empty                        
+ 5 Empty                        
+ 6 Empty                        
+ 7 Empty                        
+ 8 Empty                        
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+????????????????????????????????
+ SD:/zx/tapes/taptest.tap       
+ ENTER Choose  1-8 Slot         
+ BREAK Cancel the copy          
+                                
+ HOME-NETWORK 192.168.1.42      

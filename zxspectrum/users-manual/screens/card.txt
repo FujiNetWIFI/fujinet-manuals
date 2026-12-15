@@ -1,0 +1,24 @@
+ FujiNet CONFIG                 
+? Card Settings ????????????????
+ % statements        On         
+ ZX Printer port     On         
+ Kempston joystick   On         
+ SpectraNet          Off        
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+????????????????????????????????
+ SpectraNet starts at power on. 
+ ENTER Turn on or off           
+ UP DOWN Choose                 
+ BREAK Back                     
+ HOME-NETWORK 192.168.1.42      

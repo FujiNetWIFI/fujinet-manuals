@@ -1,0 +1,22 @@
+; survey.bas: %info, %hosts, %devices and %cat in a program
+; mount 1 %BUILD%/basic/survey.tap
+; timeout 150
+boot
+menu 3
+wait "1982 Sinclair Research Ltd||1982 Amstrad" 20
+sleep 1
+type "%tapein 2\r"
+wait "0 OK" 20
+sleep 1
+type "j\"\"\r"
+wait "Press a key." 60
+sleep 1
+shot basic-survey-1
+must "fujinet.online"
+sleep 1
+key ENTER
+wait "0 OK, 90:1" 60
+must "run/"
+sleep 1
+shot basic-survey
+pass

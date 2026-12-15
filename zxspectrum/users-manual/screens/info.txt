@@ -1,0 +1,24 @@
+ FujiNet CONFIG                 
+? FujiNet ??????????????????????
+      SSID: HOME-NETWORK        
+  Hostname: FujiNet             
+        IP: 192.168.1.42        
+   Gateway: 192.168.1.1         
+       DNS: 192.168.1.1         
+   Netmask: 255.255.255.0       
+       MAC: 24:0A:C4:5E:71:80   
+     BSSID: 9C:53:22:0F:4A:11   
+  Firmware: v1.6-zx-dev         
+    CONFIG:   lib v5.1.2-dev    
+                                
+                                
+                                
+                                
+                                
+                                
+????????????????????????????????
+                                
+ S Change WiFi  R Reconnect     
+ K Card settings                
+ Any other key: back            
+ HOME-NETWORK 192.168.1.42      

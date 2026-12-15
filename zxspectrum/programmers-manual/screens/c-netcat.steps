@@ -1,0 +1,15 @@
+; netcat.c: keys to the echo server through fujinet-lib, its answers (in capitals) back; BREAK
+; mount 0 %BUILD%/c/netcat.tap
+; echo
+; timeout 180
+boot
+wait "Connected." 120
+sleep 1
+type "hello fujinet\r"
+wait "HELLO FUJINET" 30
+sleep 1
+key BREAK 0.5
+wait "Closed." 20
+sleep 1
+shot c-netcat
+pass

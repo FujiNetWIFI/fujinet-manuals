@@ -1,0 +1,19 @@
+; netcat.bas: a line to the echo server, its answer (in capitals) back; an empty line ends
+; mount 1 %BUILD%/basic/netcat.tap
+; echo
+; timeout 150
+boot
+menu 3
+wait "1982 Sinclair Research Ltd||1982 Amstrad" 20
+sleep 1
+type "%tapein 2\r"
+wait "0 OK" 20
+sleep 1
+type "j\"\"\r"
+sleep 4
+type "hello fujinet\r"
+wait "HELLO FUJINET" 30
+sleep 1
+type "\r"
+wait "Closed." 30
+pass

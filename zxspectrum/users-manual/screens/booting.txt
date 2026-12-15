@@ -1,0 +1,24 @@
+ FujiNet CONFIG                 
+? Booting Slot 1 ???????????????
+ 1 R/O taptest.tap         ..   
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+????????????????????????????????
+ The card is fetching it...     
+                                
+                                
+                                
+ HOME-NETWORK 192.168.1.42      

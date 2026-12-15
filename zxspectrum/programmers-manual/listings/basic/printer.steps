@@ -1,0 +1,18 @@
+; printer.bas: characters straight to the card's printer port, 2C3Bh, and on to the FujiNet's
+; printer
+; mount 1 %BUILD%/basic/printer.tap
+; printer file printer (RAW)
+; printout text "FujiNet text printer"
+; timeout 150
+boot
+menu 3
+wait "1982 Sinclair Research Ltd||1982 Amstrad" 20
+sleep 1
+type "%tapein 2\r"
+wait "0 OK" 20
+sleep 1
+type "j\"\"\r"
+wait "Printed." 60
+wait "0 OK" 20
+sleep 2
+pass

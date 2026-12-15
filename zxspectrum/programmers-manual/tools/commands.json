@@ -1,0 +1,1756 @@
+[
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_RESET",
+  "code": "FFh",
+  "summary": "Reboot the FujiNet",
+  "params": [],
+  "data": "",
+  "reply": "",
+  "notes": "Base handler calls fnSystem.reboot() directly: no ACK or NAK is ever sent. rs232Fuji's fujicmd_reset (which would ACK first) is shadowed."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_GET_ADAPTERCONFIG",
+  "code": "E8h",
+  "summary": "Read network adapter configuration",
+  "params": [],
+  "data": "",
+  "reply": "140 bytes: ssid[33], hostname[64], localIP[4], gateway[4], netmask[4], dnsIP[4], mac[6], bssid[6], fn_version[15]; strings NUL-padded",
+  "notes": "Not connected: ssid is 'NOT CONNECTED', hostname empty, binary addresses zero."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_GET_ADAPTERCONFIG_EXTENDED",
+  "code": "C4h",
+  "summary": "Read adapter configuration with text forms",
+  "params": [],
+  "data": "",
+  "reply": "240 bytes: the 140-byte adapter config, then sLocalIP[16], sGateway[16], sNetmask[16], sDnsIP[16], sMacAddress[18], sBssid[18] as text",
+  "notes": "Same not-connected behaviour as GET_ADAPTERCONFIG."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_GET_SCAN_RESULT",
+  "code": "FCh",
+  "summary": "Read one entry of the last WiFi scan",
+  "params": [
+   {
+    "size": 1,
+    "name": "index",
+    "meaning": "scan result number, 0 up to count-1 from SCAN_NETWORKS"
+   }
+  ],
+  "data": "",
+  "reply": "34 bytes: ssid[33] NUL-padded, rssi (u8, signal strength)",
+  "notes": "NAK (no data) if index >= the count from the last scan."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_SCAN_NETWORKS",
+  "code": "FDh",
+  "summary": "Scan for WiFi networks, return the count",
+  "params": [],
+  "data": "",
+  "reply": "1 byte: number of networks found",
+  "notes": "Blocks until the scan finishes before replying. The count is capped to one byte."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_SET_SSID",
+  "code": "FBh",
+  "summary": "Join a WiFi network and save its credentials",
+  "params": [],
+  "data": "97 bytes exactly: ssid[33], password[64], each NUL-padded",
+  "reply": "",
+  "notes": "NAK if the data is not exactly 97 bytes. Saves config before connecting and the SSID/password after a successful connect. Connect failure sends two NAK frames (fujicore_net_set_ssid_success calls transaction_error and so does the caller). Handler takes no params; rs232Fuji's rs232_net_set_ssid (with its paramCount check) is shadowed."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_GET_SSID",
+  "code": "FEh",
+  "summary": "Read the saved WiFi SSID and password",
+  "params": [],
+  "data": "",
+  "reply": "97 bytes: ssid[33], password[64] from the saved config, NUL-padded",
+  "notes": "Returns the stored WiFi password in clear text."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_READ_HOST_SLOTS",
+  "code": "F4h",
+  "summary": "Read the eight host slot names",
+  "params": [],
+  "data": "",
+  "reply": "256 bytes: 8 x 32-byte NUL-padded host names (at most 31 characters); empty slot is all zero",
+  "notes": ""
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_READ_DEVICE_SLOTS",
+  "code": "F2h",
+  "summary": "Read the eight disk slot descriptions",
+  "params": [],
+  "data": "",
+  "reply": "304 bytes: 8 x 38: hostSlot (FFh = empty), mode, filename[36]",
+  "notes": "mode: 01h read, 02h write, 40h set when the drive is mounted (never for the CONFIG boot disk). filename is the basename only, cut to 35 characters plus NUL (see F6 for the stale tail). Slot count is 8 on this build."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_WRITE_DEVICE_SLOTS",
+  "code": "F1h",
+  "summary": "Write the eight disk slot descriptions",
+  "params": [],
+  "data": "304 bytes exactly: 8 x 38 (hostSlot, mode, filename[36])",
+  "reply": "",
+  "notes": "NAK unless exactly 304 bytes. FujiMediaConfig::reset(fname, host, mode) never copies fname, so only host slot and mode (minus the 40h mounted bit) are stored; the slot's filename is left as it was. Saves config."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_WRITE_HOST_SLOTS",
+  "code": "F3h",
+  "summary": "Write the eight host slot names",
+  "params": [],
+  "data": "256 bytes exactly: 8 x 32-byte host names",
+  "reply": "",
+  "notes": "NAK unless exactly 256 bytes. A slot whose name changes (case-insensitive compare) unmounts every disk mounted from it. Clears the mounted flag of every host. Saves config."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_GET_WIFI_ENABLED",
+  "code": "EAh",
+  "summary": "Ask whether WiFi is enabled in config",
+  "params": [],
+  "data": "",
+  "reply": "1 byte: 1 enabled, 0 disabled",
+  "notes": ""
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_GET_WIFISTATUS",
+  "code": "FAh",
+  "summary": "Read the WiFi connection status",
+  "params": [],
+  "data": "",
+  "reply": "1 byte: 3 connected, 6 disconnected",
+  "notes": ""
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_MOUNT_HOST",
+  "code": "F9h",
+  "summary": "Mount a host slot's file system",
+  "params": [
+   {
+    "size": 1,
+    "name": "slot",
+    "meaning": "host slot 0-7"
+   }
+  ],
+  "data": "",
+  "reply": "",
+  "notes": "NAK if slot > 7 or the host fails to mount (for example TNFS unreachable). Already-mounted host is a no-op ACK. Blocks while connecting."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_OPEN_DIRECTORY",
+  "code": "F7h",
+  "summary": "Open a directory on a mounted host",
+  "params": [
+   {
+    "size": 1,
+    "name": "slot",
+    "meaning": "host slot 0-7"
+   }
+  ],
+  "data": "up to 256 bytes: path, NUL, then optional filter pattern; trailing slash on the path is removed",
+  "reply": "",
+  "notes": "NAK if slot > 7 or the open fails. Only one directory is open device-wide; opening another closes the first. Data is read into a zero-filled 256-byte buffer, so a frame with no data opens path '' and the pattern is the remaining zeros. Mount the host first with MOUNT_HOST."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_CLOSE_DIRECTORY",
+  "code": "F5h",
+  "summary": "Close the open directory",
+  "params": [],
+  "data": "",
+  "reply": "",
+  "notes": "Always ACKs, even with no directory open."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_READ_DIR_ENTRY",
+  "code": "F6h",
+  "summary": "Read the next directory entry",
+  "params": [
+   {
+    "size": 1,
+    "name": "maxlen",
+    "meaning": "reply length in bytes; in block mode, the number of 256-byte pages"
+   },
+   {
+    "size": 1,
+    "name": "addtl",
+    "meaning": "bit 7 (80h): put a 12-byte detail record before the name; C0h bits both set = block mode, low 6 bits = entries per group"
+   }
+  ],
+  "data": "",
+  "reply": "exactly maxlen bytes, NUL-padded: [detail record 12 bytes if addtl bit 7: year-1970, month 1-12, day, hour, minute, second, size u32 LE, flags (01h dir, 02h name truncated), media type] then name NUL; directories get a trailing '/'. End of directory: first two bytes 7Fh 7Fh. Block mode: maxlen*256 bytes: 'M','F',4,groupcount, then page groups (flags, count, size u16 LE, index, entries of 4-byte packed time, 3-byte size, media type, name NUL)",
+  "notes": "NAK if no directory is open (block mode: also if not even one group fits). Name is ellipsized to fit maxlen. With the 80h flag a maxlen below 13 is not checked: the 12-byte detail record is copied into a maxlen-byte buffer. Block mode: the group that would overflow is rewound for the next call. maxlen is cut to u8 by the base handler."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_SET_DIRECTORY_POSITION",
+  "code": "E4h",
+  "summary": "Seek within the open directory",
+  "params": [
+   {
+    "size": 2,
+    "name": "position",
+    "meaning": "entry number from GET_DIRECTORY_POSITION"
+   }
+  ],
+  "data": "",
+  "reply": "",
+  "notes": "NAK if no directory is open or the seek fails."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_SET_DEVICE_FULLPATH",
+  "code": "E2h",
+  "summary": "Set the image path, host and mode of a disk slot",
+  "params": [
+   {
+    "size": 1,
+    "name": "slot",
+    "meaning": "disk slot 0-7"
+   },
+   {
+    "size": 1,
+    "name": "host",
+    "meaning": "host slot 0-7"
+   },
+   {
+    "size": 1,
+    "name": "mode",
+    "meaning": "01h read, 02h write"
+   }
+  ],
+  "data": "path, NUL-terminated, up to 256 bytes",
+  "reply": "",
+  "notes": "NAK if slot or host is out of range. An empty path (or no data part at all) clears the slot (host slot becomes FFh) and still ACKs. Saves config; does not mount."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_GET_DEVICE_FULLPATH",
+  "code": "DAh",
+  "summary": "Read the full image path of a disk slot",
+  "params": [
+   {
+    "size": 1,
+    "name": "slot",
+    "meaning": "disk slot 0-7"
+   }
+  ],
+  "data": "",
+  "reply": "256 bytes: the path, NUL-padded",
+  "notes": "NAK (no data) if slot > 7."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_MOUNT_IMAGE",
+  "code": "F8h",
+  "summary": "Mount a disk slot's image on its drive",
+  "params": [
+   {
+    "size": 1,
+    "name": "slot",
+    "meaning": "disk slot 0-7"
+   },
+   {
+    "size": 1,
+    "name": "mode",
+    "meaning": "access flags: 01h read, 02h write"
+   }
+  ],
+  "data": "",
+  "reply": "",
+  "notes": "Unmounts the slot first, then opens the path set by SET_DEVICE_FULLPATH through its host, which must already be mounted (NAK otherwise). A ZX Spectrum image (.rom, .sna, .z80, .tap, .tzx: RS232ROMFormats) goes to the card instead of a drive; slot 1's is the one the card boots. Other files mount as disks (JV1, IMD, Altair .dsk, raw image); anything else NAKs. Clears the CONFIG-boot flag. NAK on bad slot or host slot."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_UNMOUNT_HOST",
+  "code": "E6h",
+  "summary": "Unmount a host and the disks mounted from it",
+  "params": [
+   {
+    "size": 1,
+    "name": "slot",
+    "meaning": "host slot 0-7"
+   }
+  ],
+  "data": "",
+  "reply": "",
+  "notes": "NAK if slot > 7 or that host was not mounted (the mounted flag, not the file system). Clears every disk slot that used the host. Unlike the other base handlers rs232Fuji's switch has no case for it."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_UNMOUNT_IMAGE",
+  "code": "E9h",
+  "summary": "Unmount a disk slot and clear its entry",
+  "params": [
+   {
+    "size": 1,
+    "name": "slot",
+    "meaning": "disk slot 0-7"
+   }
+  ],
+  "data": "",
+  "reply": "",
+  "notes": "NAK if slot > 7. Also resets the slot's path/host (so it is empty afterwards) and saves config."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_RANDOM_NUMBER",
+  "code": "D3h",
+  "summary": "Get a random 32-bit number",
+  "params": [],
+  "data": "",
+  "reply": "4 bytes: u32 little-endian",
+  "notes": ""
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_SET_BOOT_MODE",
+  "code": "D6h",
+  "summary": "Mount a boot disk in drive slot 0",
+  "params": [
+   {
+    "size": 1,
+    "name": "mode",
+    "meaning": "0 the FujiNet's CONFIG image in flash, 1 /mount-and-boot.img, 2 tnfs://tnfs.fujinet.online/MSDOS/lobby.img, 3 /hisioboot-fujinet.img"
+   }
+  ],
+  "data": "",
+  "reply": "",
+  "notes": "Always ACKs, even when the image cannot be mounted or mode > 3 (the result is ignored). Mounts read-only into slot 0 as a CONFIG device and re-enables config boot. The ZX card runs the CONFIG in its own flash, not this image."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_MOUNT_ALL",
+  "code": "D7h",
+  "summary": "Mount every configured disk slot",
+  "params": [],
+  "data": "",
+  "reply": "",
+  "notes": "Mounts each host and image in slot order; NAK at the first failure (earlier mounts stay). With no disk configured it switches config boot off. Takes no params. fujicore_mount_all_success indexes _fnHosts[host_slot] before checking for the empty-slot value FFh."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_GET_HOST_PREFIX",
+  "code": "E0h",
+  "summary": "Read a host slot's path prefix",
+  "params": [
+   {
+    "size": 1,
+    "name": "slot",
+    "meaning": "host slot 0-7"
+   }
+  ],
+  "data": "",
+  "reply": "256 bytes: prefix string then whatever was on the stack",
+  "notes": "NAK if slot > 7. The 256-byte reply buffer is not cleared, so bytes after the NUL are uninitialised stack."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_SET_HOST_PREFIX",
+  "code": "E1h",
+  "summary": "Set a host slot's path prefix",
+  "params": [
+   {
+    "size": 1,
+    "name": "slot",
+    "meaning": "host slot 0-7"
+   }
+  ],
+  "data": "prefix string, NUL-terminated, up to 256 bytes",
+  "reply": "",
+  "notes": "NAK if slot > 7. The buffer is not cleared: if the data has no NUL the prefix runs on into uninitialised stack. A leading / or \\ replaces the prefix; otherwise it is appended. Empty string clears it. Not saved to config."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_COPY_FILE",
+  "code": "D8h",
+  "summary": "Copy a file between two hosts",
+  "params": [
+   {
+    "size": 1,
+    "name": "source",
+    "meaning": "source host slot, 1-BASED (1-8)"
+   },
+   {
+    "size": 1,
+    "name": "dest",
+    "meaning": "destination host slot, 1-BASED (1-8)"
+   }
+  ],
+  "data": "'sourcepath|destpath'; a destpath ending in '/' gets the source file name appended",
+  "reply": "",
+  "notes": "NAK if no '|', either slot is 0 or above 8, or a file will not open. Mounts both hosts (errors ignored), overwrites the destination ('wb'), copies in 532-byte chunks and ACKs only when done (a long wait). Write errors during the copy are not checked. 'src|' with an empty destination calls back() on an empty string."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_NEW_DISK",
+  "code": "E7h",
+  "summary": "Create a blank disk image file",
+  "params": [],
+  "data": "262 bytes: numSectors u16 LE, sectorSize u16 LE, hostSlot, deviceSlot, filename[256]; OR 263 bytes: hostSlot, deviceSlot, createType, numBlocks u32 LE, filename[256] (formatted MSX disk)",
+  "reply": "",
+  "notes": "The form is told apart by the data length; any other length NAKs. NAK if a slot is out of range, the name is empty, the file already exists or cannot be created. A .imd name makes a blank IMD image; any other name a raw image of numSectors x sectorSize bytes. On success the slot is set to the new file (write mode) but not mounted. Takes no params."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_GENERATE_GUID",
+  "code": "BBh",
+  "summary": "Generate a random version-4 UUID text",
+  "params": [],
+  "data": "",
+  "reply": "37 bytes: 36-character UUID text (lower-case hex) then NUL",
+  "notes": ""
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_STATUS",
+  "code": "53h",
+  "summary": "Return four zero bytes",
+  "params": [],
+  "data": "",
+  "reply": "4 bytes, all 0",
+  "notes": "Params ignored. rs232Fuji's switch case (which would read param(0) and return per-slot mount times for request 1) is shadowed by the base handler, so MOUNT_TIME is unreachable."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_GET_DIRECTORY_POSITION",
+  "code": "E5h",
+  "summary": "Read the open directory's position",
+  "params": [],
+  "data": "",
+  "reply": "2 bytes: u16 little-endian entry number",
+  "notes": "NAK if no directory is open or the position is invalid."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_CONFIG_BOOT",
+  "code": "D9h",
+  "summary": "Turn config-boot disk off",
+  "params": [
+   {
+    "size": 1,
+    "name": "enable",
+    "meaning": "0 remove the CONFIG disk from slot 0 if slot 0 is otherwise empty; nonzero does nothing"
+   }
+  ],
+  "data": "",
+  "reply": "",
+  "notes": "Always ACKs."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_BASE64_ENCODE_INPUT",
+  "code": "D0h",
+  "summary": "Append bytes to the base64 work buffer",
+  "params": [
+   {
+    "size": 2,
+    "name": "length",
+    "meaning": "u16 byte count of the data"
+   }
+  ],
+  "data": "length bytes",
+  "reply": "",
+  "notes": "NAK if length is 0. Encode and decode share one global buffer. Data shorter than length is not detected: the buffer is zero-padded to length and all of it is appended."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_BASE64_ENCODE_COMPUTE",
+  "code": "CFh",
+  "summary": "Base64-encode the work buffer in place",
+  "params": [],
+  "data": "",
+  "reply": "",
+  "notes": "Replaces the buffer with its base64 text. NAK if encoding fails."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_BASE64_ENCODE_LENGTH",
+  "code": "CEh",
+  "summary": "Get the work buffer length",
+  "params": [],
+  "data": "",
+  "reply": "4 bytes: u32 little-endian buffer length",
+  "notes": ""
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_BASE64_ENCODE_OUTPUT",
+  "code": "CDh",
+  "summary": "Take bytes from the front of the work buffer",
+  "params": [
+   {
+    "size": 2,
+    "name": "length",
+    "meaning": "bytes wanted"
+   }
+  ],
+  "data": "",
+  "reply": "length bytes (removed from the buffer)",
+  "notes": "NAK if length is 0 or larger than the buffer."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_BASE64_DECODE_INPUT",
+  "code": "CCh",
+  "summary": "Append base64 text to the work buffer",
+  "params": [
+   {
+    "size": 2,
+    "name": "length",
+    "meaning": "u16 byte count of the data"
+   }
+  ],
+  "data": "length bytes of base64 text",
+  "reply": "",
+  "notes": "NAK if length is 0. Same short-data zero-padding and shared buffer as ENCODE_INPUT."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_BASE64_DECODE_COMPUTE",
+  "code": "CBh",
+  "summary": "Base64-decode the work buffer in place",
+  "params": [],
+  "data": "",
+  "reply": "",
+  "notes": "Replaces the buffer with the decoded bytes. NAK if decoding fails (buffer left unchanged)."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_BASE64_DECODE_LENGTH",
+  "code": "CAh",
+  "summary": "Get the work buffer length",
+  "params": [],
+  "data": "",
+  "reply": "4 bytes: u32 little-endian buffer length",
+  "notes": "Same buffer and handler logic as ENCODE_LENGTH."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_BASE64_DECODE_OUTPUT",
+  "code": "C9h",
+  "summary": "Take bytes from the front of the work buffer",
+  "params": [
+   {
+    "size": 2,
+    "name": "length",
+    "meaning": "bytes wanted"
+   }
+  ],
+  "data": "",
+  "reply": "length bytes (removed from the buffer)",
+  "notes": "NAK if length is 0 or larger than the buffer."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_HASH_INPUT",
+  "code": "C8h",
+  "summary": "Append bytes to the hash input",
+  "params": [
+   {
+    "size": 2,
+    "name": "length",
+    "meaning": "u16 byte count of the data"
+   }
+  ],
+  "data": "length bytes",
+  "reply": "",
+  "notes": "NAK if length is 0. Short data is zero-padded to length and all of it added."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_HASH_COMPUTE",
+  "code": "C7h",
+  "summary": "Hash the input, then clear the input",
+  "params": [
+   {
+    "size": 1,
+    "name": "algorithm",
+    "meaning": "0 MD5, 1 SHA-1, 2 SHA-256, 3 SHA-512"
+   }
+  ],
+  "data": "",
+  "reply": "",
+  "notes": "Always ACKs. Algorithm 4 and 5 (SHA-224, SHA-384) exist in the enum but to_algorithm maps only 0-3: any other value is UNKNOWN, computes nothing, leaves an empty digest and still ACKs. No command sets an HMAC key."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_HASH_COMPUTE_NO_CLEAR",
+  "code": "C3h",
+  "summary": "Hash the input and keep the input",
+  "params": [
+   {
+    "size": 1,
+    "name": "algorithm",
+    "meaning": "0 MD5, 1 SHA-1, 2 SHA-256, 3 SHA-512"
+   }
+  ],
+  "data": "",
+  "reply": "",
+  "notes": "As HASH_COMPUTE but the accumulated input is kept, so more can be appended and hashed again."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_HASH_LENGTH",
+  "code": "C6h",
+  "summary": "Get the digest length",
+  "params": [
+   {
+    "size": 1,
+    "name": "mode",
+    "meaning": "1 hex text, anything else binary"
+   }
+  ],
+  "data": "",
+  "reply": "1 byte: digest bytes of the last algorithm computed (x2 for hex); 0 before any valid COMPUTE",
+  "notes": ""
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_HASH_OUTPUT",
+  "code": "C5h",
+  "summary": "Read the digest",
+  "params": [
+   {
+    "size": 1,
+    "name": "mode",
+    "meaning": "1 hex text (lower case, no NUL), anything else binary"
+   }
+  ],
+  "data": "",
+  "reply": "the digest: 16/20/32/64 bytes, or twice that as hex text; empty if nothing was computed",
+  "notes": "Digest stays available for repeated reads."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_HASH_CLEAR",
+  "code": "C2h",
+  "summary": "Clear the hash input",
+  "params": [],
+  "data": "",
+  "reply": "",
+  "notes": "Always ACKs."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_QRCODE_INPUT",
+  "code": "BCh",
+  "summary": "Append bytes to the QR text",
+  "params": [
+   {
+    "size": 2,
+    "name": "length",
+    "meaning": "u16 byte count of the data"
+   }
+  ],
+  "data": "length bytes",
+  "reply": "",
+  "notes": "NAK if length is 0. Short data is zero-padded to length and all of it appended (NULs end up in the QR text). The text accumulates until ENCODE; there is no clear command (it is #if 0'd)."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_QRCODE_ENCODE",
+  "code": "BDh",
+  "summary": "Encode the QR text into a QR symbol",
+  "params": [
+   {
+    "size": 1,
+    "name": "version",
+    "meaning": "QR version in the low 7 bits (0 = automatic)"
+   },
+   {
+    "size": 1,
+    "name": "ecc",
+    "meaning": "low 2 bits: 0 L, 1 M, 2 Q, 3 H"
+   },
+   {
+    "size": 1,
+    "name": "shorten",
+    "meaning": "nonzero: shorten the text as a URL first (needs network)"
+   }
+  ],
+  "data": "",
+  "reply": "",
+  "notes": "NAK if the encode produces nothing. Output mode is reset to binary and the text buffer is cleared."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_QRCODE_LENGTH",
+  "code": "BEh",
+  "summary": "Get the QR output length, choosing the format",
+  "params": [
+   {
+    "size": 1,
+    "name": "mode",
+    "meaning": "0 binary, 1 ANSI, 2 bitmap, 3 SVG, 4 ATASCII, 5 PETSCII"
+   }
+  ],
+  "data": "",
+  "reply": "4 bytes: u32 little-endian length of the rendered symbol",
+  "notes": "A mode different from the current one re-renders the existing symbol (when one exists). Length 0 before any ENCODE."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_QRCODE_OUTPUT",
+  "code": "BFh",
+  "summary": "Take bytes from the front of the QR output",
+  "params": [
+   {
+    "size": 2,
+    "name": "length",
+    "meaning": "bytes wanted"
+   }
+  ],
+  "data": "",
+  "reply": "length bytes (removed from the buffer)",
+  "notes": "NAK if length is 0 or larger than the buffer."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_OPEN_APPKEY",
+  "code": "DCh",
+  "summary": "Select an app key for the next read or write",
+  "params": [],
+  "data": "6 bytes: creator u16 LE, app, key, mode (0 read, 1 write, 2 read-256), reserved",
+  "reply": "",
+  "notes": "NAK unless the data is exactly 6 bytes, an SD card (fnSDFAT) is running, creator is not 0 and mode is not FFh. Mode values other than those are accepted. Keys live in /FujiNet/<creator><app><key>.key on the SD card. Takes no params."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_CLOSE_APPKEY",
+  "code": "DBh",
+  "summary": "Forget the selected app key",
+  "params": [],
+  "data": "",
+  "reply": "",
+  "notes": "Always ACKs."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_READ_APPKEY",
+  "code": "DDh",
+  "summary": "Read the selected app key",
+  "params": [],
+  "data": "",
+  "reply": "u16 LE length, then that many key bytes (at most 64)",
+  "notes": "rs232Fuji adds the 2-byte length prefix. Never NAKs: no OPEN, wrong mode, no SD card or no file all return an ACK with length 0. Mode 2 still reads at most 64 bytes. The key is not forgotten after reading."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_WRITE_APPKEY",
+  "code": "DEh",
+  "summary": "Write the selected app key",
+  "params": [],
+  "data": "key bytes (only the first 64 are stored)",
+  "reply": "",
+  "notes": "NAK if there was no OPEN in write mode, no SD card, or the write fails. The open key is consumed before the write, so every write needs a new OPEN. Longer data is silently cut to 64 bytes. No data part writes an empty file. Takes no params."
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_DEVICE_READY",
+  "code": "00h",
+  "summary": "Device ready test: returns 512 bytes of 'A'",
+  "params": [],
+  "data": "",
+  "reply": "512 bytes, all 41h",
+  "notes": "The only FUJINET command answered by rs232Fuji's own switch instead of the base handler map."
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_OPEN",
+  "code": "4Fh",
+  "summary": "Open a network channel to a URL",
+  "params": [
+   {
+    "size": 1,
+    "name": "mode",
+    "meaning": "access mode: 04h read, 06h/07h directory, 08h write, 09h append, 0Ch read/write"
+   },
+   {
+    "size": 1,
+    "name": "translation",
+    "meaning": "0 none, 1 CR, 2 LF, 3 CR/LF, 4 PETSCII"
+   }
+  ],
+  "data": "devicespec up to 256 bytes, NUL- or CR-terminated, e.g. N1:TCP://host:port; the N<n>: prefix is optional",
+  "reply": "",
+  "notes": "NAK on a bad devicespec, unknown scheme or connect failure; NET_STATUS then returns the reason (NErrorParser). Closes and drops any channel already open on this device and resets the parser. The translation is ORed with the NET_TRANSLATION override (FFh override disables translation). The spec is cut at the first NUL or at the board's EOL (CR on the ZX board, whose build sets FUJI_EOL to \"\\r\"). Relative specs use the NET_CHDIR prefix."
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_CLOSE",
+  "code": "43h",
+  "summary": "Close the network channel",
+  "params": [],
+  "data": "",
+  "reply": "",
+  "notes": "ACK when nothing is open. NAK if the protocol's close fails, and then every CLOSE fails until the next OPEN while STATUS reports the reason. Params ignored."
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_READ",
+  "code": "52h",
+  "summary": "Read bytes from the channel",
+  "params": [
+   {
+    "size": 2,
+    "name": "length",
+    "meaning": "maximum bytes to return"
+   }
+  ],
+  "data": "",
+  "reply": "up to length bytes (can be fewer after CR/LF translation or for a query result)",
+  "notes": "NAK if length is 0, no channel is open, or nothing is left in a drained query result."
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_WRITE",
+  "code": "57h",
+  "summary": "Write bytes to the channel",
+  "params": [
+   {
+    "size": 2,
+    "name": "length",
+    "meaning": "number of data bytes; 0 only tests that a channel is open"
+   }
+  ],
+  "data": "length bytes",
+  "reply": "",
+  "notes": "Length 0: ACK if a channel is open, else NAK. Otherwise NAK if no channel or the protocol write fails. Short data is not detected: the buffer is zero-padded to length and all of it is written. A JSON/HTML/XML parser rejects writes (NAK)."
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_STATUS",
+  "code": "53h",
+  "summary": "Get channel status",
+  "params": [],
+  "data": "",
+  "reply": "4 bytes: bytes waiting u16 LE (capped 65535), connected (0/1), error code (1 = success, 136 EOF, 144 general, 165 bad devicespec, 207 not connected, 213 JSON parse error, ...)",
+  "notes": "Never NAKs. The first STATUS on an HTTP channel runs the whole request and blocks. With a query result held, the error is 1 while bytes remain, then the parse error or 136. No channel: waiting 0, connected 0, error 207."
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_PARSE",
+  "code": "50h",
+  "summary": "Parse the response with the current parser",
+  "params": [],
+  "data": "",
+  "reply": "",
+  "notes": "NAK if there is no channel or the parse fails (STATUS then gives 213 for JSON). Clears any held query result. Plain parser (mode 0) always NAKs. Params ignored."
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_QUERY",
+  "code": "51h",
+  "summary": "Run a query against the parsed document",
+  "params": [],
+  "data": "query string (JSON pointer, CSS selector or XPath subset); the whole data part is used, up to its end",
+  "reply": "",
+  "notes": "NAK if no parser is set, the parser is plain, or the query flags are bad. Result is then read with STATUS/READ. rs232Network sends the data part raw, NULs included: JSON stops at the first NUL (c_str), HTML and XML keep it, so pad nothing (send strlen bytes). Repeating an identical HTML or XML query steps to the next match. Takes no params (flags come from NET_SET_PARAMETER)."
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_SET_PARAMETER",
+  "code": "FBh",
+  "summary": "Set a parser query flag or line ending",
+  "params": [
+   {
+    "size": 1,
+    "name": "type",
+    "meaning": "0 query flags, 1 line ending character"
+   },
+   {
+    "size": 1,
+    "name": "value",
+    "meaning": "type 0: flags (01h remap characters, 02h ATASCII international, 04h delete SGML tags (JSON only), 10h ASCII output); type 1: the EOL byte"
+   }
+  ],
+  "data": "",
+  "reply": "",
+  "notes": "NAK if no parser, a bad type, or invalid flag bits (valid mask 37h, output mode 20h/30h reserved). Without a channel the check precedes the accept (still a clean NAK). EOL on a parser created before OPEN (no protocol) dereferences a null pointer."
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_SET_PARSER",
+  "code": "FCh",
+  "summary": "Choose JSON, HTML or XML parsing",
+  "params": [
+   {
+    "size": 1,
+    "name": "mode",
+    "meaning": "0 none, 1 JSON, 2 HTML, 3 XML"
+   }
+  ],
+  "data": "",
+  "reply": "",
+  "notes": "NAK for any other mode. Parameter position: rs232Network takes param(1) as the mode when two params are sent and param(0) is 0; otherwise param(0). fujinet-lib 4.x sends (mode, x), the older fujinet-rs232 tracker (0, mode). Selecting the kind already chained restores the outer parser with its query state."
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_TRANSLATION",
+  "code": "54h",
+  "summary": "Set the translation override for later OPENs",
+  "params": [
+   {
+    "size": 1,
+    "name": "unused",
+    "meaning": "ignored (param(0) is skipped)"
+   },
+   {
+    "size": 1,
+    "name": "translation",
+    "meaning": "0 none, 1 CR, 2 LF, 3 CR/LF, 4 PETSCII, FFh = never translate"
+   }
+  ],
+  "data": "",
+  "reply": "",
+  "notes": "Value is in param(1), not param(0). Always ACKs. Affects later OPEN calls only."
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_SET_EOL",
+  "code": "4Ch",
+  "summary": "Override the line-ending bytes of the channel",
+  "params": [],
+  "data": "the EOL byte string; empty (or no data) restores the default",
+  "reply": "",
+  "notes": "ACKs. Applies to the open channel and to later OPENs. Takes no params."
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_SET_INT_RATE",
+  "code": "5Ah",
+  "summary": "Set the interrupt polling interval",
+  "params": [
+   {
+    "size": 1,
+    "name": "rate",
+    "meaning": "timer rate in milliseconds"
+   }
+  ],
+  "data": "",
+  "reply": "",
+  "notes": "Always ACKs. Only paces the proceed/RI interrupt line."
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_SEEK",
+  "code": "25h",
+  "summary": "Seek within a channel",
+  "params": [
+   {
+    "size": 4,
+    "name": "offset",
+    "meaning": "absolute byte offset"
+   }
+  ],
+  "data": "",
+  "reply": "",
+  "notes": "NAK if no parser/channel or the protocol cannot seek; JSON/HTML/XML parsers return -1 (NAK). With a parser but no protocol (SET_PARSER before OPEN) it dereferences a null pointer."
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_TELL",
+  "code": "26h",
+  "summary": "Get the current channel position",
+  "params": [],
+  "data": "",
+  "reply": "4 bytes: u32 little-endian offset",
+  "notes": "With no parser the offset variable is never set: ACK with 4 uninitialised bytes. Never NAKs."
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_GETCWD",
+  "code": "30h",
+  "summary": "Read the device's path prefix",
+  "params": [],
+  "data": "",
+  "reply": "the prefix text, no NUL, no padding (empty when none)",
+  "notes": "Never NAKs."
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_CHDIR",
+  "code": "2Ch",
+  "summary": "Set the device's path prefix",
+  "params": [],
+  "data": "path up to 256 bytes, NUL-terminated; empty clears the prefix",
+  "reply": "",
+  "notes": "Always ACKs. A leading N<n>: is stripped. '<' or '</' means '..', '>' or '>/' means '/'. A path starting with / keeps the host; a path with ':' replaces the whole prefix; anything else is appended. Takes no params."
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_USERNAME",
+  "code": "FDh",
+  "summary": "Set the login for later OPENs",
+  "params": [],
+  "data": "string up to 256 bytes, NUL-terminated; empty clears it",
+  "reply": "",
+  "notes": "Always ACKs; truncated at the first NUL. A frame with no data clears the login. Takes no params."
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_PASSWORD",
+  "code": "FEh",
+  "summary": "Set the password for later OPENs",
+  "params": [],
+  "data": "string up to 256 bytes, NUL-terminated; empty clears it",
+  "reply": "",
+  "notes": "Same as NET_USERNAME."
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_RENAME",
+  "code": "20h",
+  "summary": "Rename a file",
+  "params": [
+   {
+    "size": 1,
+    "name": "mode",
+    "meaning": "access mode byte; 06h/07h treat the spec as a directory, anything else as a file"
+   },
+   {
+    "size": 1,
+    "name": "unused",
+    "meaning": "ignored, but must be present"
+   }
+  ],
+  "data": "devicespec of the old name, a comma, the new name, NUL-terminated (N1:TNFS://host/dir/old,new)",
+  "reply": "",
+  "notes": "The new name is joined to the old name's directory. A one-shot protocol is created for the call and then dropped: any channel already open on this N device (and its parser) is destroyed, so use a spare N device. NAK on a bad spec or a protocol with no file operations (TCP, UDP). A file-system protocol that does not implement the operation ACKs without doing anything. Spec is cut at NUL or CR."
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_DELETE",
+  "code": "21h",
+  "summary": "Delete a file",
+  "params": [
+   {
+    "size": 1,
+    "name": "mode",
+    "meaning": "access mode byte; 06h/07h treat the spec as a directory, anything else as a file"
+   },
+   {
+    "size": 1,
+    "name": "unused",
+    "meaning": "ignored, but must be present"
+   }
+  ],
+  "data": "devicespec of the file, NUL-terminated",
+  "reply": "",
+  "notes": "A one-shot protocol is created for the call and then dropped: any channel already open on this N device (and its parser) is destroyed, so use a spare N device. NAK on a bad spec or a protocol with no file operations (TCP, UDP). A file-system protocol that does not implement the operation ACKs without doing anything. Spec is cut at NUL or CR."
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_LOCK",
+  "code": "23h",
+  "summary": "Write-protect a file",
+  "params": [
+   {
+    "size": 1,
+    "name": "mode",
+    "meaning": "access mode byte; 06h/07h treat the spec as a directory, anything else as a file"
+   },
+   {
+    "size": 1,
+    "name": "unused",
+    "meaning": "ignored, but must be present"
+   }
+  ],
+  "data": "devicespec of the file, NUL-terminated",
+  "reply": "",
+  "notes": "A one-shot protocol is created for the call and then dropped: any channel already open on this N device (and its parser) is destroyed, so use a spare N device. NAK on a bad spec or a protocol with no file operations (TCP, UDP). A file-system protocol that does not implement the operation ACKs without doing anything. Spec is cut at NUL or CR."
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_UNLOCK",
+  "code": "24h",
+  "summary": "Remove write protection from a file",
+  "params": [
+   {
+    "size": 1,
+    "name": "mode",
+    "meaning": "access mode byte; 06h/07h treat the spec as a directory, anything else as a file"
+   },
+   {
+    "size": 1,
+    "name": "unused",
+    "meaning": "ignored, but must be present"
+   }
+  ],
+  "data": "devicespec of the file, NUL-terminated",
+  "reply": "",
+  "notes": "A one-shot protocol is created for the call and then dropped: any channel already open on this N device (and its parser) is destroyed, so use a spare N device. NAK on a bad spec or a protocol with no file operations (TCP, UDP). A file-system protocol that does not implement the operation ACKs without doing anything. Spec is cut at NUL or CR."
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_MKDIR",
+  "code": "2Ah",
+  "summary": "Make a directory",
+  "params": [
+   {
+    "size": 1,
+    "name": "mode",
+    "meaning": "access mode byte; 06h/07h treat the spec as a directory, anything else as a file"
+   },
+   {
+    "size": 1,
+    "name": "unused",
+    "meaning": "ignored, but must be present"
+   }
+  ],
+  "data": "devicespec of the directory, NUL-terminated",
+  "reply": "",
+  "notes": "A one-shot protocol is created for the call and then dropped: any channel already open on this N device (and its parser) is destroyed, so use a spare N device. NAK on a bad spec or a protocol with no file operations (TCP, UDP). A file-system protocol that does not implement the operation ACKs without doing anything. Spec is cut at NUL or CR."
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_RMDIR",
+  "code": "2Bh",
+  "summary": "Remove a directory",
+  "params": [
+   {
+    "size": 1,
+    "name": "mode",
+    "meaning": "access mode byte; 06h/07h treat the spec as a directory, anything else as a file"
+   },
+   {
+    "size": 1,
+    "name": "unused",
+    "meaning": "ignored, but must be present"
+   }
+  ],
+  "data": "devicespec of the directory, NUL-terminated",
+  "reply": "",
+  "notes": "A one-shot protocol is created for the call and then dropped: any channel already open on this N device (and its parser) is destroyed, so use a spare N device. NAK on a bad spec or a protocol with no file operations (TCP, UDP). A file-system protocol that does not implement the operation ACKs without doing anything. Spec is cut at NUL or CR."
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_ACCEPT",
+  "code": "41h",
+  "summary": "Accept a waiting TCP client",
+  "params": [],
+  "data": "",
+  "reply": "",
+  "notes": "NAK if the open channel is not a TCP server, a client is already connected, or none is waiting (STATUS gives 209). Checked before the transaction is accepted. Params ignored."
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_CLOSE_CLIENT",
+  "code": "63h",
+  "summary": "Disconnect the current TCP client",
+  "params": [],
+  "data": "",
+  "reply": "",
+  "notes": "NAK if the channel is not a TCP server. ACK when no client is connected. Params ignored."
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_SET_HTTP_MODE",
+  "code": "4Dh",
+  "summary": "Switch the HTTP channel mode",
+  "params": [
+   {
+    "size": 1,
+    "name": "unused",
+    "meaning": "ignored (param(0) is skipped)"
+   },
+   {
+    "size": 1,
+    "name": "mode",
+    "meaning": "0 body, 1 collect headers, 2 get headers, 3 set headers, 4 set POST data"
+   }
+  ],
+  "data": "",
+  "reply": "",
+  "notes": "Mode is in param(1). NAK if the channel is not HTTP or the mode is above 4. Clears the receive and transmit buffers."
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_GET_REMOTE",
+  "code": "72h",
+  "summary": "Get the last UDP sender's address",
+  "params": [],
+  "data": "",
+  "reply": "256 bytes: 'a.b.c.d:port' then 9Bh then NUL padding",
+  "notes": "NAK (no data) if the channel is not UDP. The terminator is 9Bh (the Atari EOL), not CR. Copies 256 bytes from the receive buffer whether or not it is that long. Params ignored."
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_SET_DESTINATION",
+  "code": "44h",
+  "summary": "Set the UDP destination",
+  "params": [],
+  "data": "spec 'N1:host:port'",
+  "reply": "",
+  "notes": "NAK if the channel is not UDP, no data, or the spec lacks two colons. ESP32 and fujinet-pc parse it differently: the ESP32 slices the host with a fixed length of port_colon-2 (right only for a 2-character 'N1' prefix) and uses the data length; fujinet-pc applies util_devicespec_fix_9b to the first bytes and stops at the first NUL. Takes no params."
+ },
+ {
+  "device": "CLOCK",
+  "dev": "45h",
+  "name": "APETIME_GETTZTIME",
+  "code": "9Ah",
+  "summary": "Get local time as 6 bytes (alternate zone)",
+  "params": [
+   {
+    "size": 1,
+    "name": "alt",
+    "meaning": "01h = use the alternate time zone (set by APETIME_SETTZ); optional, default 0"
+   }
+  ],
+  "data": "",
+  "reply": "6 bytes: day, month, year-2000, hour, minute, second",
+  "notes": "Always uses the alternate zone (falling back to the system zone if none is set), whatever the param says."
+ },
+ {
+  "device": "CLOCK",
+  "dev": "45h",
+  "name": "APETIME_GETTIME",
+  "code": "93h",
+  "summary": "Get local time as 6 bytes",
+  "params": [
+   {
+    "size": 1,
+    "name": "alt",
+    "meaning": "01h = use the alternate time zone (set by APETIME_SETTZ); optional, default 0"
+   }
+  ],
+  "data": "",
+  "reply": "6 bytes: day, month, year-2000, hour, minute, second",
+  "notes": "The alt param is optional. If no alternate zone has been set, the system zone is used."
+ },
+ {
+  "device": "CLOCK",
+  "dev": "45h",
+  "name": "APETIME_SETTZ_ALT2",
+  "code": "54h",
+  "summary": "Get local time as 7 simple bytes",
+  "params": [
+   {
+    "size": 1,
+    "name": "alt",
+    "meaning": "01h = use the alternate time zone (set by APETIME_SETTZ); optional, default 0"
+   }
+  ],
+  "data": "",
+  "reply": "7 bytes: century (19 or 20, from year/100+19), year-in-century, month, day, hour, minute, second",
+  "notes": "The alt param is optional. If no alternate zone has been set, the system zone is used. The name says set-timezone but on this flat bus the read table claims 54h first, so the set-timezone branch is unreachable (F7)."
+ },
+ {
+  "device": "CLOCK",
+  "dev": "45h",
+  "name": "APETIME_GET_SIMPLE_HUNDREDTHS",
+  "code": "4Dh",
+  "summary": "Get local time with hundredths of a second",
+  "params": [
+   {
+    "size": 1,
+    "name": "alt",
+    "meaning": "01h = use the alternate time zone (set by APETIME_SETTZ); optional, default 0"
+   }
+  ],
+  "data": "",
+  "reply": "8 bytes: the 7 simple bytes, then hundredths 0-99",
+  "notes": "The alt param is optional. If no alternate zone has been set, the system zone is used."
+ },
+ {
+  "device": "CLOCK",
+  "dev": "45h",
+  "name": "APETIME_GET_PRODOS",
+  "code": "50h",
+  "summary": "Get local time in ProDOS format",
+  "params": [
+   {
+    "size": 1,
+    "name": "alt",
+    "meaning": "01h = use the alternate time zone (set by APETIME_SETTZ); optional, default 0"
+   }
+  ],
+  "data": "",
+  "reply": "4 bytes: day | month<<5, (year%100)<<1 | month>>3, minute, hour",
+  "notes": "The alt param is optional. If no alternate zone has been set, the system zone is used."
+ },
+ {
+  "device": "CLOCK",
+  "dev": "45h",
+  "name": "APETIME_GET_SOS",
+  "code": "53h",
+  "summary": "Get local time in SOS text format",
+  "params": [
+   {
+    "size": 1,
+    "name": "alt",
+    "meaning": "01h = use the alternate time zone (set by APETIME_SETTZ); optional, default 0"
+   }
+  ],
+  "data": "",
+  "reply": "19 bytes: 'YYYYMMDD0HHMMSS000' (18 characters) then NUL",
+  "notes": "The alt param is optional. If no alternate zone has been set, the system zone is used."
+ },
+ {
+  "device": "CLOCK",
+  "dev": "45h",
+  "name": "APETIME_GET_ISO_LOCAL",
+  "code": "49h",
+  "summary": "Get local time as ISO 8601 text",
+  "params": [
+   {
+    "size": 1,
+    "name": "alt",
+    "meaning": "01h = use the alternate time zone (set by APETIME_SETTZ); optional, default 0"
+   }
+  ],
+  "data": "",
+  "reply": "25 bytes: 'YYYY-MM-DDTHH:MM:SS+HHMM' (24 characters) then NUL",
+  "notes": "The alt param is optional. If no alternate zone has been set, the system zone is used."
+ },
+ {
+  "device": "CLOCK",
+  "dev": "45h",
+  "name": "APETIME_GET_ISO_UTC",
+  "code": "5Ah",
+  "summary": "Get UTC time as ISO 8601 text",
+  "params": [
+   {
+    "size": 1,
+    "name": "alt",
+    "meaning": "01h = use the alternate time zone (set by APETIME_SETTZ); optional, default 0"
+   }
+  ],
+  "data": "",
+  "reply": "25 bytes: 'YYYY-MM-DDTHH:MM:SS+0000' then NUL",
+  "notes": "The alt param is accepted but has no effect."
+ },
+ {
+  "device": "CLOCK",
+  "dev": "45h",
+  "name": "APETIME_GET_GENERAL",
+  "code": "47h",
+  "summary": "Get the system time zone string",
+  "params": [],
+  "data": "",
+  "reply": "the POSIX time zone text then NUL",
+  "notes": "Falls back to 'UTC' if the stored value holds non-printable characters."
+ },
+ {
+  "device": "CLOCK",
+  "dev": "45h",
+  "name": "APETIME_GETTZ_LEN",
+  "code": "4Ch",
+  "summary": "Get the length of the time zone string",
+  "params": [],
+  "data": "",
+  "reply": "1 byte: length of the system time zone string plus 1 (the NUL)",
+  "notes": ""
+ },
+ {
+  "device": "CLOCK",
+  "dev": "45h",
+  "name": "APETIME_SETTZ",
+  "code": "99h",
+  "summary": "Set the alternate time zone (not saved)",
+  "params": [],
+  "data": "POSIX time zone string; cut at the first NUL",
+  "reply": "",
+  "notes": "NAK if there is no data or it is empty. A string with non-printable bytes or length 0 is silently ignored after an ACK. Held in RAM only, lost at reboot. Takes no params."
+ },
+ {
+  "device": "CLOCK",
+  "dev": "45h",
+  "name": "APETIME_SETTZ_ALT",
+  "code": "74h",
+  "summary": "Set and save the system time zone",
+  "params": [],
+  "data": "POSIX time zone string; cut at the first NUL",
+  "reply": "",
+  "notes": "NAK if there is no data or it is empty. An invalid string is silently ignored after the ACK. Stored in the config file and saved. Takes no params."
+ },
+ {
+  "device": "DISK",
+  "dev": "31h-38h",
+  "name": "DISK_READ",
+  "code": "52h",
+  "summary": "Read one sector",
+  "params": [
+   {
+    "size": 4,
+    "name": "sector",
+    "meaning": "zero-based sector number (track*10+sector for JV1)"
+   }
+  ],
+  "data": "",
+  "reply": "one sector (256 bytes for JV1; the image's size for others)",
+  "notes": "NAK if the drive is empty, the number is out of range, or no params are sent (paramCount is checked). Device ID 31h-38h selects slot 0-7."
+ },
+ {
+  "device": "DISK",
+  "dev": "31h-38h",
+  "name": "DISK_PUT",
+  "code": "50h",
+  "summary": "Write one sector",
+  "params": [
+   {
+    "size": 4,
+    "name": "sector",
+    "meaning": "zero-based sector number"
+   }
+  ],
+  "data": "the sector bytes",
+  "reply": "",
+  "notes": "Identical to DISK_WRITE here. NAK if the drive is empty, read-only, out of range, or no params. Data shorter than the sector is not detected: zero-padded to the sector size and written."
+ },
+ {
+  "device": "DISK",
+  "dev": "31h-38h",
+  "name": "DISK_WRITE",
+  "code": "57h",
+  "summary": "Write one sector",
+  "params": [
+   {
+    "size": 4,
+    "name": "sector",
+    "meaning": "zero-based sector number"
+   }
+  ],
+  "data": "the sector bytes",
+  "reply": "",
+  "notes": "Same code as DISK_PUT (the verify flag is unused). Same NAK and short-data behaviour."
+ },
+ {
+  "device": "DISK",
+  "dev": "31h-38h",
+  "name": "DISK_STATUS",
+  "code": "53h",
+  "summary": "Read the drive status",
+  "params": [
+   {
+    "size": 1,
+    "name": "request",
+    "meaning": "optional, ignored"
+   }
+  ],
+  "data": "",
+  "reply": "4 bytes: drive status, inverted controller status, E0h, 0",
+  "notes": "Never NAKs; with no param it works. Drive status bits: 08h write protected, 20h double density (MFM), 40h double sided, 80h 26 sectors per track. Byte 1 is ~(40h if write protected else 0), so an empty or writable drive gives FFh. An empty drive gives 00 FF E0 00."
+ },
+ {
+  "device": "DISK",
+  "dev": "31h-38h",
+  "name": "DISK_FORMAT",
+  "code": "21h",
+  "summary": "Format the disk (unsupported)",
+  "params": [],
+  "data": "",
+  "reply": "",
+  "notes": "Always NAKs."
+ },
+ {
+  "device": "DISK",
+  "dev": "31h-38h",
+  "name": "DISK_FORMAT_MEDIUM",
+  "code": "22h",
+  "summary": "Format the disk, medium density (unsupported)",
+  "params": [],
+  "data": "",
+  "reply": "",
+  "notes": "Always NAKs."
+ },
+ {
+  "device": "DISK",
+  "dev": "31h-38h",
+  "name": "DISK_PERCOM_READ",
+  "code": "4Eh",
+  "summary": "Read the disk geometry",
+  "params": [],
+  "data": "",
+  "reply": "12 bytes: tracks (0 if over 255), step rate 01h, sectors per track u16 BIG-endian, sides-1, density (0 FM, 4 MFM), sector size u16 BIG-endian, drive present FFh, 3 reserved",
+  "notes": "NAK if no image is mounted. The two 16-bit fields are big-endian, unlike every other multi-byte reply. Geometry skips track 0 when there is more than one track."
+ },
+ {
+  "device": "PRINTER",
+  "dev": "40h",
+  "name": "PRINTER_PUT",
+  "code": "50h",
+  "summary": "Send a block to the printer emulator",
+  "params": [],
+  "data": "print data",
+  "reply": "",
+  "notes": "NAK if the data part is missing or empty. If the printer is disabled in config the packet is dropped with no reply at all. The data is memcpy'd into a 320-byte buffer with no length check, and the length is passed as a u8 (so 256 bytes is length 0). Same code as PRINTER_WRITE."
+ },
+ {
+  "device": "PRINTER",
+  "dev": "40h",
+  "name": "PRINTER_WRITE",
+  "code": "57h",
+  "summary": "Send a block to the printer emulator",
+  "params": [],
+  "data": "print data",
+  "reply": "",
+  "notes": "Same as PRINTER_PUT: no reply when the printer is disabled, 320-byte buffer overrun for longer data, length cut to u8. The default emulator (file, TRIM) stops a record at 9Bh, the Atari EOL."
+ },
+ {
+  "device": "PRINTER",
+  "dev": "40h",
+  "name": "PRINTER_STATUS",
+  "code": "53h",
+  "summary": "Read the printer status",
+  "params": [
+   {
+    "size": 1,
+    "name": "request",
+    "meaning": "ignored, but must be present"
+   }
+  ],
+  "data": "",
+  "reply": "4 bytes: 0, last aux1 (never set: uninitialised), 5, 0",
+  "notes": "NAK if no param is sent (paramCount is checked). Byte 1 comes from _lastaux1, which nothing ever assigns. No reply when the printer is disabled."
+ },
+ {
+  "device": "MODEM",
+  "dev": "50h",
+  "name": "MODEM_CONTROL",
+  "code": "41h",
+  "summary": "Set modem control lines (no effect)",
+  "params": [],
+  "data": "",
+  "reply": "",
+  "notes": "Answers raw (see the modem's heading). Does nothing: the DTR/RTS/XMT handling is under #ifdef OBSOLETE. Params ignored."
+ },
+ {
+  "device": "MODEM",
+  "dev": "50h",
+  "name": "MODEM_CONFIGURE",
+  "code": "42h",
+  "summary": "Configure the modem serial format (mostly no effect)",
+  "params": [],
+  "data": "",
+  "reply": "",
+  "notes": "Answers raw (see the modem's heading). Params ignored (OBSOLETE block): always selects 9600 baud for the modem unless the baud rate is locked."
+ },
+ {
+  "device": "MODEM",
+  "dev": "50h",
+  "name": "MODEM_SET_DUMP",
+  "code": "44h",
+  "summary": "Turn the modem traffic sniffer on or off",
+  "params": [
+   {
+    "size": 1,
+    "name": "enable",
+    "meaning": "0 off, nonzero on"
+   }
+  ],
+  "data": "",
+  "reply": "",
+  "notes": "Answers raw (see the modem's heading)."
+ },
+ {
+  "device": "MODEM",
+  "dev": "50h",
+  "name": "MODEM_LISTEN",
+  "code": "4Ch",
+  "summary": "Listen for incoming TCP connections",
+  "params": [
+   {
+    "size": 2,
+    "name": "port",
+    "meaning": "TCP port to listen on; 0 is rejected"
+   }
+  ],
+  "data": "",
+  "reply": "",
+  "notes": "Answers raw (see the modem's heading). Any port other than 0 first drops the current connection and server. Port 0 takes the error path but then falls through to begin(0) and a success call after an error, with no transaction accepted."
+ },
+ {
+  "device": "MODEM",
+  "dev": "50h",
+  "name": "MODEM_UNLISTEN",
+  "code": "4Dh",
+  "summary": "Stop listening and drop the connection",
+  "params": [],
+  "data": "",
+  "reply": "",
+  "notes": "Answers raw (see the modem's heading). Stops the TCP client and server."
+ },
+ {
+  "device": "MODEM",
+  "dev": "50h",
+  "name": "MODEM_BAUDRATELOCK",
+  "code": "4Eh",
+  "summary": "Lock the modem baud rate and set it",
+  "params": [
+   {
+    "size": 1,
+    "name": "enable",
+    "meaning": "nonzero locks the rate against MODEM_CONFIGURE"
+   },
+   {
+    "size": 4,
+    "name": "baud",
+    "meaning": "baud rate in bits per second"
+   }
+  ],
+  "data": "",
+  "reply": "",
+  "notes": "Answers raw (see the modem's heading). modemBaud is set to the value even when enable is 0, with no validation. MODEM_STREAM uses it. Reads param(0) and param(1) with no paramCount check (F5)."
+ },
+ {
+  "device": "MODEM",
+  "dev": "50h",
+  "name": "MODEM_AUTOANSWER",
+  "code": "4Fh",
+  "summary": "Enable or disable auto-answer",
+  "params": [
+   {
+    "size": 1,
+    "name": "enable",
+    "meaning": "0 off, nonzero on"
+   }
+  ],
+  "data": "",
+  "reply": "",
+  "notes": "Answers raw (see the modem's heading)."
+ },
+ {
+  "device": "MODEM",
+  "dev": "50h",
+  "name": "MODEM_STATUS",
+  "code": "53h",
+  "summary": "Read the modem handshake status",
+  "params": [
+   {
+    "size": 1,
+    "name": "request",
+    "meaning": "ignored, but must be present"
+   }
+  ],
+  "data": "",
+  "reply": "2 raw bytes (no frame): 0, then handshake bits: C0h set when connected or a client is waiting, 0Ch the same, 01h when data or a connection is waiting (so 00h, CCh or CDh)",
+  "notes": "Answers raw (see the modem's heading). With auto-answer on and a client waiting it also arms the answer timer."
+ },
+ {
+  "device": "MODEM",
+  "dev": "50h",
+  "name": "MODEM_WRITE",
+  "code": "57h",
+  "summary": "Send bytes to the modem (AT command or data)",
+  "params": [],
+  "data": "bytes",
+  "reply": "",
+  "notes": "Answers raw (see the modem's heading). Always ACKs (so, nothing back). In command mode the whole data part is one command line: not buffered across writes (F1), result codes suppressed (F2). 'ATA\\r' sets an answer flag. When connected the bytes go to the TCP connection (dropped if not connected). Also used for stray bytes outside a frame: those bytes before a frame's C0h are sent to the modem."
+ },
+ {
+  "device": "MODEM",
+  "dev": "50h",
+  "name": "MODEM_STREAM",
+  "code": "58h",
+  "summary": "Switch to stream mode and return baud divisors",
+  "params": [],
+  "data": "",
+  "reply": "9 raw bytes (no frame): POKEY audio-register values for the modem baud (28 A0 00 A0 28 A0 00 A0 78 at 19200)",
+  "notes": "Answers raw (see the modem's heading). Also sets the ESP's serial port to modemBaud (when different) and marks the modem active; what that does to a pipe link is unclear. Unknown baud values return the 19200 table. Params ignored."
+ }
+]

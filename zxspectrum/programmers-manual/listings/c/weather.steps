@@ -1,0 +1,12 @@
+; weather.c: www/weather.json over HTTP, read field by field through the N: JSON parser
+; mount 0 %BUILD%/c/weather.tap
+; http
+; timeout 180
+boot
+wait "Humidity" 120
+must "Weather for Cambridge"
+must "at 2026-12-15T12:00"
+must "Temperature 6.5 C"
+must "Wind        14.8 km/h"
+must "Humidity    81 %"
+pass

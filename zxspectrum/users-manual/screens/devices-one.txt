@@ -1,0 +1,24 @@
+ FujiNet CONFIG                 
+? Device Slots ?????????????????
+ 1 R/O taptest.tap              
+ 2 Empty                        
+ 3 Empty                        
+ 4 Empty                        
+ 5 Empty                        
+ 6 Empty                        
+ 7 Empty                        
+ 8 Empty                        
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+????????????????????????????????
+ SD:/zx/tapes/taptest.tap       
+ E Eject  X Eject all           
+ R Read only  W Read/write      
+ LEFT Hosts  C Info  BREAK Boot 
+ HOME-NETWORK 192.168.1.42      

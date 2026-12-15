@@ -1,0 +1,16 @@
+; codesave.bas: SCREEN$ to the SD by %asave, back by %aload
+; mount 1 %BUILD%/basic/codesave.tap
+; timeout 150
+boot
+menu 3
+wait "1982 Sinclair Research Ltd||1982 Amstrad" 20
+sleep 1
+type "%tapein 2\r"
+wait "0 OK" 20
+sleep 1
+type "j\"\"\r"
+wait "and loaded back." 60
+must "Saved on the FujiNet"
+sleep 1
+shot basic-codesave
+pass

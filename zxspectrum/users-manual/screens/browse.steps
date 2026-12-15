@@ -1,0 +1,62 @@
+; browse the SD, filter, put a tape in slot 1, boot it
+; seed zx/tapes/taptest.tap taptest.tap
+; seed zx/tapes/earload.tzx earload.tzx
+; seed zx/tapes/streams.tap streamtest.tap
+; seed zx/tapes/files.tap filetest.tap
+; seed zx/snapshots/snaptest.z80 snaptest.z80
+; seed zx/snapshots/snap128.z80 snap128.z80
+; seed zx/cartridges/fnhello.rom fnhello.rom
+; seed zx/cartridges/joytest.rom joytest.rom
+; timeout 300
+wait "Host Slots" 40
+sleep 1
+key ENTER
+wait "zx/" 30
+sleep 2
+shot browse-root
+key ENTER
+wait "tapes/" 30
+sleep 2
+shot browse-zx
+key CS+6 0.3
+sleep 0.5
+key CS+6 0.3
+sleep 1
+key ENTER
+wait "taptest.tap" 30
+sleep 2
+shot browse-tapes
+key F
+wait "Only:" 10
+type "*.tap"
+sleep 1
+shot filter
+key ENTER
+wait "files.tap" 20
+sleep 2
+shot filtered
+key CS+6 0.3
+sleep 0.5
+key CS+6 0.3
+sleep 1
+key ENTER
+wait "Put it in which slot?" 20
+sleep 2
+shot slot-pick
+key ENTER
+wait "Back to the hosts" 20
+sleep 1
+key BREAK 0.3
+wait "Host Slots" 20
+sleep 1
+key CS+8 0.3
+wait "Device Slots" 20
+sleep 2
+shot devices-one
+key BREAK 0.3
+wait "Booting Slot 1" 10
+shot booting
+wait "TAPTEST PASS" 150
+sleep 1
+shot taptest
+pass

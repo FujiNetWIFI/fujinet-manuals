@@ -1,0 +1,87 @@
+; the % statements in 48 BASIC
+; env FN_SHOT_WIFI=1
+; seed zx/tapes/taptest.tap taptest.tap
+; seed zx/tapes/earload.tzx earload.tzx
+; seed zx/tapes/streams.tap streamtest.tap
+; seed zx/tapes/files.tap filetest.tap
+; seed zx/snapshots/snaptest.z80 snaptest.z80
+; seed zx/snapshots/snap128.z80 snap128.z80
+; seed zx/cartridges/fnhello.rom fnhello.rom
+; seed zx/cartridges/joytest.rom joytest.rom
+; timeout 400
+boot
+wait "1982 Sinclair Research Ltd" 30
+sleep 1
+shot basic-start
+type "%info\r"
+wait "0 OK" 20
+sleep 1
+shot pct-info
+type "V\r"
+sleep 1
+type "%hosts\r"
+wait "0 OK" 20
+sleep 1
+shot pct-hosts
+type "V\r"
+sleep 1
+type "%host 4,\"fujinet.pl\"\r"
+wait "0 OK" 20
+type "%hosts\r"
+wait "fujinet.pl" 20
+sleep 1
+shot pct-host
+type "V\r"
+sleep 1
+type "%cat 1,\"/zx/tapes\"\r"
+wait "0 OK" 20
+sleep 1
+shot pct-cat
+type "V\r"
+sleep 1
+type "%mount 1,1,\"/zx/tapes/taptest.tap\"\r"
+wait "0 OK" 20
+type "%mount 2,1,\"/zx/snapshots/snaptest.z80\"\r"
+wait "0 OK" 20
+type "%devices\r"
+wait "snaptest" 20
+sleep 1
+shot pct-devices
+type "V\r"
+sleep 1
+type "%time\r"
+wait "0 OK" 20
+sleep 1
+type "%wifi\r"
+wait "0 OK" 20
+sleep 1
+type "%card\r"
+wait "0 OK" 20
+sleep 1
+shot pct-misc
+type "V\r"
+sleep 1
+type "%scan\r"
+wait "0 OK" 20
+sleep 1
+shot pct-scan
+type "V\r"
+sleep 1
+type "%tapein\r"
+wait "0 OK" 20
+type "J\"\"\r"
+wait "TAPTEST PASS" 120
+sleep 1
+shot pct-tapein
+type "V\r"
+sleep 1
+type "%boot 4\r"
+wait "FujiNet refused" 30
+sleep 1
+shot pct-error
+type "V\r"
+sleep 1
+type "%nosuch\r"
+sleep 3
+shot pct-nonsense
+pass

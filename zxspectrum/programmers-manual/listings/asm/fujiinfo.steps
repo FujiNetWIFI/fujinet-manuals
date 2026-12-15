@@ -1,0 +1,9 @@
+; fujiinfo.asm: GET_ADAPTERCONFIG_EXTENDED by hand through the mailbox, from a tape in slot 1
+; mount 0 %BUILD%/asm/fujiinfo.tap
+; timeout 150
+boot
+wait "MAC" 90
+wait "0 OK||Drive not ready" 20
+must "Dummy Cafe"
+must "127.0.0.1"
+pass

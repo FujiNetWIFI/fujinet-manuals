@@ -1,0 +1,7 @@
+; a 16K Spectrum: no room for CONFIG, the % statements instead
+; ram 16k
+; timeout 120
+wait "CONFIG needs 48K" 40
+sleep 1
+shot start16k
+pass

@@ -1,0 +1,24 @@
+ FujiNet CONFIG                 
+? Booting Slot 1 ???????????????
+ 1 R/O snap128.z80         FAIL 
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+????????????????????????????????
+ It needs a different Spectrum. 
+ Slot 1 could not be booted.    
+ Press any key to go back.      
+                                
+ HOME-NETWORK 192.168.1.42      

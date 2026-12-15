@@ -1,0 +1,16 @@
+; COPY on the ZX Printer port: the card sends the dots to the FujiNet's Epson printer
+; printer Epson 80
+; printpdf print-copy
+; timeout 200
+boot
+wait "1982 Sinclair Research Ltd" 30
+sleep 1
+type "%info\r"
+wait "0 OK" 20
+sleep 1
+key Z 0.2
+sleep 1
+type "\r"
+sleep 8
+shot print-screen
+pass

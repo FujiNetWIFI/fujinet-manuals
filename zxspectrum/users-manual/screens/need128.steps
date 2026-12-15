@@ -1,0 +1,10 @@
+; a 128K snapshot on a 48K: CONFIG says why it won't boot it
+; mount 0 snap128.z80
+; timeout 120
+wait "Host Slots" 40
+sleep 1
+key BREAK 0.3
+wait "It needs a different Spectrum." 40
+sleep 1
+shot need128
+pass
