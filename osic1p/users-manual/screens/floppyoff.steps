@@ -1,0 +1,52 @@
+; The floppy turned off in CONFIG: after a reset D finds no drive and waits; from BASIC,
+; POKE 49665,72 turns it on again (and saves it), and D boots CONFIG.
+; timeout 400
+wait "D/C/W/M" 10
+key "SHIFT LOCK"
+type D
+wait "P DRIVES C WIFI K CARD" 120
+sleep 1
+type K
+wait "ON TILL RESET ESC" 20
+sleep 1
+type 4
+sleep 0.5
+type \r
+wait "OFF FROM THE NEXT RESET" 20
+sleep 1
+key ESC 0.3
+wait "P DRIVES C WIFI K CARD" 20
+sleep 1
+reset
+sleep 3
+wait "D/C/W/M" 20
+sleep 2
+type D
+sleep 15
+must "D/C/W/M"
+reset
+sleep 3
+wait "D/C/W/M" 20
+sleep 2
+type C
+wait "MEMORY SIZE" 10
+type \r
+wait "TERMINAL WIDTH" 10
+type \r
+wait "BYTES FREE" 10
+sleep 1
+type "POKE 49665,72\r"
+sleep 2
+shot floppy-poke
+reset
+sleep 3
+wait "D/C/W/M" 20
+sleep 2
+type D
+wait "P DRIVES C WIFI K CARD" 120
+sleep 1
+type K
+wait "ON TILL RESET ESC" 20
+sleep 1
+must "4 FLOPPY DRIVES  ON"
+pass

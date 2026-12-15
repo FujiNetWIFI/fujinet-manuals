@@ -1,0 +1,14 @@
+; WEATHER in C boots from slot 1, reads WEATHER.JSON from the rig's web server
+; and prints fields the FujiNet's JSON parser picked out.
+; mount 0 %DIR%/build/weather.dsk
+; http
+; timeout 200
+tap
+wait "FROM (HOST/PATH)?" 60
+typeln "127.0.0.1:8146/WEATHER.JSON"
+wait "WEATHER DONE." 60
+must "FORT WORTH, TEXAS"
+must "NOW:  CLEAR, 71 DEGREES, WIND S 10 MPH"
+must "TUESDAY   RAIN    HIGH 68  LOW 49"
+shot weather
+pass

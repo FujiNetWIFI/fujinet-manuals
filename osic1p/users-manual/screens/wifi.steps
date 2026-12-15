@@ -1,0 +1,26 @@
+; A FujiNet that has never joined: CONFIG's network list, the password, then the
+; WiFi screen (C) once joined.
+; timeout 300
+; env FN_SHOT_WIFI=1
+; env FN_SHOT_NET=1
+; ini WiFi SSID
+wait "D/C/W/M" 10
+key "SHIFT LOCK"
+type D
+wait "WIFI NETWORKS" 120
+sleep 2
+shot wifi-list
+type \r
+wait "PASSWORD:" 20
+sleep 1
+type SECRET99
+sleep 1
+shot wifi-password
+type \r
+wait "HOST SLOTS" 60
+sleep 2
+type C
+wait "S WIFI R RECONNECT" 20
+sleep 2
+shot wifi-info
+pass

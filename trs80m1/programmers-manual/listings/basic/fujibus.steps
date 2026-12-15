@@ -1,0 +1,14 @@
+; FUJIBUS: Level II BASIC builds one FujiBus packet by hand (the clock's
+; GET_ISO_LOCAL), frames it, sends it through port 208 and decodes the reply.
+; timeout 300
+tap
+key Break 0.05
+wait "MEMORY SIZE?" 20
+typeln ""
+wait "READY" 20
+typefile %DIR%/fujibus.bas
+typeln "RUN"
+wait "THE FUJINET SAYS IT IS 2" 120
+sleep 1
+shot fujibus
+pass

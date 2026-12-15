@@ -1,0 +1,10 @@
+; OS-65D 3.2 from slot 1: its options menu.
+; mount 0 disk:os65d32.65d rw
+; timeout 120
+wait "D/C/W/M" 10
+key "SHIFT LOCK"
+type D
+wait "Selection?" 30
+sleep 1
+shot os65d32
+pass

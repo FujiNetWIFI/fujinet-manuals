@@ -1,0 +1,22 @@
+; WEBGET: N1 OPEN, STATUS, READ and CLOSE from BASIC, against the rig's web server.
+; timeout 300
+; http
+wait "D/C/W/M" 10
+key "SHIFT LOCK"
+type C
+wait "MEMORY SIZE" 10
+type \r
+wait "TERMINAL WIDTH" 10
+type \r
+wait "BYTES FREE" 20
+wait "OK" 20
+sleep 0.5
+typefile %DIR%/webget.bas
+tap
+typeln "FOR I=1 TO 24:PRINT:NEXT:RUN"
+wait "TO A C1P." 90
+sleep 2
+must "HELLO FROM THE WEB."
+must "FUJINET TO A C1P."
+shot b-webget
+pass

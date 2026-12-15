@@ -1,0 +1,21 @@
+; NETCAT: a line terminal to the rig's echo server, two lines, then hang up.
+; mount 0 %DIR%/build/netcat.65d
+; echo
+; timeout 240
+tap
+wait "D/C/W/M" 10
+key "SHIFT LOCK"
+type D
+wait "HELLO FROM THE SERVER." 60
+sleep 2.5
+type "HI THERE\r"
+wait "ECHO: HI THERE" 30
+sleep 2.5
+type "THIS IS A C1P\r"
+wait "ECHO: THIS IS A C1P" 30
+sleep 2.5
+shot a-netcat
+type "\r"
+wait "NETCAT DONE" 30
+must "HANGING UP."
+pass

@@ -1,0 +1,23 @@
+; PROBE: finds the card and prints its INFO in words.
+; timeout 180
+wait "D/C/W/M" 10
+key "SHIFT LOCK"
+type C
+wait "MEMORY SIZE" 10
+type \r
+wait "TERMINAL WIDTH" 10
+type \r
+wait "BYTES FREE" 20
+wait "OK" 20
+sleep 0.5
+typefile %DIR%/probe.bas
+typeln "FOR I=1 TO 24:PRINT:NEXT:RUN"
+wait "SCREEN " 30
+sleep 1
+must "FUJINET CARD FOUND"
+must "ID C1"
+must "RAM 2000  ON"
+must "FLOPPY  ON"
+must "SCREEN 24X24"
+shot b-probe
+pass

@@ -1,0 +1,124 @@
+diff -ru a/lib/device/fujiDevice/fujiDevice.cpp b/lib/device/fujiDevice/fujiDevice.cpp
+--- a/lib/device/fujiDevice/fujiDevice.cpp
++++ b/lib/device/fujiDevice/fujiDevice.cpp
+@@ -1,3 +1,4 @@
++#include <cstdlib>
+ /* =============================================================================
+  * IMPORTANT: PLATFORM ABSTRACTION BOUNDARY
+  * =============================================================================
+@@ -673,6 +674,12 @@
+     {
+     case 0:
+         boot_img = config_image();
++#ifndef ESP_PLATFORM
++        // fujinet-manuals screenshot build: boot the config image a board's own Fuji
++        // device would (the C1P card's is /autorun.65d), not the PC build's.
++        if (getenv("FN_SHOT_CONFIG_IMAGE"))
++            boot_img = getenv("FN_SHOT_CONFIG_IMAGE");
++#endif
+         fBoot = fsFlash.fnfile_open(boot_img.c_str());
+         break;
+     case 1:
+@@ -1317,6 +1324,24 @@
+     snprintf(cfg.sBssid, sizeof(cfg.sBssid), "%02X:%02X:%02X:%02X:%02X:%02X", cfg.bssid[0],
+              cfg.bssid[1], cfg.bssid[2], cfg.bssid[3], cfg.bssid[4], cfg.bssid[5]);
+ 
++#ifndef ESP_PLATFORM
++    // fujinet-manuals screenshot build: FN_SHOT_NET=1 reports a home network's
++    // name and addresses instead of the dummy WiFi's and the loopback.
++    if (getenv("FN_SHOT_NET"))
++    {
++        strlcpy(cfg.ssid, "HOME-NETWORK", sizeof(cfg.ssid));
++        strlcpy(cfg.sLocalIP, "192.168.1.42", 16);
++        strlcpy(cfg.sGateway, "192.168.1.1", 16);
++        strlcpy(cfg.sDnsIP, "192.168.1.1", 16);
++        strlcpy(cfg.sNetmask, "255.255.255.0", 16);
++        strlcpy(cfg.sMacAddress, "24:0A:C4:5E:71:80", sizeof(cfg.sMacAddress));
++        strlcpy(cfg.sBssid, "9C:53:22:0F:4A:11", sizeof(cfg.sBssid));
++        strlcpy(cfg.hostname, "FujiNet", sizeof(cfg.hostname));
++        if (getenv("FN_SHOT_VERSION"))
++            strlcpy(cfg.fn_version, getenv("FN_SHOT_VERSION"), sizeof(cfg.fn_version));
++    }
++#endif
++
+     return cfg;
+ }
+ 
+@@ -1467,8 +1492,12 @@
+     SYSTEM_BUS.transaction_send(prefix, sizeof(prefix));
+ }
+ 
++bool shot_wifi_associated();
+ uint8_t fujiDevice::fujicore_net_get_wifi_status()
+ {
++#ifndef ESP_PLATFORM
++    if (!shot_wifi_associated()) return 6;   // fujinet-boxes screenshot build
++#endif
+     // WL_CONNECTED = 3, WL_DISCONNECTED = 6
+     return fnWiFi.connected() ? 3 : 6;
+ }
+diff -ru a/lib/hardware/fnDummyWiFi.cpp b/lib/hardware/fnDummyWiFi.cpp
+--- a/lib/hardware/fnDummyWiFi.cpp
++++ b/lib/hardware/fnDummyWiFi.cpp
+@@ -1,3 +1,4 @@
++#include <cstdlib>
+ #ifndef ESP_PLATFORM
+ 
+ #include <cstring>
+@@ -35,7 +36,9 @@
+ 
+     Debug_println("DummyWiFiManager::start");
+     _started = true;
+-    _connected = true;
++    // fujinet-boxes screenshot build: FN_SHOT_WIFI=1 starts disconnected with a
++    // short, plausible scan list, so CONFIG shows its WiFi screens.
++    _connected = true;   // the BoIP bus link needs "WiFi"; see shot_wifi_associated()
+     fnLedManager.set(eLed::LED_WIFI, true);
+     // fnSystem.Net.start_sntp_client();
+     fnHTTPD.start();
+@@ -57,8 +60,12 @@
+         return -1;
+ }
+ 
++static bool shot_associated = false;
++bool shot_wifi_associated() { return getenv("FN_SHOT_WIFI") == nullptr || shot_associated; }
++
+ int DummyWiFiManager::connect(const char *ssid, const char *password)
+ {
++    shot_associated = true;
+     Debug_printf("DummyWiFi connect to SSID \"%s\"\n", ssid == nullptr ? "" : ssid);
+     _connected = true;
+     return 0; // ESP_OK
+@@ -71,8 +78,11 @@
+ 
+ /* Initiates a WiFi network scan and returns number of networks found
+ */
++static const char *shot_ssids[] = {"HOME-NETWORK", "KITCHEN-2G", "GUEST", "ARCADE", "NEIGHBOR", "FREE-CAFE"};
++
+ uint8_t DummyWiFiManager::scan_networks(uint8_t maxresults)
+ {
++    if (getenv("FN_SHOT_WIFI")) return 6;
+     return 16;
+ }
+ 
+@@ -85,14 +95,18 @@
+ 
+     if (ssid != nullptr) {
+         memset(ssid, 0, 32);
+-        snprintf(ssid, 32, "Dummy Cafe %d", index);
++        if (getenv("FN_SHOT_WIFI") && index < 6)
++            strlcpy(ssid, shot_ssids[index], 32);
++        else
++            snprintf(ssid, 32, "Dummy Cafe %d", index);
+     }
+ 
+     if (bssid != nullptr)
+         strlcpy(bssid, "D0:1C:ED:C0:FF:EE", 18);
+ 
++    static const int8_t shot_rssi[] = {-41, -55, -63, -70, -78, -86};
+     if (rssi != nullptr)
+-        *rssi = 255;
++        *rssi = getenv("FN_SHOT_WIFI") && index < 6 ? (uint8_t)shot_rssi[index] : 255;
+     if (channel != nullptr)
+         *channel = 8;
+     if (encryption != nullptr)

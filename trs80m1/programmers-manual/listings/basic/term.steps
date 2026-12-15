@@ -1,0 +1,24 @@
+; TERM: Level II BASIC dials the echo server through the FujiNet modem, and
+; what we type comes back.
+; echo
+; timeout 400
+tap
+key Break 0.05
+wait "MEMORY SIZE?" 20
+typeln "32511"
+wait "READY" 20
+typefile %DIR%/term.bas
+shot term-listing
+typeln "RUN"
+wait "HOST?" 120
+typeln "127.0.0.1"
+wait "PORT?" 20
+typeln "8147"
+wait "TYPE AWAY" 30
+sleep 3
+dump
+typeln "HELLO FROM A TRS-80"
+wait "HELLO FROM A TRS-80" 60
+sleep 1
+shot term
+pass

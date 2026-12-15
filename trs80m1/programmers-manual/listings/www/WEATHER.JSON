@@ -1,0 +1,9 @@
+{
+  "place": "Fort Worth, Texas",
+  "now": { "temp": 71, "sky": "Clear", "wind": "S 10 mph" },
+  "days": [
+    { "day": "Monday",    "high": 75, "low": 52, "sky": "Sunny" },
+    { "day": "Tuesday",   "high": 68, "low": 49, "sky": "Rain" },
+    { "day": "Wednesday", "high": 70, "low": 51, "sky": "Clouds" }
+  ]
+}

@@ -1,0 +1,19 @@
+; WEATHER/CMD under LDOS 5.3.1: LDOS boots from slot 1, then the /CMD is loaded
+; and started as LDOS would run it, and returns to LDOS Ready.
+; mount 0 disk:ldos531.dsk rw
+; http
+; timeout 200
+wait "Date ?" 60
+typeln "12/13/86"
+wait "Time ?" 10
+typeln ""
+wait "LDOS Ready" 30
+quickload %DIR%/build/WEATHER.CMD
+wait "FROM (HOST/PATH)?" 30
+typeln "127.0.0.1:8146/WEATHER.JSON"
+wait "WEATHER DONE." 60
+must "TUESDAY   RAIN    HIGH 68  LOW 49"
+wait "LDOS Ready" 20
+sleep 1
+shot weather-ldos
+pass

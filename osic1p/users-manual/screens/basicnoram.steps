@@ -1,0 +1,16 @@
+; BASIC with the card's RAM forced off by its DIP switch: the 600 board's own 8K.
+; switches 2
+; timeout 120
+wait "D/C/W/M" 10
+key "SHIFT LOCK"
+type C
+wait "MEMORY SIZE" 10
+sleep 0.5
+type \r
+wait "TERMINAL WIDTH" 10
+sleep 0.5
+type \r
+wait "BYTES FREE" 10
+sleep 1
+shot basic-noram
+pass

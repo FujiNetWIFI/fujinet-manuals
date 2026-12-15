@@ -1,0 +1,18 @@
+; MOUNTER in C boots from slot 1, walks the SD host to TRS80/, and mounts
+; NEWDOS80.DSK into drive slot 3; the FujiNet's drive slots then show it.
+; mount 0 %DIR%/build/mounter.dsk
+; timeout 200
+tap
+wait "HOST SLOT (1-8)?" 60
+typeln "1"
+wait "2 TRS80/" 30
+typeln "2"
+wait "NEWDOS80.DSK" 30
+must "/TRS80/"
+typeln "2"
+wait "INTO WHICH DRIVE SLOT (1-8)?" 30
+typeln "3"
+wait "MOUNTER DONE." 30
+must "3 NEWDOS80.DSK"
+shot mounter
+pass

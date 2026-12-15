@@ -1,0 +1,13 @@
+; CP/M-65 from slot 1: its prompt and DIR.
+; mount 0 disk:cpm65a.65d rw
+; timeout 180
+wait "D/C/W/M" 10
+key "SHIFT LOCK"
+type D
+wait "A>" 60
+sleep 1
+type DIR\r
+wait "SUBMIT" 60
+sleep 3
+shot cpm65
+pass

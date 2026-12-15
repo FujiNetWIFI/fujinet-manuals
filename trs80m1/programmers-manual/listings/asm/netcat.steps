@@ -1,0 +1,17 @@
+; NETCAT boots from slot 1, opens N1:TCP:// to the rig's echo server, and what
+; it types comes back; BREAK hangs up.
+; mount 0 %DIR%/build/netcat.dsk
+; echo
+; timeout 200
+tap
+wait "CONNECT TO (HOST:PORT)?" 60
+typeln "127.0.0.1:8147"
+wait "CONNECTED. BREAK HANGS UP." 30
+typeln "HELLO FROM Z80"
+wait "HELLO FROM Z80" 30
+sleep 1
+shot netcat-asm
+key Break 0.5
+wait "HANGING UP." 20
+dump
+pass

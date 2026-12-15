@@ -1,0 +1,20 @@
+; MOUNTER: host slot 1 (the SD), osi/, os65d33.65d into drive slot 2, read only.
+; mount 0 %DIR%/build/mounter.65d
+; timeout 240
+tap
+wait "D/C/W/M" 10
+key "SHIFT LOCK"
+type D
+wait "HOST SLOT?" 60
+type 1
+wait "1 osi/" 30
+wait "WHICH?" 10
+type 1
+wait "2 os65d33.65d" 30
+wait "WHICH?" 10
+type 2
+wait "MOUNTER DONE" 30
+must "1 mounter.65d"
+must "2 os65d33.65d"
+shot c-mounter
+pass

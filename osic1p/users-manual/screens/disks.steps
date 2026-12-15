@@ -1,0 +1,69 @@
+; Naming a host slot, a new disk, and copying a disk to another host.
+; timeout 400
+; env FN_SHOT_NET=1
+wait "D/C/W/M" 10
+key "SHIFT LOCK"
+type D
+wait "HOST SLOTS" 120
+sleep 1
+type 5
+sleep 0.5
+type E
+wait "HOST NAME OR SD:" 10
+sleep 0.5
+type TNFS.MYHOUSE.LAN
+sleep 6
+shot host-edit
+key ESC 0.3
+sleep 1
+type 1
+sleep 0.5
+type \r
+wait "OSI/" 20
+sleep 1
+type \r
+wait "OS65D33.65D" 20
+sleep 1
+type N
+wait "NEW NAME:" 10
+sleep 0.5
+type MYDISK
+sleep 1
+shot new-name
+type \r
+wait "RET CREATE E EJECT" 60
+sleep 1
+type 2
+sleep 1
+shot new-slot
+type \r
+sleep 0.3
+shot new-creating
+wait "ESC BACK TO THE HOSTS" 60
+sleep 2
+shot new-done
+type D
+sleep 0.4
+type D
+sleep 0.4
+type C
+wait "COPY TO HOST" 20
+sleep 2
+shot copy-host
+type \r
+wait "C COPY HERE ESC STOP" 20
+sleep 1
+shot copy-root
+type D
+sleep 0.5
+type \r
+wait "SD:/WORK/" 20
+sleep 1
+shot copy-dest
+type C
+sleep 0.3
+shot copying
+wait "ESC BACK TO THE HOSTS" 60
+sleep 2
+shot copied
+pass

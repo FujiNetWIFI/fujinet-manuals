@@ -1,0 +1,9 @@
+; PICO-DOS from slot 1.
+; mount 0 disk:picodos.65d rw
+; timeout 120
+wait "D/C/W/M" 10
+key "SHIFT LOCK"
+type D
+sleep 8
+shot picodos
+pass

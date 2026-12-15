@@ -1,0 +1,18 @@
+; PROBE: Level II BASIC finds the card at port 208, watches its millisecond
+; counter and asks the card what it has switched on.
+; timeout 300
+key Break 0.05
+wait "MEMORY SIZE?" 20
+typeln ""
+wait "READY" 20
+shot basic-ready
+typefile %DIR%/probe.bas
+typeln "RUN"
+wait "MEMORY FREE:" 120
+sleep 1
+must "PORT 209 SAYS 44"
+must "THE FUJINET CARD IS THERE."
+must "THE CARD CALLS ITSELF M1"
+must "SWITCHED ON: 7 "
+shot probe
+pass

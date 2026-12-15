@@ -1,0 +1,16 @@
+; FUJIINFO boots from slot 1 and prints the FujiNet's network, host slots and
+; drive slots; LDOS sits in slot 2 so there is a drive to show.
+; mount 0 %DIR%/build/fujiinfo.dsk
+; mount 1 disk:ldos531.dsk
+; timeout 120
+; env FN_SHOT_NET=1
+; env FN_SHOT_VERSION=v1.6-7bcc170ac
+tap
+wait "PRESS RESET." 60
+must "NETWORK  HOME-NETWORK"
+must "2 R/O "
+must "3 EMPTY"
+must "HOST SLOTS"
+must "2 R/O LDOS531.DSK"
+shot fujiinfo
+pass

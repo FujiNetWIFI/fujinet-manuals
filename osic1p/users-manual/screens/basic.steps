@@ -1,0 +1,24 @@
+; BASIC with the card's RAM: C for a cold start, the two questions, the bytes free.
+; timeout 120
+wait "D/C/W/M" 10
+key "SHIFT LOCK"
+type C
+wait "MEMORY SIZE" 10
+sleep 0.5
+shot memsize
+type \r
+wait "TERMINAL WIDTH" 10
+sleep 0.5
+type \r
+wait "BYTES FREE" 10
+sleep 1
+shot basic
+type "10 PRINT \"HELLO, I'M ON THE NET!\"\r"
+wait "THE NET!\"" 20
+type "20 GOTO 10\r"
+wait "20 GOTO 10" 20
+sleep 1
+type "RUN\r"
+sleep 3
+shot hello
+pass

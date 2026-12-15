@@ -1,0 +1,21 @@
+; FUJIBUS: READ HOST SLOTS built and framed by hand in BASIC.
+; timeout 240
+wait "D/C/W/M" 10
+key "SHIFT LOCK"
+type C
+wait "MEMORY SIZE" 10
+type \r
+wait "TERMINAL WIDTH" 10
+type \r
+wait "BYTES FREE" 20
+wait "OK" 20
+sleep 0.5
+typefile %DIR%/fujibus.bas
+tap
+typeln "FOR I=1 TO 24:PRINT:NEXT:RUN"
+wait " 8 " 60
+sleep 1
+must " 1 SD"
+must " 2 fujinet.online"
+shot b-fujibus
+pass

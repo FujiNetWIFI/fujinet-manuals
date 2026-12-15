@@ -1,0 +1,14 @@
+; The card's RAM switch ON (forced off): CONFIG's loader asks R: CARD RAM ON, and after R,
+; finding none, stops: NEEDS RAM AT $2000.
+; switches 2
+; timeout 120
+wait "D/C/W/M" 10
+key "SHIFT LOCK"
+type D
+wait "R: CARD RAM ON" 60
+sleep 1
+type R
+wait "NEEDS RAM AT" 30
+sleep 1
+shot needs-ram
+pass

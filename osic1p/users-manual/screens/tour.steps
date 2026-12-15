@@ -1,0 +1,64 @@
+; The power-on prompt, D, CONFIG's host slots and drive slots, the SD's folders, OS-65D
+; picked into slot 1 and booted.
+; timeout 300
+; env FN_SHOT_NET=1
+wait "D/C/W/M" 10
+shot prompt
+key "SHIFT LOCK"
+type D
+wait "HOST SLOTS" 120
+sleep 2
+shot hosts
+type P
+wait "DRIVE SLOTS" 20
+sleep 2
+shot drives
+type P
+wait "HOST SLOTS" 20
+sleep 1
+type \r
+wait "OSI/" 20
+sleep 2
+shot browse-root
+type \r
+wait "OS65D33.65D" 20
+sleep 2
+shot browse-osi
+type F
+wait "FILTER:" 10
+sleep 1
+type OS65D*
+sleep 1
+shot filter
+type \r
+sleep 3
+shot filtered
+type D
+sleep 0.5
+type D
+sleep 1
+shot filtered-pick
+type \r
+wait "RET R/O W R/W" 20
+sleep 2
+shot pick-slot
+type \r
+wait "ESC BACK TO THE HOSTS" 20
+sleep 2
+shot mounted
+key ESC 0.3
+wait "HOST SLOTS" 20
+sleep 1
+type P
+wait "DRIVE SLOTS" 20
+sleep 2
+must "1 R/O OS65D33.65D"
+shot drives-mounted
+key ESC 0.3
+sleep 0.4
+shot booting
+wait "OS-65D V3.3" 120
+wait "A*" 60
+sleep 1
+shot os65d
+pass

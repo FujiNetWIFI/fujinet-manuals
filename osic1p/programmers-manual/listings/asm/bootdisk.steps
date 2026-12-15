@@ -1,0 +1,10 @@
+; BOOTDISK: a one-track disk whose track 0 is the whole program.
+; mount 0 %DIR%/build/bootdisk.65d
+; timeout 120
+wait "D/C/W/M" 10
+key "SHIFT LOCK"
+type D
+wait "PROGRAM IS ALL OF IT." 30
+must "HELLO FROM TRACK 0."
+shot a-bootdisk
+pass

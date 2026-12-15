@@ -1,0 +1,18 @@
+; FUJIINFO: the card's INFO and the FujiNet's adapter config.
+; mount 0 %DIR%/build/fujiinfo.65d
+; timeout 180
+; env FN_SHOT_NET=1
+; env FN_SHOT_VERSION=v1.6-ee1087604
+tap
+wait "D/C/W/M" 10
+key "SHIFT LOCK"
+type D
+wait "FUJIINFO DONE" 60
+must "CARD     C1"
+must "RAM      2000 4000 6000"
+must "FLOPPY   ON"
+must "WIFI     HOME-NETWORK"
+must "ADDRESS  192.168.1.42"
+must "VERSION  v1.6-ee1087604"
+shot a-fujiinfo
+pass

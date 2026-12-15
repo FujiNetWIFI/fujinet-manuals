@@ -1,0 +1,35 @@
+; RAM block 1 turned off in CONFIG: after a reset the boot loader asks R: CARD RAM ON;
+; R turns all three blocks on (and saves it), and CONFIG loads.
+; timeout 300
+wait "D/C/W/M" 10
+key "SHIFT LOCK"
+type D
+wait "P DRIVES C WIFI K CARD" 120
+sleep 1
+type K
+wait "ON TILL RESET ESC" 20
+sleep 1
+type 1
+sleep 0.5
+type \r
+wait "OFF FROM THE NEXT RESET" 20
+sleep 1
+key ESC 0.3
+wait "P DRIVES C WIFI K CARD" 20
+sleep 1
+reset
+sleep 3
+wait "D/C/W/M" 20
+sleep 2
+type D
+wait "R: CARD RAM ON" 60
+sleep 1
+shot ram-ask
+type R
+wait "P DRIVES C WIFI K CARD" 120
+sleep 1
+type K
+wait "ON TILL RESET ESC" 20
+sleep 1
+must "1 RAM 2000-3FFF  ON"
+pass

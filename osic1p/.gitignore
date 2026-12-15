@@ -1,0 +1,5 @@
+build/
+*/preview/
+*/screens/*.fail.log
+*/screens/*.log
+tools/__pycache__/

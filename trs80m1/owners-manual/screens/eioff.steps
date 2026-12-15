@@ -1,0 +1,39 @@
+; Chapter 7's warning: switch the disk block off, restart into BASIC, and get it back
+; with OUT 209,66. MAME's RESET key doesn't reach the rig's machine, so a soft reset
+; (the CPU from 0000h, the card's SYSRES*) stands in for switching the Model I off and on.
+; env FN_SHOT_NET=1
+; env FN_SHOT_VERSION=v1.6-7bcc170ac
+; env FN_SHOT_CONFIG_IMAGE=/autorun.jv1
+; timeout 200
+wait "1 SD" 60
+sleep 2
+type "K"
+wait "MODEL I CARD SETTINGS" 10
+sleep 1
+type "2"
+sleep 1
+type "\r"
+wait "OFF AT THE NEXT RESET" 10
+sleep 1
+shot card-ei-off
+key Break 0.5
+wait "HOST SLOTS" 10
+sleep 2
+softreset
+wait "MEMORY SIZE?" 30
+sleep 1
+shot memory-size
+type "\r"
+wait "READY" 10
+type "OUT 209,66\r"
+sleep 2
+shot out-209
+softreset
+wait "HOST SLOTS" 60
+sleep 2
+type "K"
+wait "MODEL I CARD SETTINGS" 10
+sleep 1
+must "2 EXPANSION INTERFACE: DISK   ON    ON"
+shot card-ei-back
+pass

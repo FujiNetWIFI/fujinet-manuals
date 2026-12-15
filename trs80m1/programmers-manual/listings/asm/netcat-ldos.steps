@@ -1,0 +1,22 @@
+; NETCAT/CMD under LDOS 5.3.1: LDOS boots from slot 1, then the /CMD is loaded
+; and started as LDOS would run it; when BREAK hangs up it returns to LDOS Ready.
+; mount 0 disk:ldos531.dsk rw
+; echo
+; timeout 200
+wait "Date ?" 60
+typeln "12/13/86"
+wait "Time ?" 10
+typeln ""
+wait "LDOS Ready" 30
+quickload %DIR%/build/NETCAT.CMD
+wait "CONNECT TO (HOST:PORT)?" 30
+typeln "127.0.0.1:8147"
+wait "CONNECTED. BREAK HANGS UP." 30
+presskeys "UNDER LDOS"
+wait "UNDER LDOS" 30
+key Break 0.5
+wait "HANGING UP." 20
+wait "LDOS Ready" 20
+sleep 1
+shot netcat-ldos
+pass

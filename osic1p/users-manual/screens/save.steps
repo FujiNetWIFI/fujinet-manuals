@@ -1,0 +1,91 @@
+; Diskette storage: a working copy of OS-65D 3.1 in WORK/ mounted R/W in slot 1, booted;
+; a file made with CREATE, a program PUT in it; then a reset (BREAK), D boots the same
+; disk again (the card asks for CONFIG only at power-on), LOAD and RUN.
+; sd work/os65d31.65d os65d31.65d
+; timeout 600
+; env FN_SHOT_NET=1
+wait "D/C/W/M" 10
+key "SHIFT LOCK"
+type D
+wait "HOST SLOTS" 120
+sleep 1
+type \r
+wait "WORK/" 20
+sleep 0.5
+type D
+sleep 0.5
+type \r
+wait "OS65D31.65D" 20
+sleep 1
+type \r
+wait "RET R/O W R/W" 20
+sleep 1
+type W
+wait "ESC BACK TO THE HOSTS" 20
+sleep 1
+key ESC 0.3
+wait "HOST SLOTS" 20
+sleep 1
+type P
+wait "DRIVE SLOTS" 20
+sleep 1
+must "1 R/W OS65D31.65D"
+shot save-drives
+key ESC 0.3
+wait "FUNCTION?" 120
+sleep 1
+shot bexec
+type UNLOCK\r
+wait "SYSTEM OPEN" 10
+sleep 2
+type "RUN\"CREATE\"\r"
+wait "PASSWORD?" 30
+sleep 1
+type PASS\r
+wait "FILE NAME?" 10
+type HELLO\r
+wait "FIRST TRACK" 10
+type 33\r
+wait "NUMBER OF TRACKS" 10
+type 2\r
+wait "IS THIS OK?" 20
+sleep 1
+shot create
+type Y\r
+sleep 30
+type NEW\r
+sleep 2
+type "10 PRINT \"FUJINET SAVED ME!\"\r"
+wait "SAVED" 20
+sleep 2
+type "DISK!\"PUT HELLO\"\r"
+sleep 15
+must "PUT HELLO"
+shot put
+type "RUN\"DIR\"\r"
+wait "LINEPRINTER" 20
+sleep 1
+type N\r
+wait "ENTRIES FREE" 60
+sleep 1
+must "HELLO"
+shot dir
+reset
+sleep 3
+wait "D/C/W/M" 20
+sleep 2
+type D
+wait "FUNCTION?" 120
+sleep 1
+type UNLOCK\r
+wait "SYSTEM OPEN" 10
+sleep 2
+type "DISK!\"LOAD HELLO\"\r"
+sleep 10
+type LIST\r
+sleep 3
+type RUN\r
+wait "FUJINET SAVED ME!" 20
+sleep 1
+shot reload
+pass

@@ -1,0 +1,13 @@
+; INDEX: four turns of drive A timed by the index hole and TICK.
+; mount 0 %DIR%/build/index.65d
+; timeout 180
+; realtime
+wait "D/C/W/M" 10
+key "SHIFT LOCK"
+type D
+wait " RPM" 60
+must "TURN 1  200 MS"
+must "TURN 4  200 MS"
+must "THAT IS 300 RPM"
+shot a-index
+pass

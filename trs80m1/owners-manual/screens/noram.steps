@@ -1,0 +1,9 @@
+; CONFIG's boot sector on a card whose RAM is switched off (DIP RAM open, saved off).
+; env FN_SHOT_NET=1
+; env FN_SHOT_CONFIG_IMAGE=/autorun.jv1
+; switches 6
+; timeout 90
+wait "NEEDS 32K" 60
+sleep 1
+shot needs-ram
+pass

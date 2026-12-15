@@ -1,0 +1,40 @@
+; New disks, the filter, and the copy: the file browser's other keys.
+; env FN_SHOT_NET=1
+; env FN_SHOT_VERSION=v1.6-7bcc170ac
+; env FN_SHOT_CONFIG_IMAGE=/autorun.jv1
+; timeout 240
+wait "1 SD" 60
+sleep 1
+type "\r"
+wait "TRS80/" 15
+key Down 0.5
+type "\r"
+wait "LDOS531.DSK" 15
+sleep 1
+type "N"
+wait "NEW JV1 DISK" 10
+type "MYDISK"
+sleep 1
+shot new-name
+type "\r"
+wait "PUT IT IN WHICH DRIVE" 10
+sleep 1
+shot new-drive
+key Break 0.5
+wait "LDOS531.DSK" 10
+sleep 1
+type "F"
+wait "SHOW ONLY NAMES MATCHING" 10
+type "*DOS*"
+sleep 1
+shot filter
+type "\r"
+sleep 4
+shot filtered
+type "C"
+wait "COPY TO WHICH HOST" 10
+sleep 1
+shot copy-host
+key Break 0.5
+sleep 1
+pass

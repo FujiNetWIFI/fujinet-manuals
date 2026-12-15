@@ -1,0 +1,69 @@
+; The owner's manual's walk through CONFIG: hosts, an edit, the SD, a mount, the drives,
+; the card settings, the info screen, then mount-and-boot into LDOS.
+; env FN_SHOT_NET=1
+; env FN_SHOT_VERSION=v1.6-7bcc170ac
+; env FN_SHOT_CONFIG_IMAGE=/autorun.jv1
+; timeout 300
+wait "1 SD" 60
+sleep 2
+shot hosts
+type "4"
+type "E"
+wait "HOST NAME, OR SD" 10
+type "TNFS.EXAMPLE.ORG"
+sleep 2
+shot host-edit
+key Break 0.5
+sleep 1
+type "1"
+type "\r"
+wait "TRS80/" 15
+sleep 2
+shot browse-root
+key Down 0.5
+type "\r"
+wait "LDOS531.DSK" 15
+sleep 2
+shot browse-dir
+type "\r"
+wait "PUT IT IN WHICH DRIVE" 10
+sleep 1
+shot pick-drive
+type "\r"
+wait "NEWDOS80.DSK" 10
+sleep 2
+key Down 0.5
+type "\r"
+wait "PUT IT IN WHICH DRIVE" 10
+type "2"
+sleep 1
+type "W"
+wait "TRSDOS23.DSK" 10
+sleep 2
+key Break 0.5
+wait "HOST SLOTS" 10
+key Right 0.5
+wait "DRIVE SLOTS" 10
+sleep 2
+shot drives
+type "K"
+wait "MODEL I CARD SETTINGS" 10
+sleep 1
+shot card
+key Break 0.5
+wait "DRIVE SLOTS" 10
+sleep 3
+type "C"
+wait "IP ADDRESS" 10
+sleep 1
+shot info
+type " "
+wait "HOST SLOTS" 10
+sleep 3
+key Break 0.5
+wait "MOUNTING DRIVES" 10
+shot mounting
+wait "Date ?" 90
+sleep 1
+shot ldos
+pass

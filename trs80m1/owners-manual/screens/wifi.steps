@@ -1,0 +1,21 @@
+; CONFIG's first start on a FujiNet that has never joined a network.
+; env FN_SHOT_WIFI=1
+; env FN_SHOT_NET=1
+; env FN_SHOT_VERSION=v1.6-7bcc170ac
+; ini WiFi SSID
+; env FN_SHOT_CONFIG_IMAGE=/autorun.jv1
+; timeout 200
+wait "WIFI NETWORKS" 60
+wait "HOME-NETWORK" 30
+sleep 2
+shot wifi-list
+type "\r"
+wait "PASSWORD FOR" 10
+type "SECRET12"
+sleep 1
+shot wifi-password
+type "\r"
+wait "1 SD" 60
+sleep 2
+shot wifi-joined
+pass

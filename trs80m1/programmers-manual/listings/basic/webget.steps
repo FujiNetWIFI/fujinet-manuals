@@ -1,0 +1,23 @@
+; WEBGET: Level II BASIC dials a web server through the FujiNet modem, asks
+; for a page and prints the reply, headers and all.
+; http
+; timeout 400
+tap
+key Break 0.05
+wait "MEMORY SIZE?" 20
+typeln "32511"
+wait "READY" 20
+typefile %DIR%/webget.bas
+typeln "RUN"
+wait "HOST?" 120
+typeln "127.0.0.1"
+wait "PORT?" 20
+typeln "8146"
+wait "PAGE?" 20
+typeln "/FNTEST.TXT"
+wait "FUJINET MODEL I FNTEST OK" 60
+wait "READY" 30
+sleep 1
+must "HTTP/1.0 200 OK"
+shot webget
+pass

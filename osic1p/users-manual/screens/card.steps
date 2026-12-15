@@ -1,0 +1,54 @@
+; CONFIG's card screen (K), a layout tried (KEEP THIS?) and kept, the 48x12 screens.
+; timeout 300
+; env FN_SHOT_NET=1
+wait "D/C/W/M" 10
+key "SHIFT LOCK"
+type D
+wait "P DRIVES C WIFI K CARD" 120
+sleep 1
+type K
+wait "ON TILL RESET ESC" 20
+sleep 2
+shot card
+type 3
+sleep 1
+type \r
+wait "OFF FROM THE NEXT RESET" 20
+sleep 2
+shot card-off
+type \r
+wait "ON NOW AND AT RESET" 20
+sleep 1
+type 5
+sleep 1
+type \r
+wait "ESC OR WAIT: UNDO" 20
+sleep 1
+shot keep
+type \r
+wait "ON TILL RESET ESC" 20
+sleep 2
+shot card48
+key ESC 0.3
+wait "P DRIVES C WIFI K CARD" 20
+sleep 2
+shot hosts48
+type K
+wait "ON TILL RESET ESC" 20
+sleep 1
+type 5
+sleep 1
+type \r
+wait "ESC OR WAIT: UNDO" 20
+sleep 1
+type \r
+wait "ON TILL RESET ESC" 20
+sleep 1
+type \r
+wait "ESC OR WAIT: UNDO" 20
+sleep 1
+type \r
+wait "ON TILL RESET ESC" 20
+sleep 1
+must "24X24"
+pass
