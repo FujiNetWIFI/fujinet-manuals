@@ -1,0 +1,8 @@
+// Chapter 12: DEMO from the FujiDOS test disk
+// IP$ first: errata.md, F1.
+k ff50
+l PRINT IP$
+w 800
+l RUN "DEMO"
+w 20000
+s prog-demo

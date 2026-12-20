@@ -1,0 +1,30 @@
+// Chapter 9: network files
+// IP$ first: errata.md, F1.
+k ff50
+l PRINT IP$
+w 800
+k ff50
+@bas webpage.bas
+l RUN
+w 6000
+s net-webpage
+k ff50
+l NEW
+@bas post.bas
+l RUN
+w 8000
+s net-post
+k ff50
+l NEW
+@bas tcp.bas
+l RUN
+w 8000
+s net-tcp
+k ff50
+l NEW
+@bas neterr.bas
+l RUN
+w 12000
+l PRINT NETERR(0)
+w 800
+s net-neterr

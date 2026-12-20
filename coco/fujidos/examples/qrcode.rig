@@ -1,0 +1,6 @@
+// QRCODE on the 32-column screen, centered
+l 10 CLS 5:QRCODE "HTTPS://FUJINET.ONLINE/"
+l 20 GOTO 20
+l RUN
+w 3000
+s qrcode

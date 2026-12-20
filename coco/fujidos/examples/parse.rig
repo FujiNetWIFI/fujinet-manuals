@@ -1,0 +1,23 @@
+// Chapter 10: JSON, XML and HTML
+// IP$ first: errata.md, F1.
+k ff50
+l PRINT IP$
+w 800
+k ff50
+@bas json.bas
+k ff50
+l RUN
+w 8000
+s parse-json
+l NEW
+@bas xml.bas
+k ff50
+l RUN
+w 8000
+s parse-xml
+l NEW
+@bas html.bas
+k ff50
+l RUN
+w 8000
+s parse-html

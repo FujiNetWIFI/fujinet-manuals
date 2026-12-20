@@ -1,0 +1,34 @@
+// Chapter 6: a little phone book, written, read, added to
+@sd blank2.dsk /WORK.DSK
+@mount 1 1 /WORK.DSK w
+k ff50
+l DRIVE #1
+@bas phone-write.bas
+l RUN
+w 3000
+l NEW
+@bas phone-read.bas
+k ff50
+l RUN
+w 3000
+s seq-read
+l NEW
+@bas phone-add.bas
+k ff50
+l RUN
+w 3000
+l WOOD, ED
+w 300
+l 555-4321
+w 300
+k ff0d
+w 4000
+l NEW
+@bas lineinput.bas
+k ff50
+l RUN
+w 3000
+l DIR
+w 2000
+s seq-lineinput
+@reject ERROR

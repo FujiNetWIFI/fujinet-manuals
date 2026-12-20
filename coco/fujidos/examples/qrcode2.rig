@@ -1,0 +1,6 @@
+// QRCODE @pos with a longer text: the 29-module size
+l 10 CLS 5:QRCODE @1,"HTTPS://GITHUB.COM/RICHSTEPHENS/FUJIDOS-COCO"
+l 20 GOTO 20
+l RUN
+w 3000
+s qrcode2

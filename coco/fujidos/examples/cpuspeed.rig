@@ -1,0 +1,13 @@
+// CPUSPEED on a Color Computer 3
+@machine coco3
+k ff50
+l CPUSPEED
+w 1500
+l CPUSPEED HI
+w 800
+l CPUSPEED
+w 1500
+l CPUSPEED LO:CPUSPEED
+w 1500
+s cpuspeed
+@reject ERROR

@@ -1,0 +1,8 @@
+// DIR of the FujiDOS test disk, and FREE
+k ff50
+l DIR
+w 2500
+l PRINT FREE(0)
+w 800
+s dir
+@expect DEMO

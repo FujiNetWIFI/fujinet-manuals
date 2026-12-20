@@ -1,0 +1,5 @@
+// FUJIEXP: boot the newest FUJIEXP disk
+k ff50
+l FUJIEXP
+w 25000
+s fujiexp

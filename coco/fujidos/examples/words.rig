@@ -1,0 +1,28 @@
+// Chapter 8: the FujiNet words
+// IP$ first: on firmware a60742caf a clock request before any other
+// FujiNet command crashes FujiNet-PC (errata.md, F1).
+k ff50
+l PRINT IP$
+w 800
+l PRINT TIME$
+w 800
+l PRINT DATE$
+w 800
+l PRINT GUID$
+w 800
+s words-net
+k ff50
+l PRINT UCASE$("hello")
+l PRINT LCASE$("HELLO")
+l PRINT TRIM$("   HI   ");"!"
+l PRINT URLENCODE$("BIG & TALL")
+l PRINT FIELD$("RED,BLUE",2,",")
+w 500
+s words-str
+k ff50
+l CONFIG=1
+l LET CONFIG=1:PRINT CONFIG
+l CONFIGURED=5
+l TIME$="12:00:00"
+w 500
+s reserved

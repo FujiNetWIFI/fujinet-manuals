@@ -1,0 +1,41 @@
+// Chapter 4: the disk commands, on a blank two-disk image in slot 1
+@sd blank2.dsk /WORK.DSK
+@mount 1 1 /WORK.DSK w
+k ff50
+l DRIVE #1
+w 300
+l 10 PRINT "STORE ME IN A DISK FILE"
+l 20 PRINT "AND YOU'LL NEVER LOSE ME"
+l SAVE "SIMPLE/PRO"
+w 2500
+l SAVE "SIMPLE2",A
+w 2500
+l RENAME DRIVE 0,"MY FIRST DISK"
+w 1500
+k ff50
+l DIR
+w 2500
+s using-dir
+k ff50
+l COPY "SIMPLE.PRO" TO "SIMPLE.PRO:1"
+w 3000
+l COPY "SIMPLE.PRO" TO "SIMPLE.PRO:1"
+w 2500
+s using-overwrite
+t Y
+w 3000
+k ff50
+l DSKINI 1
+w 1500
+s using-dskini
+t N
+w 1000
+l POKE &H3E00,&H86:POKE &H3E01,&H41:POKE &H3E02,&HB7
+l POKE &H3E03,&H05:POKE &H3E04,&H00:POKE &H3E05,&H39
+l SAVEM "LETTER",&H3E00,&H3E05,&H3E00
+w 2500
+k ff50
+l CLS:RUNM "LETTER"
+w 2500
+s using-runm
+@reject ERROR

@@ -1,0 +1,4 @@
+// The power-up screen on a Color Computer 3
+@machine coco3
+s boot-coco3
+@expect FUJI-DOS 1.3

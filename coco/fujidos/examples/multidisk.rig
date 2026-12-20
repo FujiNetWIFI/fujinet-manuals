@@ -1,0 +1,15 @@
+// A two-disk image: the test disk joined to a blank one
+@sd two.dsk /TWO.DSK
+@mount 1 1 /TWO.DSK w
+k ff50
+l DRIVE #1
+w 300
+l 10 PRINT "I LIVE ON DISK 1"
+l SAVE "HELLO:1"
+w 2500
+l DIR 1
+w 2500
+l DIR 2
+w 1500
+s multidisk
+@expect HELLO

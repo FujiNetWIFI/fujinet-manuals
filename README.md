@@ -16,3 +16,4 @@ The following manuals are here:
 * [[FujiNet-Programmers-Manual-for-the-ZX-Spectrum]]
 * [[FujiNet-Owners-Manual-for-the-Fairchild-Channel-F]]
 * [[FujiNet-Programmers-Guide-for-the-Fairchild-Channel-F]]
+* [[FujiDOS-Manual-for-the-Color-Computer]]

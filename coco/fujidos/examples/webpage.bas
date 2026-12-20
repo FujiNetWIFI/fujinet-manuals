@@ -1,0 +1,6 @@
+10 OPEN "I",#1,"N:https://httpbin.org/robots.txt"
+20 IF EOF(1) THEN 50
+30 LINE INPUT #1,L$:PRINT L$
+40 GOTO 20
+50 PRINT "NETERR:";NETERR(1)
+60 CLOSE #1
