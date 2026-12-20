@@ -1,0 +1,35 @@
+; NET_QUERY: the console's model from the JSON document, then
+; read.
+
+	REQ DEV_N1,NET_OPEN,2
+	PARB 4
+	PARB 0
+	PAYS JURL,256
+	PI FNDO
+	REQ DEV_N1,NET_STATUS,0	; fetch it: 90 seconds
+	PI FNDO
+	REQ DEV_N1,NET_SET_PARSER,1
+	PARB 1		; 1: the JSON parser
+	PI FNDO
+	REQ DEV_N1,NET_PARSE,0
+	PI FNDO
+
+	REQ DEV_N1,NET_QUERY,0
+	DCI NQPATH
+	XDC
+	PI FNTXS	; its exact length: no NULs
+	PI FNDO
+	CI 0
+	BNZ NQDONE
+
+	REQ DEV_N1,NET_STATUS,0
+	PI FNDO
+
+	REQ DEV_N1,NET_READ,1
+	PARW 9		; Channel F
+	PI FNDO
+	AT 0,2
+	PRINT FNREPLY
+NQDONE:	JMP NEXT
+JURL:	DB "N:HTTP://127.0.0.1:8080/data.json",0
+NQPATH:	DB "/console/model",0

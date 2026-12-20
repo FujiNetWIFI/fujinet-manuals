@@ -1,0 +1,3822 @@
+[
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_RESET",
+  "code": "FFh",
+  "summary": "Restart the FujiNet",
+  "nparam": 0,
+  "params": [],
+  "reply": "none: the FujiNet restarts at once, without an ACK",
+  "fails": [
+   "never answers: the request always ends with no reply"
+  ],
+  "chf_note": "The cart reports the request as unanswered (FNERR 1, no link, or 2, timed out). The console, the cart and your program carry on; the link bit, bit 0 of $FC01, comes back when the FujiNet has started again. RS-232's own handler, which would ACK first, is never reached: the shared handler takes the command.",
+  "example": "ref/FUJI_RESET.asm",
+  "expect": {
+   "reply": "NONE",
+   "note": "no answer: the FujiNet restarts"
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_GET_ADAPTERCONFIG",
+  "code": "E8h",
+  "summary": "The network settings, as numbers",
+  "nparam": 0,
+  "params": [],
+  "reply_layout": [
+   [
+    0,
+    33,
+    "ssid: the network's name, NUL-padded; NOT CONNECTED when it has none"
+   ],
+   [
+    33,
+    64,
+    "hostname: the FujiNet's name on the network, NUL-padded"
+   ],
+   [
+    97,
+    4,
+    "localIP: its address, one byte a number"
+   ],
+   [
+    101,
+    4,
+    "gateway"
+   ],
+   [
+    105,
+    4,
+    "netmask"
+   ],
+   [
+    109,
+    4,
+    "dnsIP"
+   ],
+   [
+    113,
+    6,
+    "macAddress"
+   ],
+   [
+    119,
+    6,
+    "bssid: the access point's MAC address"
+   ],
+   [
+    125,
+    15,
+    "fn_version: the firmware's version, NUL-padded"
+   ]
+  ],
+  "fails": [],
+  "chf_note": "Not connected, the SSID reads NOT CONNECTED and the addresses are zero.",
+  "example": "ref/FUJI_GET_ADAPTERCONFIG.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 140,
+   "text": "HOME-NETWORK"
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_GET_ADAPTERCONFIG_EXTENDED",
+  "code": "C4h",
+  "summary": "The network settings, with text forms",
+  "nparam": 0,
+  "params": [],
+  "reply_layout": [
+   [
+    0,
+    33,
+    "ssid: the network's name, NUL-padded; NOT CONNECTED when it has none"
+   ],
+   [
+    33,
+    64,
+    "hostname: the FujiNet's name on the network, NUL-padded"
+   ],
+   [
+    97,
+    4,
+    "localIP: its address, one byte a number"
+   ],
+   [
+    101,
+    4,
+    "gateway"
+   ],
+   [
+    105,
+    4,
+    "netmask"
+   ],
+   [
+    109,
+    4,
+    "dnsIP"
+   ],
+   [
+    113,
+    6,
+    "macAddress"
+   ],
+   [
+    119,
+    6,
+    "bssid: the access point's MAC address"
+   ],
+   [
+    125,
+    15,
+    "fn_version: the firmware's version, NUL-padded"
+   ],
+   [
+    140,
+    16,
+    "sLocalIP: the address as text, NUL-padded"
+   ],
+   [
+    156,
+    16,
+    "sGateway"
+   ],
+   [
+    172,
+    16,
+    "sNetmask"
+   ],
+   [
+    188,
+    16,
+    "sDnsIP"
+   ],
+   [
+    204,
+    18,
+    "sMacAddress: 6 hex pairs with colons"
+   ],
+   [
+    222,
+    18,
+    "sBssid"
+   ]
+  ],
+  "fails": [],
+  "chf_note": "The text fields are NUL-terminated, so DSTR can draw them straight from the reply window. The firmware's version, 15 bytes at 125, has no NUL when it fills them; it is followed by the address.",
+  "example": "ref/FUJI_GET_ADAPTERCONFIG_EXTENDED.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 240,
+   "text": "HOME-NETWORK"
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_GET_SCAN_RESULT",
+  "code": "FCh",
+  "summary": "One network the last scan found",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 1,
+    "name": "index",
+    "meaning": "which network, counting from 0",
+    "range": "0 to the count less 1"
+   }
+  ],
+  "reply_layout": [
+   [
+    0,
+    33,
+    "ssid, NUL-padded"
+   ],
+   [
+    33,
+    1,
+    "rssi: the signal in dBm, as a signed byte (-41 is stronger than -70)"
+   ]
+  ],
+  "fails": [
+   "NAK when the index is not below SCAN_NETWORKS' count"
+  ],
+  "chf_note": "",
+  "example": "ref/FUJI_GET_SCAN_RESULT.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 34,
+   "text": "HOME-NETWORK"
+  },
+  "rig": [
+   "; env FN_SHOT_WIFI=1"
+  ]
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_SCAN_NETWORKS",
+  "code": "FDh",
+  "summary": "Scan for WiFi networks",
+  "nparam": 0,
+  "params": [],
+  "reply_layout": [
+   [
+    0,
+    1,
+    "how many networks the scan found"
+   ]
+  ],
+  "fails": [],
+  "chf_note": "A scan takes a few seconds; the cart waits up to 5 for any FujiNet command.",
+  "example": "ref/FUJI_SCAN_NETWORKS.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 1,
+   "head": "06"
+  },
+  "rig": [
+   "; env FN_SHOT_WIFI=1"
+  ]
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_SET_SSID",
+  "code": "FBh",
+  "summary": "Join a WiFi network and keep it",
+  "nparam": 0,
+  "params": [],
+  "payload": {
+   "size": "97",
+   "layout": [
+    [
+     0,
+     33,
+     "ssid, NUL-padded"
+    ],
+    [
+     33,
+     64,
+     "password, NUL-padded"
+    ]
+   ]
+  },
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when the payload is not exactly 97 bytes",
+   "NAK when the FujiNet cannot join"
+  ],
+  "chf_note": "No parameter: the RS-232 handler that wanted one is not reached. Check the join with GET_WIFISTATUS: an ACK means the FujiNet took the settings.",
+  "example": "ref/FUJI_SET_SSID.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0,
+   "ini": {
+    "WiFi.SSID": "KITCHEN-2G",
+    "WiFi.passphrase": "VIDEOCART"
+   }
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_GET_SSID",
+  "code": "FEh",
+  "summary": "The WiFi network the FujiNet joins",
+  "nparam": 0,
+  "params": [],
+  "reply_layout": [
+   [
+    0,
+    33,
+    "ssid, NUL-padded"
+   ],
+   [
+    33,
+    64,
+    "password, NUL-padded, in clear"
+   ]
+  ],
+  "fails": [],
+  "chf_note": "",
+  "example": "ref/FUJI_GET_SSID.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 97,
+   "text": "HOME-NETWORK"
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_READ_HOST_SLOTS",
+  "code": "F4h",
+  "summary": "The eight host slots' names",
+  "nparam": 0,
+  "params": [],
+  "reply_layout": [
+   [
+    0,
+    32,
+    "host slot 0's name, NUL-padded (empty: no host)"
+   ],
+   [
+    32,
+    32,
+    "host slot 1"
+   ],
+   [
+    "...",
+    32,
+    "and so on to slot 7, at 224"
+   ]
+  ],
+  "fails": [],
+  "chf_note": "A name of exactly 32 characters has no NUL: draw at most 32.",
+  "example": "ref/FUJI_READ_HOST_SLOTS.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 256,
+   "head": "534400"
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_READ_DEVICE_SLOTS",
+  "code": "F2h",
+  "summary": "What the eight device slots hold",
+  "nparam": 0,
+  "params": [],
+  "reply_layout": [
+   [
+    0,
+    1,
+    "slot 0: its host slot (FFh: none)"
+   ],
+   [
+    1,
+    1,
+    "slot 0: mode, 1 read or 2 write, plus 40h when mounted"
+   ],
+   [
+    2,
+    36,
+    "slot 0: the file's name, without its folder, NUL-padded"
+   ],
+   [
+    38,
+    38,
+    "slot 1, laid out the same"
+   ],
+   [
+    "...",
+    38,
+    "and so on to slot 7, at 266"
+   ]
+  ],
+  "fails": [],
+  "chf_note": "Eight slots of 38 bytes: 304 in all, inside the 1K reply window.",
+  "example": "ref/FUJI_READ_DEVICE_SLOTS.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 304,
+   "head": "0001",
+   "text": "readme.txt"
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_WRITE_DEVICE_SLOTS",
+  "code": "F1h",
+  "summary": "Set all eight device slots",
+  "nparam": 0,
+  "params": [],
+  "payload": {
+   "size": "304",
+   "layout": [
+    [
+     0,
+     38,
+     "slot 0: host, mode, name, as READ_DEVICE_SLOTS"
+    ],
+    [
+     "...",
+     38,
+     "and so on to slot 7, at 266"
+    ]
+   ]
+  },
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when the payload is not exactly 304 bytes"
+  ],
+  "chf_note": "Sets each slot's host slot and mode. The names in the table are not used: a slot keeps its file (see Findings), so put a file in a slot with SET_DEVICE_FULLPATH. 304 bytes fit the cart's 320-byte TX buffer. The FujiNet saves the table.",
+  "example": "ref/FUJI_WRITE_DEVICE_SLOTS.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0,
+   "ini": {
+    "Mount2.mode": "w",
+    "Mount2.path": "/hello.txt"
+   }
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_WRITE_HOST_SLOTS",
+  "code": "F3h",
+  "summary": "Set all eight host slots",
+  "nparam": 0,
+  "params": [],
+  "payload": {
+   "size": "256",
+   "layout": [
+    [
+     0,
+     32,
+     "host slot 0's name, NUL-padded"
+    ],
+    [
+     "...",
+     32,
+     "and so on to slot 7, at 224"
+    ]
+   ]
+  },
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when the payload is not exactly 256 bytes"
+  ],
+  "chf_note": "The reply window holds still until the next request is sent, so the unchanged slots can be streamed straight from it. A slot whose name changes has its disks unmounted; every slot is unmounted as a host. The FujiNet saves the table.",
+  "example": "ref/FUJI_WRITE_HOST_SLOTS.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0,
+   "ini": {
+    "Host3.name": "MYSERVER"
+   }
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_GET_WIFI_ENABLED",
+  "code": "EAh",
+  "summary": "Is the FujiNet's WiFi on?",
+  "nparam": 0,
+  "params": [],
+  "reply_layout": [
+   [
+    0,
+    1,
+    "1 if WiFi is enabled in the FujiNet's settings, else 0"
+   ]
+  ],
+  "fails": [],
+  "chf_note": "",
+  "example": "ref/FUJI_GET_WIFI_ENABLED.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 1,
+   "head": "01"
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_GET_WIFISTATUS",
+  "code": "FAh",
+  "summary": "Is the FujiNet on its network?",
+  "nparam": 0,
+  "params": [],
+  "reply_layout": [
+   [
+    0,
+    1,
+    "3 when connected, 6 when not"
+   ]
+  ],
+  "fails": [],
+  "chf_note": "What to poll while a join is under way, once a second or so.",
+  "example": "ref/FUJI_GET_WIFISTATUS.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 1,
+   "head": "03"
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_MOUNT_HOST",
+  "code": "F9h",
+  "summary": "Connect a host slot's host",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 1,
+    "name": "host slot",
+    "meaning": "which of the eight host slots, counting from 0",
+    "range": "0-7"
+   }
+  ],
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when the slot is out of range or its host cannot be reached"
+  ],
+  "chf_note": "Needed before OPEN_DIRECTORY or a mount. Mounting a mounted host is harmless.",
+  "example": "ref/FUJI_MOUNT_HOST.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_OPEN_DIRECTORY",
+  "code": "F7h",
+  "summary": "Open a folder on a host to list it",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 1,
+    "name": "host slot",
+    "meaning": "which of the eight host slots, counting from 0",
+    "range": "0-7"
+   }
+  ],
+  "payload": {
+   "size": "up to 256",
+   "layout": [
+    [
+     "0",
+     "n",
+     "the path, NUL-terminated; a trailing / is dropped"
+    ],
+    [
+     "n",
+     "m",
+     "optionally, a pattern such as *.BIN, NUL-terminated"
+    ]
+   ]
+  },
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when the slot is out of range or the folder cannot be opened"
+  ],
+  "chf_note": "One folder is open at a time: opening another closes the first. Pad the path to 256 bytes (PAYS ...,256) or send just its bytes and a NUL: both work.",
+  "example": "ref/FUJI_OPEN_DIRECTORY.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_CLOSE_DIRECTORY",
+  "code": "F5h",
+  "summary": "Close the open folder",
+  "nparam": 0,
+  "params": [],
+  "reply": "an ACK, with no data",
+  "fails": [],
+  "chf_note": "ACKed even when no folder is open.",
+  "example": "ref/FUJI_CLOSE_DIRECTORY.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_READ_DIR_ENTRY",
+  "code": "F6h",
+  "summary": "The next name in the open folder",
+  "nparam": 2,
+  "params": [
+   {
+    "size": 1,
+    "name": "length",
+    "meaning": "how many bytes to send back: the name is cut to fit, NUL included",
+    "range": "1-255"
+   },
+   {
+    "size": 1,
+    "name": "flags",
+    "meaning": "0: the name; 80h: 12 bytes of details first; C0h + n: block mode, n entries a group (see the notes)",
+    "range": "0, 80h, C0h-FFh"
+   }
+  ],
+  "reply": "exactly length bytes, NUL-padded: the name, ending in / for a folder; or 7Fh 7Fh at the end of the folder. With flags 80h, 12 bytes first: modified time (6: year less 1970, month, day, hour, minute, second), size (4, low first), flags (1: bit 0 folder, bit 1 name cut), media type (1)",
+  "fails": [
+   "NAK when no folder is open"
+  ],
+  "chf_note": "Never read past 7Fh 7Fh: a fujinet-pc SD host then gives .. over and over. Block mode (C0h+n) answers length x 256 bytes of grouped entries, header 'MF'; with length 4 that is the whole 1K reply window.",
+  "example": "ref/FUJI_READ_DIR_ENTRY.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 23
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_SET_DIRECTORY_POSITION",
+  "code": "E4h",
+  "summary": "Go to an entry of the open folder",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 2,
+    "name": "position",
+    "meaning": "the entry, counting from 0, low byte first",
+    "range": "0 to the count less 1"
+   }
+  ],
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when no folder is open, or past its end"
+  ],
+  "chf_note": "A folder just opened is already at 0: on an empty folder, seeking 0 NAKs. Seek once a page, not once a row.",
+  "example": "ref/FUJI_SET_DIRECTORY_POSITION.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_SET_DEVICE_FULLPATH",
+  "code": "E2h",
+  "summary": "Put a file in a device slot",
+  "nparam": 3,
+  "params": [
+   {
+    "size": 1,
+    "name": "device slot",
+    "meaning": "which of the eight device slots, counting from 0",
+    "range": "0-7"
+   },
+   {
+    "size": 1,
+    "name": "host slot",
+    "meaning": "which of the eight host slots, counting from 0",
+    "range": "0-7"
+   },
+   {
+    "size": 1,
+    "name": "mode",
+    "meaning": "1 to read, 2 to read and write",
+    "range": "1, 2"
+   }
+  ],
+  "payload": {
+   "size": "up to 256",
+   "layout": [
+    [
+     "0",
+     "n",
+     "the file's path on the host, NUL-terminated"
+    ]
+   ]
+  },
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when either slot is out of range"
+  ],
+  "chf_note": "On the Channel F, device slot 0 is the cartridge: a ROM image put there and mounted goes to the cart. An empty path empties the slot. The FujiNet saves it.",
+  "example": "ref/FUJI_SET_DEVICE_FULLPATH.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0,
+   "ini": {
+    "Mount1.path": "/hello.bin"
+   }
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_GET_DEVICE_FULLPATH",
+  "code": "DAh",
+  "summary": "The file in a device slot",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 1,
+    "name": "device slot",
+    "meaning": "which of the eight device slots, counting from 0",
+    "range": "0-7"
+   }
+  ],
+  "reply_layout": [
+   [
+    0,
+    256,
+    "the path, NUL-padded"
+   ]
+  ],
+  "fails": [
+   "NAK when the slot is out of range"
+  ],
+  "chf_note": "",
+  "example": "ref/FUJI_GET_DEVICE_FULLPATH.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 256,
+   "text": "/hello.bin"
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_MOUNT_IMAGE",
+  "code": "F8h",
+  "summary": "Mount the file in a device slot",
+  "nparam": 2,
+  "params": [
+   {
+    "size": 1,
+    "name": "device slot",
+    "meaning": "which of the eight device slots, counting from 0",
+    "range": "0-7"
+   },
+   {
+    "size": 1,
+    "name": "mode",
+    "meaning": "1 to read, 2 to read and write",
+    "range": "1, 2"
+   }
+  ],
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when the slot is out of range, its host not mounted, or the file cannot be opened or is not a disk or ROM it knows"
+  ],
+  "chf_note": "A Channel F image (a name ending .bin or .chf that starts with 55h) on device slot 0 is streamed to the cart before the ACK: watch $FC06 (1 while it comes, 2 ready, 80h failed) and $FC07 (per cent). The cart allows 60 seconds for it. Chapter 13 boots it.",
+  "example": "ref/FUJI_MOUNT_IMAGE.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0,
+   "boot": "READY"
+  },
+  "rig": [
+   "; sd programmers-guide/listings/build/hello.bin"
+  ]
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_UNMOUNT_HOST",
+  "code": "E6h",
+  "summary": "Disconnect a host slot's host",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 1,
+    "name": "host slot",
+    "meaning": "which of the eight host slots, counting from 0",
+    "range": "0-7"
+   }
+  ],
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when the slot is out of range or not mounted"
+  ],
+  "chf_note": "Unmounts the disks mounted from it too.",
+  "example": "ref/FUJI_UNMOUNT_HOST.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_UNMOUNT_IMAGE",
+  "code": "E9h",
+  "summary": "Empty a device slot's drive",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 1,
+    "name": "device slot",
+    "meaning": "which of the eight device slots, counting from 0",
+    "range": "0-7"
+   }
+  ],
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when the slot is out of range"
+  ],
+  "chf_note": "ACKed for an empty slot too. The FujiNet saves the change.",
+  "example": "ref/FUJI_UNMOUNT_IMAGE.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_RANDOM_NUMBER",
+  "code": "D3h",
+  "summary": "A random number",
+  "nparam": 0,
+  "params": [],
+  "reply_layout": [
+   [
+    0,
+    4,
+    "a 32-bit random number, low byte first"
+   ]
+  ],
+  "fails": [],
+  "chf_note": "From the ESP32's hardware generator: better than any the F8 can make.",
+  "example": "ref/FUJI_RANDOM_NUMBER.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 4
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_SET_BOOT_MODE",
+  "code": "D6h",
+  "summary": "Choose what the FujiNet boots",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 1,
+    "name": "mode",
+    "meaning": "0 CONFIG's disk, 1 mount-and-boot, 2 the lobby, 3 a HiSIO boot disk",
+    "range": "0-3"
+   }
+  ],
+  "reply": "an ACK, with no data",
+  "fails": [],
+  "chf_note": "For computers that boot a disk from the FujiNet. The Channel F's CONFIG is in the cart and needs none of this; the FujiNet ACKs whatever it makes of it.",
+  "example": "ref/FUJI_SET_BOOT_MODE.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_MOUNT_ALL",
+  "code": "D7h",
+  "summary": "Mount every device slot's file",
+  "nparam": 0,
+  "params": [],
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when a slot's file cannot be mounted"
+  ],
+  "chf_note": "Each slot's host is mounted first. Slot 0's file goes to the cart as MOUNT_IMAGE's would, but the cart allows MOUNT_ALL only 5 seconds, not MOUNT_IMAGE's 60: mount a cartridge image with MOUNT_IMAGE.",
+  "example": "ref/FUJI_MOUNT_ALL.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_GET_HOST_PREFIX",
+  "code": "E0h",
+  "summary": "A host slot's current folder",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 1,
+    "name": "host slot",
+    "meaning": "which of the eight host slots, counting from 0",
+    "range": "0-7"
+   }
+  ],
+  "reply_layout": [
+   [
+    0,
+    256,
+    "the prefix and a NUL; the bytes after the NUL are not cleared"
+   ]
+  ],
+  "fails": [
+   "NAK when the slot is out of range"
+  ],
+  "chf_note": "",
+  "example": "ref/FUJI_GET_HOST_PREFIX.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 256,
+   "text": "/docs"
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_SET_HOST_PREFIX",
+  "code": "E1h",
+  "summary": "Set a host slot's current folder",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 1,
+    "name": "host slot",
+    "meaning": "which of the eight host slots, counting from 0",
+    "range": "0-7"
+   }
+  ],
+  "payload": {
+   "size": "up to 256",
+   "layout": [
+    [
+     "0",
+     "n",
+     "the prefix, NUL-terminated"
+    ]
+   ]
+  },
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when the slot is out of range"
+  ],
+  "chf_note": "Send the NUL: the FujiNet copies what it is sent over what its buffer held, so a prefix sent without one runs on into the last one.",
+  "example": "ref/FUJI_SET_HOST_PREFIX.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_COPY_FILE",
+  "code": "D8h",
+  "summary": "Copy a file from one host to another",
+  "nparam": 2,
+  "params": [
+   {
+    "size": 1,
+    "name": "from",
+    "meaning": "the host slot copied from, counting from 1",
+    "range": "1-8"
+   },
+   {
+    "size": 1,
+    "name": "to",
+    "meaning": "the host slot copied to, counting from 1",
+    "range": "1-8"
+   }
+  ],
+  "payload": {
+   "size": "up to 316",
+   "layout": [
+    [
+     "0",
+     "n",
+     "source path, a |, the destination path; a destination ending / gets the source's name"
+    ]
+   ]
+  },
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when a slot is 0 or out of range, there is no |, or either file cannot be opened"
+  ],
+  "chf_note": "Counts host slots from 1, unlike every other command. Send the spec at its own length: padding NULs would end up in the destination's name. Two paths and the | must fit 316 bytes. The cart waits up to 60 seconds.",
+  "example": "ref/FUJI_COPY_FILE.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0,
+   "files": {
+    "tnfs/docs/hello.txt": "HELLO FROM THE SD CARD"
+   }
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_NEW_DISK",
+  "code": "E7h",
+  "summary": "Make a blank disk image",
+  "nparam": 0,
+  "params": [],
+  "payload": {
+   "size": "262",
+   "layout": [
+    [
+     0,
+     2,
+     "sectors, low byte first"
+    ],
+    [
+     2,
+     2,
+     "bytes a sector, low byte first"
+    ],
+    [
+     4,
+     1,
+     "host slot"
+    ],
+    [
+     5,
+     1,
+     "device slot"
+    ],
+    [
+     6,
+     256,
+     "the file's path, NUL-padded"
+    ]
+   ]
+  },
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when the payload is not 262 bytes (or 263, the MSX form), a slot is out of range, the name is empty, or the file exists"
+  ],
+  "chf_note": "The device slot is set to the new file, to write; MOUNT_IMAGE mounts it. A name ending .imd makes an IMD image, anything else a raw one. The 263-byte form (host, device, type, 4-byte count of 512-byte blocks, name) makes a formatted MSX disk.",
+  "example": "ref/FUJI_NEW_DISK.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0,
+   "files": {
+    "sd/blank.img": "present"
+   }
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_GENERATE_GUID",
+  "code": "BBh",
+  "summary": "A new random GUID",
+  "nparam": 0,
+  "params": [],
+  "reply_layout": [
+   [
+    0,
+    37,
+    "a version 4 GUID, 8-4-4-4-12 lower-case hex digits and hyphens, and a NUL"
+   ]
+  ],
+  "fails": [],
+  "chf_note": "",
+  "example": "ref/FUJI_GENERATE_GUID.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 37
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_STATUS",
+  "code": "53h",
+  "summary": "The FujiNet's status: four zeros",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 1,
+    "name": "kind",
+    "meaning": "ignored (the RS-232 handler that reads it is not reached)",
+    "range": "any"
+   }
+  ],
+  "reply_layout": [
+   [
+    0,
+    4,
+    "zeros"
+   ]
+  ],
+  "fails": [],
+  "chf_note": "The parameter may be left out. The RS-232 code that would answer kind 1 with each drive's mount time is never reached: the shared handler takes the command.",
+  "example": "ref/FUJI_STATUS.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 4,
+   "head": "00000000"
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_GET_DIRECTORY_POSITION",
+  "code": "E5h",
+  "summary": "Where the open folder has got to",
+  "nparam": 0,
+  "params": [],
+  "reply_layout": [
+   [
+    0,
+    2,
+    "the next entry's number, low byte first"
+   ]
+  ],
+  "fails": [
+   "NAK when no folder is open"
+  ],
+  "chf_note": "",
+  "example": "ref/FUJI_GET_DIRECTORY_POSITION.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 2,
+   "head": "0100"
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_CONFIG_BOOT",
+  "code": "D9h",
+  "summary": "Keep or drop CONFIG's boot disk",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 1,
+    "name": "keep",
+    "meaning": "0: unmount device slot 0 if it holds no host's file; 1: nothing",
+    "range": "0, 1"
+   }
+  ],
+  "reply": "an ACK, with no data",
+  "fails": [],
+  "chf_note": "For computers that boot CONFIG from the FujiNet. The Channel F's CONFIG never sends it: its CONFIG is in the cart.",
+  "example": "ref/FUJI_CONFIG_BOOT.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_BASE64_ENCODE_INPUT",
+  "code": "D0h",
+  "summary": "Add bytes to be Base64-encoded",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 2,
+    "name": "length",
+    "meaning": "how many bytes of payload follow",
+    "range": "1-65535 (on the Channel F, up to 318)"
+   }
+  ],
+  "payload": {
+   "size": "length",
+   "layout": [
+    [
+     "0",
+     "length",
+     "the bytes"
+    ]
+   ]
+  },
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when the length is 0"
+  ],
+  "chf_note": "The FujiNet keeps one Base64 buffer for both directions: INPUT adds to it, COMPUTE turns it over, OUTPUT takes from its front. Empty it by reading all of it. The length must match what follows; the cart's TX buffer holds 320 bytes, 2 of them this parameter's, so send long data in pieces.",
+  "example": "ref/FUJI_BASE64_ENCODE_INPUT.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_BASE64_ENCODE_COMPUTE",
+  "code": "CFh",
+  "summary": "Encode what was handed over",
+  "nparam": 0,
+  "params": [],
+  "reply": "an ACK, with no data",
+  "fails": [],
+  "chf_note": "The buffer now holds the encoding. Answered before the work is done.",
+  "example": "ref/FUJI_BASE64_ENCODE_COMPUTE.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_BASE64_ENCODE_LENGTH",
+  "code": "CEh",
+  "summary": "How long the encoding is",
+  "nparam": 0,
+  "params": [],
+  "reply_layout": [
+   [
+    0,
+    4,
+    "the buffer's length, low byte first"
+   ]
+  ],
+  "fails": [],
+  "chf_note": "13, not 12: the encoding ends with an LF, and has one after every 72 characters.",
+  "example": "ref/FUJI_BASE64_ENCODE_LENGTH.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 4,
+   "head": "0D000000"
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_BASE64_ENCODE_OUTPUT",
+  "code": "CDh",
+  "summary": "Take encoded characters",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 2,
+    "name": "length",
+    "meaning": "how many characters to take",
+    "range": "1 to ENCODE_LENGTH's count"
+   }
+  ],
+  "reply_layout": [
+   [
+    0,
+    "length",
+    "the characters, removed from the buffer"
+   ]
+  ],
+  "fails": [
+   "NAK when the length is 0 or more than the buffer holds"
+  ],
+  "chf_note": "The text ends with an LF, and has one every 72 characters: DSTR draws an LF as ?. A reply over 1K is cut: take at most 1024 at a time.",
+  "example": "ref/FUJI_BASE64_ENCODE_OUTPUT.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 13,
+   "text": "RlVKSU5FVA==\n"
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_BASE64_DECODE_INPUT",
+  "code": "CCh",
+  "summary": "Add Base64 text to be decoded",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 2,
+    "name": "length",
+    "meaning": "how many bytes of payload follow",
+    "range": "1-65535 (on the Channel F, up to 318)"
+   }
+  ],
+  "payload": {
+   "size": "length",
+   "layout": [
+    [
+     "0",
+     "length",
+     "Base64 text"
+    ]
+   ]
+  },
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when the length is 0"
+  ],
+  "chf_note": "The FujiNet keeps one Base64 buffer for both directions: INPUT adds to it, COMPUTE turns it over, OUTPUT takes from its front. Empty it by reading all of it.",
+  "example": "ref/FUJI_BASE64_DECODE_INPUT.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_BASE64_DECODE_COMPUTE",
+  "code": "CBh",
+  "summary": "Decode what was handed over",
+  "nparam": 0,
+  "params": [],
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when the text is not Base64"
+  ],
+  "chf_note": "",
+  "example": "ref/FUJI_BASE64_DECODE_COMPUTE.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_BASE64_DECODE_LENGTH",
+  "code": "CAh",
+  "summary": "How long the decoded bytes are",
+  "nparam": 0,
+  "params": [],
+  "reply_layout": [
+   [
+    0,
+    4,
+    "the buffer's length, low byte first"
+   ]
+  ],
+  "fails": [],
+  "chf_note": "",
+  "example": "ref/FUJI_BASE64_DECODE_LENGTH.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 4,
+   "head": "07000000"
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_BASE64_DECODE_OUTPUT",
+  "code": "C9h",
+  "summary": "Take decoded bytes",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 2,
+    "name": "length",
+    "meaning": "how many bytes to take",
+    "range": "1 to DECODE_LENGTH's count"
+   }
+  ],
+  "reply_layout": [
+   [
+    0,
+    "length",
+    "the bytes, removed from the buffer"
+   ]
+  ],
+  "fails": [
+   "NAK when the length is 0 or more than the buffer holds"
+  ],
+  "chf_note": "The cart fills the reply window past the reply with zeros, so a text reply can be drawn as it stands.",
+  "example": "ref/FUJI_BASE64_DECODE_OUTPUT.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 7,
+   "text": "FUJINET"
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_HASH_INPUT",
+  "code": "C8h",
+  "summary": "Add bytes to be hashed",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 2,
+    "name": "length",
+    "meaning": "how many bytes of payload follow",
+    "range": "1-65535 (on the Channel F, up to 318)"
+   }
+  ],
+  "payload": {
+   "size": "length",
+   "layout": [
+    [
+     "0",
+     "length",
+     "the bytes"
+    ]
+   ]
+  },
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when the length is 0"
+  ],
+  "chf_note": "Input adds up until COMPUTE (which then clears it) or HASH_CLEAR.",
+  "example": "ref/FUJI_HASH_INPUT.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_HASH_COMPUTE",
+  "code": "C7h",
+  "summary": "Hash the input, then clear it",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 1,
+    "name": "algorithm",
+    "meaning": "0 MD5, 1 SHA-1, 2 SHA-256, 3 SHA-512, 4 SHA-224, 5 SHA-384",
+    "range": "0-5"
+   }
+  ],
+  "reply": "an ACK, with no data",
+  "fails": [],
+  "chf_note": "The digest waits for HASH_OUTPUT; the input is cleared.",
+  "example": "ref/FUJI_HASH_COMPUTE.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_HASH_COMPUTE_NO_CLEAR",
+  "code": "C3h",
+  "summary": "Hash the input, and keep it",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 1,
+    "name": "algorithm",
+    "meaning": "0 MD5, 1 SHA-1, 2 SHA-256, 3 SHA-512, 4 SHA-224, 5 SHA-384",
+    "range": "0-5"
+   }
+  ],
+  "reply": "an ACK, with no data",
+  "fails": [],
+  "chf_note": "",
+  "example": "ref/FUJI_HASH_COMPUTE_NO_CLEAR.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_HASH_LENGTH",
+  "code": "C6h",
+  "summary": "How long the digest is",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 1,
+    "name": "form",
+    "meaning": "1: hex digits as text; anything else: the bytes",
+    "range": "0, 1"
+   }
+  ],
+  "reply_layout": [
+   [
+    0,
+    1,
+    "the digest's length in that form"
+   ]
+  ],
+  "fails": [],
+  "chf_note": "",
+  "example": "ref/FUJI_HASH_LENGTH.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 1,
+   "head": "28"
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_HASH_OUTPUT",
+  "code": "C5h",
+  "summary": "The digest",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 1,
+    "name": "form",
+    "meaning": "1: hex digits as text; anything else: the bytes",
+    "range": "0, 1"
+   }
+  ],
+  "reply_layout": [
+   [
+    0,
+    "n",
+    "the digest: n bytes, or 2n hex digits (lower case) with no NUL"
+   ]
+  ],
+  "fails": [],
+  "chf_note": "",
+  "example": "ref/FUJI_HASH_OUTPUT.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 40,
+   "text": "ef15a5735f6d4fab37f589d2bb96db9622645034"
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_HASH_CLEAR",
+  "code": "C2h",
+  "summary": "Throw away the hash input",
+  "nparam": 0,
+  "params": [],
+  "reply": "an ACK, with no data",
+  "fails": [],
+  "chf_note": "",
+  "example": "ref/FUJI_HASH_CLEAR.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_QRCODE_INPUT",
+  "code": "BCh",
+  "summary": "Add text for a QR code",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 2,
+    "name": "length",
+    "meaning": "how many bytes of payload follow",
+    "range": "1-65535 (on the Channel F, up to 318)"
+   }
+  ],
+  "payload": {
+   "size": "length",
+   "layout": [
+    [
+     "0",
+     "length",
+     "the text"
+    ]
+   ]
+  },
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when the length is 0"
+  ],
+  "chf_note": "Input adds up until ENCODE, which clears it.",
+  "example": "ref/FUJI_QRCODE_INPUT.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_QRCODE_ENCODE",
+  "code": "BDh",
+  "summary": "Make the QR code",
+  "nparam": 3,
+  "params": [
+   {
+    "size": 1,
+    "name": "version",
+    "meaning": "the code's size: version n is 4n+17 squares a side",
+    "range": "1-40"
+   },
+   {
+    "size": 1,
+    "name": "correction",
+    "meaning": "0 L, 1 M, 2 Q, 3 H",
+    "range": "0-3"
+   },
+   {
+    "size": 1,
+    "name": "shorten",
+    "meaning": "1: shorten a URL with the FujiNet's own service first",
+    "range": "0, 1"
+   }
+  ],
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when the text does not fit the version",
+   "all three parameters must be sent: fujinet-pc stops with fewer"
+  ],
+  "chf_note": "The code is kept, one byte a square (form 0), for LENGTH and OUTPUT.",
+  "example": "ref/FUJI_QRCODE_ENCODE.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_QRCODE_LENGTH",
+  "code": "BEh",
+  "summary": "How long the QR code is, in a form",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 1,
+    "name": "form",
+    "meaning": "0 a byte a square, 1 ANSI text, 2 bitmap rows, 3 SVG, 4 ATASCII, 5 PETSCII",
+    "range": "0-5"
+   }
+  ],
+  "reply_layout": [
+   [
+    0,
+    4,
+    "the length in that form, low byte first"
+   ]
+  ],
+  "fails": [],
+  "chf_note": "Asking for a new form redraws the code in it; OUTPUT then sends that. The bitmap (form 2) is a byte giving the side, then each row in ceil(side/8) bytes, the leftmost square in bit 7, 1 dark.",
+  "example": "ref/FUJI_QRCODE_LENGTH.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 4,
+   "head": "40000000"
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_QRCODE_OUTPUT",
+  "code": "BFh",
+  "summary": "Take the QR code",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 2,
+    "name": "length",
+    "meaning": "how many bytes to take",
+    "range": "1 to LENGTH's count"
+   }
+  ],
+  "reply_layout": [
+   [
+    0,
+    "length",
+    "the code in the form LENGTH chose, removed as it is sent"
+   ]
+  ],
+  "fails": [
+   "NAK when the length is 0 or more than is left"
+  ],
+  "chf_note": "",
+  "example": "ref/FUJI_QRCODE_OUTPUT.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 64,
+   "head": "15FE"
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_OPEN_APPKEY",
+  "code": "DCh",
+  "summary": "Choose an app key to read or write",
+  "nparam": 0,
+  "params": [],
+  "payload": {
+   "size": "6",
+   "layout": [
+    [
+     0,
+     2,
+     "creator, low byte first: not 0"
+    ],
+    [
+     2,
+     1,
+     "app"
+    ],
+    [
+     3,
+     1,
+     "key"
+    ],
+    [
+     4,
+     1,
+     "mode: 0 read, 1 write, 2 read (up to 256)"
+    ],
+    [
+     5,
+     1,
+     "0"
+    ]
+   ]
+  },
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when the payload is not 6 bytes, the creator is 0, or there is no SD card"
+  ],
+  "chf_note": "Six bytes of payload, no parameters. The key is the file /FujiNet/<creator><app><key>.key on the FujiNet's SD card, in hex: creator CF76h, app 1, key 1 is cf760101.key.",
+  "example": "ref/FUJI_OPEN_APPKEY.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_CLOSE_APPKEY",
+  "code": "DBh",
+  "summary": "Forget the open app key",
+  "nparam": 0,
+  "params": [],
+  "reply": "an ACK, with no data",
+  "fails": [],
+  "chf_note": "READ and WRITE close the file themselves; this forgets the key.",
+  "example": "ref/FUJI_CLOSE_APPKEY.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_READ_APPKEY",
+  "code": "DDh",
+  "summary": "Read an app key",
+  "nparam": 0,
+  "params": [],
+  "reply_layout": [
+   [
+    0,
+    2,
+    "the key's length, low byte first (0: none)"
+   ],
+   [
+    2,
+    "length",
+    "the key's bytes, up to 64"
+   ]
+  ],
+  "fails": [],
+  "chf_note": "An empty reply (length 0) when the key does not exist or was not opened to read. The 2-byte length is RS-232's own: other FujiNets send just the bytes.",
+  "example": "ref/FUJI_READ_APPKEY.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 9,
+   "head": "0700",
+   "text": "HI 1976"
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_WRITE_APPKEY",
+  "code": "DEh",
+  "summary": "Save an app key",
+  "nparam": 0,
+  "params": [],
+  "payload": {
+   "size": "up to 64",
+   "layout": [
+    [
+     "0",
+     "n",
+     "the key's bytes; more than 64 are cut"
+    ]
+   ]
+  },
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when no key is open to write, or there is no SD card"
+  ],
+  "chf_note": "Open the key to write first, every time: writing closes it. The key is the file /FujiNet/<creator><app><key>.key on the FujiNet's SD card, in hex: creator CF76h, app 1, key 1 is cf760101.key.",
+  "example": "ref/FUJI_WRITE_APPKEY.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0,
+   "files": {
+    "sd/FujiNet/cf760101.key": "HI 1976"
+   }
+  }
+ },
+ {
+  "device": "FUJINET",
+  "dev": "70h",
+  "name": "FUJI_DEVICE_READY",
+  "code": "00h",
+  "summary": "A test: 512 bytes of A",
+  "nparam": 0,
+  "params": [],
+  "reply_layout": [
+   [
+    0,
+    512,
+    "512 bytes of 41h, A"
+   ]
+  ],
+  "fails": [],
+  "chf_note": "FNRXL gives the length: 512 is more than a byte.",
+  "example": "ref/FUJI_DEVICE_READY.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 512,
+   "head": "41414141"
+  }
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_OPEN",
+  "code": "4Fh",
+  "summary": "Open a network channel",
+  "nparam": 2,
+  "params": [
+   {
+    "size": 1,
+    "name": "mode",
+    "meaning": "4 read; 8 write; 12 read and write; 6 a folder; for HTTP, 4 GET, 5 DELETE, 8 PUT, 9 DELETE with headers, 12 GET with headers, 13 POST, 14 PUT with headers",
+    "range": "4-14"
+   },
+   {
+    "size": 1,
+    "name": "translation",
+    "meaning": "0 none; 1 CR, 2 LF, 3 CR LF end of line; 4 PETSCII",
+    "range": "0-4"
+   }
+  ],
+  "payload": {
+   "size": "up to 256",
+   "layout": [
+    [
+     "0",
+     "n",
+     "the devicespec, N: and a URL, ended by a NUL (or CR LF)"
+    ]
+   ]
+  },
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when the devicespec is not a URL, its scheme is unknown, or the connection fails: NET_STATUS then says why"
+  ],
+  "chf_note": "The cart waits up to 90 seconds for an OPEN: the connection is made before the ACK. Schemes include TCP, UDP, HTTP, HTTPS, TNFS, FTP, SMB, NFS, SSH, TELNET, WS and SD.",
+  "example": "ref/NET_OPEN.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0
+  }
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_CLOSE",
+  "code": "43h",
+  "summary": "Close a network channel",
+  "nparam": 0,
+  "params": [],
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when the close fails (a write that cannot be committed): the channel keeps failing until the next OPEN"
+  ],
+  "chf_note": "Closing a write channel commits it (an HTTP PUT or POST is sent here), so the cart allows 90 seconds.",
+  "example": "ref/NET_CLOSE.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0
+  }
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_READ",
+  "code": "52h",
+  "summary": "Read from a network channel",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 2,
+    "name": "count",
+    "meaning": "how many bytes to read",
+    "range": "1-65535 (on the Channel F, up to 1024)"
+   }
+  ],
+  "reply_layout": [
+   [
+    0,
+    "n",
+    "up to count bytes"
+   ]
+  ],
+  "fails": [
+   "NAK when count is 0, nothing is open, or the stream has ended"
+  ],
+  "chf_note": "Ask NET_STATUS how many bytes are waiting and read no more: the reply window is 1K. HTTP sends its request on the first STATUS or READ, so the first may take seconds; the cart allows 90.",
+  "example": "ref/NET_READ.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 18,
+   "text": "HELLO FROM THE WEB"
+  }
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_WRITE",
+  "code": "57h",
+  "summary": "Write to a network channel",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 2,
+    "name": "count",
+    "meaning": "how many bytes follow",
+    "range": "0-65535 (on the Channel F, up to 318)"
+   }
+  ],
+  "payload": {
+   "size": "count",
+   "layout": [
+    [
+     "0",
+     "count",
+     "the bytes"
+    ]
+   ]
+  },
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when nothing is open or the write fails; count 0 ACKs if a channel is open"
+  ],
+  "chf_note": "The TX buffer is 320 bytes, 2 of them this parameter's: send more in pieces.",
+  "example": "ref/NET_WRITE.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0,
+   "log": {
+    "servers.log": "tcpd: b'HELLO\\r\\n'"
+   }
+  }
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_STATUS",
+  "code": "53h",
+  "summary": "What a network channel has waiting",
+  "nparam": 0,
+  "params": [],
+  "reply_layout": [
+   [
+    0,
+    2,
+    "bytes waiting, low byte first (at most 65535)"
+   ],
+   [
+    2,
+    1,
+    "1 while connected; an HTTP request already answered reads 0"
+   ],
+   [
+    3,
+    1,
+    "the error: 1 all well, 136 end of file, else why (see the notes)"
+   ]
+  ],
+  "fails": [],
+  "chf_note": "Error codes: 1 success, 136 end of file, 138 timeout, 144 general, 165 bad devicespec, 170 not found, 200 refused, 201 unreachable, 207 not connected, 213 JSON would not parse.",
+  "example": "ref/NET_STATUS.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 4,
+   "head": "13000001"
+  }
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_PARSE",
+  "code": "50h",
+  "summary": "Parse what a channel has read",
+  "nparam": 0,
+  "params": [],
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when nothing is open, or the document will not parse (NET_STATUS: 213)"
+  ],
+  "chf_note": "Choose the parser with NET_SET_PARSER first. Send NET_STATUS before PARSE: the first STATUS fetches an HTTP document and the cart allows it 90 seconds, while PARSE gets 5; a PARSE that has to fetch a slow page first times out.",
+  "example": "ref/NET_PARSE.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0
+  }
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_QUERY",
+  "code": "51h",
+  "summary": "Pick a value out of the parsed document",
+  "nparam": 0,
+  "params": [],
+  "payload": {
+   "size": "n",
+   "layout": [
+    [
+     "0",
+     "n",
+     "the query: for JSON a path such as /a/b/0; for XML and HTML, an XPath or CSS selector"
+    ]
+   ]
+  },
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when nothing is parsed or the query is bad"
+  ],
+  "chf_note": "Send the query at its exact length: on RS-232 the FujiNet keeps every byte, so padding NULs become part of it and nothing matches. Read the value with NET_STATUS and NET_READ.",
+  "example": "ref/NET_QUERY.asm",
+  "expect": {
+   "reply": "ANY",
+   "note": "the subject is followed by STATUS and READ"
+  }
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_SET_PARAMETER",
+  "code": "FBh",
+  "summary": "A parser's query flags or line ending",
+  "nparam": 2,
+  "params": [
+   {
+    "size": 1,
+    "name": "what",
+    "meaning": "0: query flags; 1: the line ending after a value",
+    "range": "0, 1"
+   },
+   {
+    "size": 1,
+    "name": "value",
+    "meaning": "flags (bits 0-2 character remapping, bit 4 plain ASCII output), or the line-ending byte",
+    "range": "0-255"
+   }
+  ],
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when nothing is open, or the flags are not allowed"
+  ],
+  "chf_note": "",
+  "example": "ref/NET_SET_PARAMETER.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0
+  }
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_SET_PARSER",
+  "code": "FCh",
+  "summary": "Choose how a channel is parsed",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 1,
+    "name": "parser",
+    "meaning": "0 none, 1 JSON, 2 HTML, 3 XML, 4 an image made a screen",
+    "range": "0-4"
+   }
+  ],
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK for an unknown parser"
+  ],
+  "chf_note": "Two parameters, 0 then the parser, are also understood. After a QUERY, a new parser parses that value.",
+  "example": "ref/NET_SET_PARSER.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0
+  }
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_TRANSLATION",
+  "code": "54h",
+  "summary": "End-of-line translation for the next OPEN",
+  "nparam": 2,
+  "params": [
+   {
+    "size": 1,
+    "name": "unused",
+    "meaning": "sent but not read: it must be there",
+    "range": "0"
+   },
+   {
+    "size": 1,
+    "name": "translation",
+    "meaning": "0 none, 1 CR, 2 LF, 3 CR LF, 4 PETSCII; FFh: none, whatever OPEN asks",
+    "range": "0-4, FFh"
+   }
+  ],
+  "reply": "an ACK, with no data",
+  "fails": [],
+  "chf_note": "Takes effect at the next OPEN, added to OPEN's own. With one parameter, fujinet-pc stops.",
+  "example": "ref/NET_TRANSLATION.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0
+  }
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_SET_EOL",
+  "code": "4Ch",
+  "summary": "The line ending a channel uses",
+  "nparam": 0,
+  "params": [],
+  "payload": {
+   "size": "n",
+   "layout": [
+    [
+     "0",
+     "n",
+     "the line ending's bytes; none: back to CR LF"
+    ]
+   ]
+  },
+  "reply": "an ACK, with no data",
+  "fails": [],
+  "chf_note": "",
+  "example": "ref/NET_SET_EOL.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0
+  }
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_SET_INT_RATE",
+  "code": "5Ah",
+  "summary": "How often a channel signals",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 1,
+    "name": "ms",
+    "meaning": "the interval in milliseconds",
+    "range": "1-255"
+   }
+  ],
+  "reply": "an ACK, with no data",
+  "fails": [],
+  "chf_note": "Paces the RS-232 PROCEED line, which the cart does not carry: harmless, and of no use here. Poll NET_STATUS instead.",
+  "example": "ref/NET_SET_INT_RATE.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0
+  }
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_SEEK",
+  "code": "25h",
+  "summary": "Move in a file",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 4,
+    "name": "offset",
+    "meaning": "the byte to go to, from the start, low byte first",
+    "range": "0 and up"
+   }
+  ],
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when nothing is open or the channel cannot seek"
+  ],
+  "chf_note": "",
+  "example": "ref/NET_SEEK.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0
+  }
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_TELL",
+  "code": "26h",
+  "summary": "Where in a file the channel is",
+  "nparam": 0,
+  "params": [],
+  "reply_layout": [
+   [
+    0,
+    4,
+    "the position, low byte first"
+   ]
+  ],
+  "fails": [],
+  "chf_note": "With nothing open the four bytes are not set to anything: open first.",
+  "example": "ref/NET_TELL.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 4,
+   "head": "05000000"
+  }
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_GETCWD",
+  "code": "30h",
+  "summary": "A channel's current folder",
+  "nparam": 0,
+  "params": [],
+  "reply": "the prefix as text, no NUL",
+  "fails": [],
+  "chf_note": "A devicespec without a scheme (N:file.txt) is taken from here.",
+  "example": "ref/NET_GETCWD.asm",
+  "expect": {
+   "reply": "ACK",
+   "text": "TNFS://localhost/docs/"
+  }
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_CHDIR",
+  "code": "2Ch",
+  "summary": "Change a channel's current folder",
+  "nparam": 0,
+  "params": [],
+  "payload": {
+   "size": "up to 256",
+   "layout": [
+    [
+     "0",
+     "n",
+     "a URL to start again from; /path to keep the host; a name to go down; .. to go up; N: alone to clear it"
+    ]
+   ]
+  },
+  "reply": "an ACK, with no data",
+  "fails": [],
+  "chf_note": "",
+  "example": "ref/NET_CHDIR.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0
+  }
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_USERNAME",
+  "code": "FDh",
+  "summary": "The user name for the next OPEN",
+  "nparam": 0,
+  "params": [],
+  "payload": {
+   "size": "up to 256",
+   "layout": [
+    [
+     "0",
+     "n",
+     "the name, NUL-terminated"
+    ]
+   ]
+  },
+  "reply": "an ACK, with no data",
+  "fails": [],
+  "chf_note": "Kept for this device's next OPEN (FTP, SMB, SSH, HTTP basic).",
+  "example": "ref/NET_USERNAME.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0
+  }
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_PASSWORD",
+  "code": "FEh",
+  "summary": "The password for the next OPEN",
+  "nparam": 0,
+  "params": [],
+  "payload": {
+   "size": "up to 256",
+   "layout": [
+    [
+     "0",
+     "n",
+     "the password, NUL-terminated"
+    ]
+   ]
+  },
+  "reply": "an ACK, with no data",
+  "fails": [],
+  "chf_note": "",
+  "example": "ref/NET_PASSWORD.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0
+  }
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_RENAME",
+  "code": "20h",
+  "summary": "Rename a file",
+  "nparam": 2,
+  "params": [
+   {
+    "size": 1,
+    "name": "mode",
+    "meaning": "as NET_OPEN's: 4, or 6 for a folder",
+    "range": "4, 6"
+   },
+   {
+    "size": 1,
+    "name": "unused",
+    "meaning": "sent but not read; it must be there",
+    "range": "0"
+   }
+  ],
+  "payload": {
+   "size": "up to 256",
+   "layout": [
+    [
+     "0",
+     "n",
+     "the file's URL, a comma, its new name"
+    ]
+   ]
+  },
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when the file is not there or the protocol cannot rename"
+  ],
+  "chf_note": "A one-off: the device opens the URL, does this and closes it again, and an open channel on it is closed too. Both parameters must be sent: with one, fujinet-pc stops.",
+  "example": "ref/NET_RENAME.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0,
+   "files": {
+    "tnfs/docs/notes.txt": "TNFS SAYS HELLO",
+    "tnfs/docs/readme.txt": "absent"
+   }
+  }
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_DELETE",
+  "code": "21h",
+  "summary": "Delete a file",
+  "nparam": 2,
+  "params": [
+   {
+    "size": 1,
+    "name": "mode",
+    "meaning": "as NET_OPEN's: 4, or 6 for a folder",
+    "range": "4, 6"
+   },
+   {
+    "size": 1,
+    "name": "unused",
+    "meaning": "sent but not read; it must be there",
+    "range": "0"
+   }
+  ],
+  "payload": {
+   "size": "up to 256",
+   "layout": [
+    [
+     "0",
+     "n",
+     "the devicespec, N: and a URL, ended by a NUL (or CR LF)"
+    ]
+   ]
+  },
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when the file is not there or the protocol cannot delete"
+  ],
+  "chf_note": "A one-off: the device opens the URL, does this and closes it again, and an open channel on it is closed too. Both parameters must be sent: with one, fujinet-pc stops.",
+  "example": "ref/NET_DELETE.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0,
+   "files": {
+    "tnfs/docs/readme.txt": "absent"
+   }
+  }
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_LOCK",
+  "code": "23h",
+  "summary": "Make a file read-only",
+  "nparam": 2,
+  "params": [
+   {
+    "size": 1,
+    "name": "mode",
+    "meaning": "as NET_OPEN's: 4, or 6 for a folder",
+    "range": "4, 6"
+   },
+   {
+    "size": 1,
+    "name": "unused",
+    "meaning": "sent but not read; it must be there",
+    "range": "0"
+   }
+  ],
+  "payload": {
+   "size": "up to 256",
+   "layout": [
+    [
+     "0",
+     "n",
+     "the devicespec, N: and a URL, ended by a NUL (or CR LF)"
+    ]
+   ]
+  },
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when the protocol cannot lock (SD and HTTP cannot)",
+   "no answer within the cart's 5 seconds when the server does not answer"
+  ],
+  "chf_note": "A one-off: the device opens the URL, does this and closes it again, and an open channel on it is closed too. Both parameters must be sent: with one, fujinet-pc stops. TNFS locks by CHMOD 444. A server that ignores CHMOD keeps the FujiNet retrying for about 13 seconds; the cart gives up after 5, and the requests sent while the FujiNet is busy are lost too (see Findings).",
+  "example": "ref/NET_LOCK.asm",
+  "expect": {
+   "reply": "NONE",
+   "note": "the rig's tnfsd does not answer CHMOD: the cart times out"
+  }
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_UNLOCK",
+  "code": "24h",
+  "summary": "Make a file writable again",
+  "nparam": 2,
+  "params": [
+   {
+    "size": 1,
+    "name": "mode",
+    "meaning": "as NET_OPEN's: 4, or 6 for a folder",
+    "range": "4, 6"
+   },
+   {
+    "size": 1,
+    "name": "unused",
+    "meaning": "sent but not read; it must be there",
+    "range": "0"
+   }
+  ],
+  "payload": {
+   "size": "up to 256",
+   "layout": [
+    [
+     "0",
+     "n",
+     "the devicespec, N: and a URL, ended by a NUL (or CR LF)"
+    ]
+   ]
+  },
+  "reply": "an ACK, with no data",
+  "fails": [
+   "as NET_LOCK"
+  ],
+  "chf_note": "A one-off: the device opens the URL, does this and closes it again, and an open channel on it is closed too. Both parameters must be sent: with one, fujinet-pc stops. TNFS unlocks by CHMOD 644; see NET_LOCK.",
+  "example": "ref/NET_UNLOCK.asm",
+  "expect": {
+   "reply": "NONE",
+   "note": "the rig's tnfsd does not answer CHMOD: the cart times out"
+  }
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_MKDIR",
+  "code": "2Ah",
+  "summary": "Make a folder",
+  "nparam": 2,
+  "params": [
+   {
+    "size": 1,
+    "name": "mode",
+    "meaning": "as NET_OPEN's: 4, or 6 for a folder",
+    "range": "4, 6"
+   },
+   {
+    "size": 1,
+    "name": "unused",
+    "meaning": "sent but not read; it must be there",
+    "range": "0"
+   }
+  ],
+  "payload": {
+   "size": "up to 256",
+   "layout": [
+    [
+     "0",
+     "n",
+     "the devicespec, N: and a URL, ended by a NUL (or CR LF)"
+    ]
+   ]
+  },
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when the folder cannot be made"
+  ],
+  "chf_note": "A one-off: the device opens the URL, does this and closes it again, and an open channel on it is closed too. Both parameters must be sent: with one, fujinet-pc stops.",
+  "example": "ref/NET_MKDIR.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0,
+   "files": {
+    "tnfs/saves": "present"
+   }
+  }
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_RMDIR",
+  "code": "2Bh",
+  "summary": "Remove a folder",
+  "nparam": 2,
+  "params": [
+   {
+    "size": 1,
+    "name": "mode",
+    "meaning": "as NET_OPEN's: 4, or 6 for a folder",
+    "range": "4, 6"
+   },
+   {
+    "size": 1,
+    "name": "unused",
+    "meaning": "sent but not read; it must be there",
+    "range": "0"
+   }
+  ],
+  "payload": {
+   "size": "up to 256",
+   "layout": [
+    [
+     "0",
+     "n",
+     "the devicespec, N: and a URL, ended by a NUL (or CR LF)"
+    ]
+   ]
+  },
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when the folder is not there or not empty"
+  ],
+  "chf_note": "A one-off: the device opens the URL, does this and closes it again, and an open channel on it is closed too. Both parameters must be sent: with one, fujinet-pc stops.",
+  "example": "ref/NET_RMDIR.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0,
+   "files": {
+    "tnfs/saves": "absent"
+   }
+  }
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_ACCEPT",
+  "code": "41h",
+  "summary": "Answer a call to a listening channel",
+  "nparam": 0,
+  "params": [],
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when the channel is not TCP, or no call is waiting"
+  ],
+  "chf_note": "Open N:TCP://:port/ to listen; NET_STATUS's connected byte is 1 while a call waits. Then read and write as on any channel.",
+  "example": "ref/NET_ACCEPT.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0,
+   "log": {
+    "servers.log": "dialer: connected"
+   }
+  },
+  "rig": [
+   "; server python3 -I programmers-guide/fixtures/dialer.py 6502"
+  ]
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_CLOSE_CLIENT",
+  "code": "63h",
+  "summary": "Hang up an answered call",
+  "nparam": 0,
+  "params": [],
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when the channel is not TCP"
+  ],
+  "chf_note": "",
+  "example": "ref/NET_CLOSE_CLIENT.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0,
+   "log": {
+    "servers.log": "dialer: hung up"
+   }
+  },
+  "rig": [
+   "; server python3 -I programmers-guide/fixtures/dialer.py 6502"
+  ]
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_SET_HTTP_MODE",
+  "code": "4Dh",
+  "summary": "What an HTTP channel's reads and writes do",
+  "nparam": 2,
+  "params": [
+   {
+    "size": 1,
+    "name": "unused",
+    "meaning": "sent but not read: it must be there",
+    "range": "0"
+   },
+   {
+    "size": 1,
+    "name": "mode",
+    "meaning": "0 the body; 1 collect these response headers (write their names); 2 read the collected headers; 3 write request headers; 4 write POST data",
+    "range": "0-4"
+   }
+  ],
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when the channel is not HTTP, or for an unknown mode"
+  ],
+  "chf_note": "With one parameter, fujinet-pc stops.",
+  "example": "ref/NET_SET_HTTP_MODE.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0
+  }
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_GET_REMOTE",
+  "code": "72h",
+  "summary": "Who sent the last UDP datagram",
+  "nparam": 0,
+  "params": [],
+  "reply_layout": [
+   [
+    0,
+    256,
+    "the sender as address:port, then 9Bh (Atari's end of line), then a NUL; the rest is not cleared"
+   ]
+  ],
+  "fails": [
+   "NAK when the channel is not UDP"
+  ],
+  "chf_note": "The text ends with a 9Bh, on every computer: DSTR draws it as ?. A UDP channel listens on the port it sends to: N:UDP://host:7002/ binds 7002 too, so use NET_SET_DESTINATION to send elsewhere.",
+  "example": "ref/NET_GET_REMOTE.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 256,
+   "text": "127.0.0.1:7001"
+  }
+ },
+ {
+  "device": "NETWORK",
+  "dev": "71h-78h",
+  "name": "NET_SET_DESTINATION",
+  "code": "44h",
+  "summary": "Where a UDP channel sends",
+  "nparam": 0,
+  "params": [],
+  "payload": {
+   "size": "n",
+   "layout": [
+    [
+     "0",
+     "n",
+     "a prefix, a colon, the host, a colon, the port, and a NUL: N:host:port"
+    ]
+   ]
+  },
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when the channel is not UDP, or there are not two colons"
+  ],
+  "chf_note": "The host is what lies between the first colon and the last, so host:port alone is refused. Send the NUL: fujinet-pc reads up to one.",
+  "example": "ref/NET_SET_DESTINATION.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0,
+   "log": {
+    "servers.log": "udpd: b'PING' from 127.0.0.1:7002"
+   }
+  }
+ },
+ {
+  "device": "CLOCK",
+  "dev": "45h",
+  "name": "APETIME_GETTZTIME",
+  "code": "9Ah",
+  "summary": "The time in the other zone",
+  "nparam": 0,
+  "params": [],
+  "reply_layout": [
+   [
+    0,
+    1,
+    "day, 1-31"
+   ],
+   [
+    1,
+    1,
+    "month, 1-12"
+   ],
+   [
+    2,
+    1,
+    "year less 2000"
+   ],
+   [
+    3,
+    1,
+    "hour, 0-23"
+   ],
+   [
+    4,
+    1,
+    "minute"
+   ],
+   [
+    5,
+    1,
+    "second"
+   ]
+  ],
+  "fails": [],
+  "chf_note": "APETIME_GETTIME's layout, always in the other zone.",
+  "example": "ref/APETIME_GETTZTIME.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 6
+  }
+ },
+ {
+  "device": "CLOCK",
+  "dev": "45h",
+  "name": "APETIME_GETTIME",
+  "code": "93h",
+  "summary": "The time, six bytes",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 1,
+    "name": "zone",
+    "meaning": "optional: 1 for the zone APETIME_SETTZ set; else, or left out, the FujiNet's own",
+    "range": "0, 1"
+   }
+  ],
+  "reply_layout": [
+   [
+    0,
+    1,
+    "day, 1-31"
+   ],
+   [
+    1,
+    1,
+    "month, 1-12"
+   ],
+   [
+    2,
+    1,
+    "year less 2000"
+   ],
+   [
+    3,
+    1,
+    "hour, 0-23"
+   ],
+   [
+    4,
+    1,
+    "minute"
+   ],
+   [
+    5,
+    1,
+    "second"
+   ]
+  ],
+  "fails": [],
+  "chf_note": "",
+  "example": "ref/APETIME_GETTIME.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 6
+  }
+ },
+ {
+  "device": "CLOCK",
+  "dev": "45h",
+  "name": "APETIME_SETTZ_ALT2",
+  "code": "54h",
+  "summary": "The time, seven bytes",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 1,
+    "name": "zone",
+    "meaning": "optional: 1 for the zone APETIME_SETTZ set; else, or left out, the FujiNet's own",
+    "range": "0, 1"
+   }
+  ],
+  "reply_layout": [
+   [
+    0,
+    1,
+    "century: 20"
+   ],
+   [
+    1,
+    1,
+    "year in the century"
+   ],
+   [
+    2,
+    1,
+    "month, 1-12"
+   ],
+   [
+    3,
+    1,
+    "day"
+   ],
+   [
+    4,
+    1,
+    "hour, 0-23"
+   ],
+   [
+    5,
+    1,
+    "minute"
+   ],
+   [
+    6,
+    1,
+    "second"
+   ]
+  ],
+  "fails": [],
+  "chf_note": "The name is another bus's: there, a write sets the zone. On RS-232, with one command space, the read wins, and this is the plainest time there is.",
+  "example": "ref/APETIME_SETTZ_ALT2.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 7,
+   "head": "14"
+  }
+ },
+ {
+  "device": "CLOCK",
+  "dev": "45h",
+  "name": "APETIME_GET_SIMPLE_HUNDREDTHS",
+  "code": "4Dh",
+  "summary": "The time, with hundredths",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 1,
+    "name": "zone",
+    "meaning": "optional: 1 for the zone APETIME_SETTZ set; else, or left out, the FujiNet's own",
+    "range": "0, 1"
+   }
+  ],
+  "reply_layout": [
+   [
+    0,
+    1,
+    "century: 20"
+   ],
+   [
+    1,
+    1,
+    "year in the century"
+   ],
+   [
+    2,
+    1,
+    "month, 1-12"
+   ],
+   [
+    3,
+    1,
+    "day"
+   ],
+   [
+    4,
+    1,
+    "hour, 0-23"
+   ],
+   [
+    5,
+    1,
+    "minute"
+   ],
+   [
+    6,
+    1,
+    "second"
+   ],
+   [
+    7,
+    1,
+    "hundredths of a second"
+   ]
+  ],
+  "fails": [],
+  "chf_note": "",
+  "example": "ref/APETIME_GET_SIMPLE_HUNDREDTHS.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 8,
+   "head": "14"
+  }
+ },
+ {
+  "device": "CLOCK",
+  "dev": "45h",
+  "name": "APETIME_GET_PRODOS",
+  "code": "50h",
+  "summary": "The time in ProDOS's packing",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 1,
+    "name": "zone",
+    "meaning": "optional: 1 for the zone APETIME_SETTZ set; else, or left out, the FujiNet's own",
+    "range": "0, 1"
+   }
+  ],
+  "reply_layout": [
+   [
+    0,
+    2,
+    "the date: day in bits 0-4, month 5-8, year (2 digits) 9-15, low byte first"
+   ],
+   [
+    2,
+    1,
+    "minute"
+   ],
+   [
+    3,
+    1,
+    "hour"
+   ]
+  ],
+  "fails": [],
+  "chf_note": "",
+  "example": "ref/APETIME_GET_PRODOS.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 4
+  }
+ },
+ {
+  "device": "CLOCK",
+  "dev": "45h",
+  "name": "APETIME_GET_SOS",
+  "code": "53h",
+  "summary": "The time as SOS's text",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 1,
+    "name": "zone",
+    "meaning": "optional: 1 for the zone APETIME_SETTZ set; else, or left out, the FujiNet's own",
+    "range": "0, 1"
+   }
+  ],
+  "reply_layout": [
+   [
+    0,
+    19,
+    "YYYYMMDD0HHMMSS000 and a NUL"
+   ]
+  ],
+  "fails": [],
+  "chf_note": "",
+  "example": "ref/APETIME_GET_SOS.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 19,
+   "text": "20"
+  }
+ },
+ {
+  "device": "CLOCK",
+  "dev": "45h",
+  "name": "APETIME_GET_ISO_LOCAL",
+  "code": "49h",
+  "summary": "The time as ISO 8601 text",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 1,
+    "name": "zone",
+    "meaning": "optional: 1 for the zone APETIME_SETTZ set; else, or left out, the FujiNet's own",
+    "range": "0, 1"
+   }
+  ],
+  "reply_layout": [
+   [
+    0,
+    25,
+    "YYYY-MM-DDTHH:MM:SS+HHMM, the zone's offset, and a NUL"
+   ]
+  ],
+  "fails": [],
+  "chf_note": "",
+  "example": "ref/APETIME_GET_ISO_LOCAL.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 25,
+   "text": "T"
+  }
+ },
+ {
+  "device": "CLOCK",
+  "dev": "45h",
+  "name": "APETIME_GET_ISO_UTC",
+  "code": "5Ah",
+  "summary": "The time in UTC as ISO 8601 text",
+  "nparam": "0 or 1",
+  "params": [
+   {
+    "size": 1,
+    "name": "zone",
+    "meaning": "optional: 1 for the zone APETIME_SETTZ set; else, or left out, the FujiNet's own",
+    "range": "0, 1"
+   }
+  ],
+  "reply_layout": [
+   [
+    0,
+    25,
+    "YYYY-MM-DDTHH:MM:SS+0000 and a NUL"
+   ]
+  ],
+  "fails": [],
+  "chf_note": "The parameter is read but changes nothing: UTC is UTC.",
+  "example": "ref/APETIME_GET_ISO_UTC.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 25,
+   "text": "+0000"
+  }
+ },
+ {
+  "device": "CLOCK",
+  "dev": "45h",
+  "name": "APETIME_GET_GENERAL",
+  "code": "47h",
+  "summary": "The FujiNet's time zone",
+  "nparam": 0,
+  "params": [],
+  "reply": "the zone as text and a NUL; UTC when none is set",
+  "fails": [],
+  "chf_note": "APETIME_GETTZ_LEN gives the length first, NUL included.",
+  "example": "ref/APETIME_GET_GENERAL.asm",
+  "expect": {
+   "reply": "ACK",
+   "text": "UTC"
+  }
+ },
+ {
+  "device": "CLOCK",
+  "dev": "45h",
+  "name": "APETIME_GETTZ_LEN",
+  "code": "4Ch",
+  "summary": "How long the time zone's text is",
+  "nparam": 0,
+  "params": [],
+  "reply_layout": [
+   [
+    0,
+    1,
+    "APETIME_GET_GENERAL's length, NUL included"
+   ]
+  ],
+  "fails": [],
+  "chf_note": "",
+  "example": "ref/APETIME_GETTZ_LEN.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 1,
+   "head": "04"
+  }
+ },
+ {
+  "device": "CLOCK",
+  "dev": "45h",
+  "name": "APETIME_SETTZ",
+  "code": "99h",
+  "summary": "Set the other time zone",
+  "nparam": 0,
+  "params": [],
+  "payload": {
+   "size": "n",
+   "layout": [
+    [
+     "0",
+     "n",
+     "a POSIX TZ string such as EST5EDT; a NUL ends it"
+    ]
+   ]
+  },
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when there is no payload"
+  ],
+  "chf_note": "Not saved. A string with a control character is ignored, but still ACKed.",
+  "example": "ref/APETIME_SETTZ.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0
+  }
+ },
+ {
+  "device": "CLOCK",
+  "dev": "45h",
+  "name": "APETIME_SETTZ_ALT",
+  "code": "74h",
+  "summary": "Set the FujiNet's time zone",
+  "nparam": 0,
+  "params": [],
+  "payload": {
+   "size": "n",
+   "layout": [
+    [
+     "0",
+     "n",
+     "a POSIX TZ string; a NUL ends it"
+    ]
+   ]
+  },
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when there is no payload"
+  ],
+  "chf_note": "Saved in the FujiNet's settings. A string with a control character is ignored, but still ACKed.",
+  "example": "ref/APETIME_SETTZ_ALT.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0,
+   "ini": {
+    "General.timezone": "CST6CDT"
+   }
+  }
+ },
+ {
+  "device": "DISK",
+  "dev": "31h-38h",
+  "name": "DISK_READ",
+  "code": "52h",
+  "summary": "Read a sector",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 2,
+    "name": "sector",
+    "meaning": "the sector, counting from 0, low byte first (1, 2 or 4 bytes)",
+    "range": "0 to the disk's count less 1"
+   }
+  ],
+  "reply_layout": [
+   [
+    0,
+    "n",
+    "the sector: as many bytes as the disk's sectors have"
+   ]
+  ],
+  "fails": [
+   "NAK when no disk is mounted or the sector is past the end"
+  ],
+  "chf_note": "Disk n is device 30h+n: device slot 0 is disk 1, 31h. On the Channel F device slot 0 is the cartridge's, so these examples use slot 1, disk 2, 32h. A raw image (.img) has 512-byte sectors, too many for the cart's 320-byte TX buffer to write; the examples use an IMD image, 2002 sectors of 128.",
+  "example": "ref/DISK_READ.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 128,
+   "head": "E5E5E5E5"
+  }
+ },
+ {
+  "device": "DISK",
+  "dev": "31h-38h",
+  "name": "DISK_PUT",
+  "code": "50h",
+  "summary": "Write a sector (without verify)",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 2,
+    "name": "sector",
+    "meaning": "the sector, counting from 0, low byte first (1, 2 or 4 bytes)",
+    "range": "0 to the disk's count less 1"
+   }
+  ],
+  "payload": {
+   "size": "a sector",
+   "layout": [
+    [
+     "0",
+     "n",
+     "exactly as many bytes as the sector holds"
+    ]
+   ]
+  },
+  "reply": "an ACK, with no data",
+  "fails": [
+   "as DISK_WRITE"
+  ],
+  "chf_note": "Disk n is device 30h+n: device slot 0 is disk 1, 31h. On the Channel F device slot 0 is the cartridge's, so these examples use slot 1, disk 2, 32h. A raw image (.img) has 512-byte sectors, too many for the cart's 320-byte TX buffer to write; the examples use an IMD image, 2002 sectors of 128.",
+  "example": "ref/DISK_PUT.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0,
+   "files": {
+    "sd/disk.imd": "CHANNEL F SECTOR"
+   }
+  }
+ },
+ {
+  "device": "DISK",
+  "dev": "31h-38h",
+  "name": "DISK_WRITE",
+  "code": "57h",
+  "summary": "Write a sector",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 2,
+    "name": "sector",
+    "meaning": "the sector, counting from 0, low byte first (1, 2 or 4 bytes)",
+    "range": "0 to the disk's count less 1"
+   }
+  ],
+  "payload": {
+   "size": "a sector",
+   "layout": [
+    [
+     "0",
+     "n",
+     "exactly as many bytes as the sector holds"
+    ]
+   ]
+  },
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when no disk is mounted, it is read-only, or the sector is past the end"
+  ],
+  "chf_note": "Disk n is device 30h+n: device slot 0 is disk 1, 31h. On the Channel F device slot 0 is the cartridge's, so these examples use slot 1, disk 2, 32h. A raw image (.img) has 512-byte sectors, too many for the cart's 320-byte TX buffer to write; the examples use an IMD image, 2002 sectors of 128. A short payload is not refused: the FujiNet writes what came and zeros after it, and ACKs.",
+  "example": "ref/DISK_WRITE.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0,
+   "files": {
+    "sd/disk.imd": "CHANNEL F SECTOR"
+   }
+  }
+ },
+ {
+  "device": "DISK",
+  "dev": "31h-38h",
+  "name": "DISK_STATUS",
+  "code": "53h",
+  "summary": "A disk's status, as an Atari drive's",
+  "nparam": "0 or 1",
+  "params": [
+   {
+    "size": 1,
+    "name": "kind",
+    "meaning": "optional, and ignored",
+    "range": "any"
+   }
+  ],
+  "reply_layout": [
+   [
+    0,
+    1,
+    "drive: 08h write-protected, 20h double density, 40h double-sided, 80h 26 sectors a track"
+   ],
+   [
+    1,
+    1,
+    "controller, inverted: BFh when write-protected, else FFh"
+   ],
+   [
+    2,
+    1,
+    "E0h, a format timeout"
+   ],
+   [
+    3,
+    1,
+    "0"
+   ]
+  ],
+  "fails": [],
+  "chf_note": "Disk n is device 30h+n: device slot 0 is disk 1, 31h. On the Channel F device slot 0 is the cartridge's, so these examples use slot 1, disk 2, 32h. A raw image (.img) has 512-byte sectors, too many for the cart's 320-byte TX buffer to write; the examples use an IMD image, 2002 sectors of 128. Answered with no disk mounted too.",
+  "example": "ref/DISK_STATUS.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 4
+  }
+ },
+ {
+  "device": "DISK",
+  "dev": "31h-38h",
+  "name": "DISK_FORMAT",
+  "code": "21h",
+  "summary": "Format a disk: refused",
+  "nparam": 0,
+  "params": [],
+  "reply": "an ACK, with no data",
+  "fails": [
+   "always NAK"
+  ],
+  "chf_note": "Make a blank disk with FUJI_NEW_DISK instead.",
+  "example": "ref/DISK_FORMAT.asm",
+  "expect": {
+   "reply": "NAK",
+   "len": 0
+  }
+ },
+ {
+  "device": "DISK",
+  "dev": "31h-38h",
+  "name": "DISK_FORMAT_MEDIUM",
+  "code": "22h",
+  "summary": "Format in medium density: refused",
+  "nparam": 0,
+  "params": [],
+  "reply": "an ACK, with no data",
+  "fails": [
+   "always NAK"
+  ],
+  "chf_note": "",
+  "example": "ref/DISK_FORMAT_MEDIUM.asm",
+  "expect": {
+   "reply": "NAK",
+   "len": 0
+  }
+ },
+ {
+  "device": "DISK",
+  "dev": "31h-38h",
+  "name": "DISK_PERCOM_READ",
+  "code": "4Eh",
+  "summary": "A disk's geometry, as a PERCOM block",
+  "nparam": 0,
+  "params": [],
+  "reply_layout": [
+   [
+    0,
+    1,
+    "tracks"
+   ],
+   [
+    1,
+    1,
+    "step rate: 1"
+   ],
+   [
+    2,
+    2,
+    "sectors a track, high byte first"
+   ],
+   [
+    4,
+    1,
+    "sides less 1"
+   ],
+   [
+    5,
+    1,
+    "density: 0 FM, 4 MFM"
+   ],
+   [
+    6,
+    2,
+    "bytes a sector, high byte first"
+   ],
+   [
+    8,
+    1,
+    "FFh: drive present"
+   ],
+   [
+    9,
+    3,
+    "unused"
+   ]
+  ],
+  "fails": [
+   "NAK when no disk is mounted"
+  ],
+  "chf_note": "Disk n is device 30h+n: device slot 0 is disk 1, 31h. On the Channel F device slot 0 is the cartridge's, so these examples use slot 1, disk 2, 32h. A raw image (.img) has 512-byte sectors, too many for the cart's 320-byte TX buffer to write; the examples use an IMD image, 2002 sectors of 128.",
+  "example": "ref/DISK_PERCOM_READ.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 12
+  }
+ },
+ {
+  "device": "PRINTER",
+  "dev": "40h",
+  "name": "PRINTER_PUT",
+  "code": "50h",
+  "summary": "Print (graphics form)",
+  "nparam": 0,
+  "params": [],
+  "payload": {
+   "size": "n",
+   "layout": [
+    [
+     "0",
+     "n",
+     "the bytes to print"
+    ]
+   ]
+  },
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when there is no payload"
+  ],
+  "chf_note": "",
+  "example": "ref/PRINTER_PUT.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0,
+   "files": {
+    "sd/paper": "CHANNEL F"
+   }
+  }
+ },
+ {
+  "device": "PRINTER",
+  "dev": "40h",
+  "name": "PRINTER_WRITE",
+  "code": "57h",
+  "summary": "Print",
+  "nparam": 0,
+  "params": [],
+  "payload": {
+   "size": "n",
+   "layout": [
+    [
+     "0",
+     "n",
+     "the bytes to print; CR ends a line"
+    ]
+   ]
+  },
+  "reply": "an ACK, with no data",
+  "fails": [
+   "NAK when there is no payload"
+  ],
+  "chf_note": "fujinet-pc's file printer adds the output to the file paper on its SD card (as the rig showed). With the printer turned off in its settings the FujiNet answers nothing at all, and the cart gives up after 5 seconds.",
+  "example": "ref/PRINTER_WRITE.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 0,
+   "files": {
+    "sd/paper": "HELLO FROM THE CHANNEL F"
+   }
+  }
+ },
+ {
+  "device": "PRINTER",
+  "dev": "40h",
+  "name": "PRINTER_STATUS",
+  "code": "53h",
+  "summary": "The printer's status",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 1,
+    "name": "kind",
+    "meaning": "any value: it must be sent",
+    "range": "any"
+   }
+  ],
+  "reply_layout": [
+   [
+    0,
+    1,
+    "0"
+   ],
+   [
+    1,
+    1,
+    "the last write's aux byte: never set on RS-232, so whatever the FujiNet's memory held"
+   ],
+   [
+    2,
+    1,
+    "5, a timeout"
+   ],
+   [
+    3,
+    1,
+    "0"
+   ]
+  ],
+  "fails": [
+   "NAK when the parameter is missing"
+  ],
+  "chf_note": "",
+  "example": "ref/PRINTER_STATUS.asm",
+  "expect": {
+   "reply": "ACK",
+   "len": 4,
+   "head": "00"
+  }
+ },
+ {
+  "device": "MODEM",
+  "dev": "50h",
+  "name": "MODEM_CONTROL",
+  "code": "41h",
+  "summary": "Modem control lines: accepted, ignored",
+  "nparam": 0,
+  "params": [],
+  "reply": "an ACK, with no data",
+  "fails": [],
+  "chf_note": "On RS-232 the FujiNet sends the modem's replies as raw bytes on its port, not as FujiBus packets: the cart never sees an answer, and each request ends after 5 seconds with FNERR 2, timed out. The FujiNet still does what it is asked. See the modem notes: its data does not reach the cart.",
+  "example": "ref/MODEM_CONTROL.asm",
+  "expect": {
+   "reply": "NONE",
+   "note": "the reply goes out raw: the cart times out"
+  }
+ },
+ {
+  "device": "MODEM",
+  "dev": "50h",
+  "name": "MODEM_CONFIGURE",
+  "code": "42h",
+  "summary": "Modem settings: sets 9600 baud",
+  "nparam": 0,
+  "params": [],
+  "reply": "an ACK, with no data",
+  "fails": [],
+  "chf_note": "On RS-232 the FujiNet sends the modem's replies as raw bytes on its port, not as FujiBus packets: the cart never sees an answer, and each request ends after 5 seconds with FNERR 2, timed out. The FujiNet still does what it is asked.",
+  "example": "ref/MODEM_CONFIGURE.asm",
+  "expect": {
+   "reply": "NONE",
+   "note": "the reply goes out raw: the cart times out"
+  }
+ },
+ {
+  "device": "MODEM",
+  "dev": "50h",
+  "name": "MODEM_SET_DUMP",
+  "code": "44h",
+  "summary": "Record the modem's traffic",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 1,
+    "name": "on",
+    "meaning": "1 to record, 0 to stop",
+    "range": "0, 1"
+   }
+  ],
+  "reply": "an ACK, with no data",
+  "fails": [],
+  "chf_note": "On RS-232 the FujiNet sends the modem's replies as raw bytes on its port, not as FujiBus packets: the cart never sees an answer, and each request ends after 5 seconds with FNERR 2, timed out. The FujiNet still does what it is asked.",
+  "example": "ref/MODEM_SET_DUMP.asm",
+  "expect": {
+   "reply": "NONE",
+   "note": "the reply goes out raw: the cart times out"
+  }
+ },
+ {
+  "device": "MODEM",
+  "dev": "50h",
+  "name": "MODEM_LISTEN",
+  "code": "4Ch",
+  "summary": "Answer calls on a TCP port",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 2,
+    "name": "port",
+    "meaning": "the TCP port",
+    "range": "1-65535"
+   }
+  ],
+  "reply": "an ACK, with no data",
+  "fails": [
+   "port 0 answers NAK and then ACK: two replies to one request"
+  ],
+  "chf_note": "On RS-232 the FujiNet sends the modem's replies as raw bytes on its port, not as FujiBus packets: the cart never sees an answer, and each request ends after 5 seconds with FNERR 2, timed out. The FujiNet still does what it is asked.",
+  "example": "ref/MODEM_LISTEN.asm",
+  "expect": {
+   "reply": "NONE",
+   "note": "the reply goes out raw: the cart times out"
+  }
+ },
+ {
+  "device": "MODEM",
+  "dev": "50h",
+  "name": "MODEM_UNLISTEN",
+  "code": "4Dh",
+  "summary": "Stop answering calls",
+  "nparam": 0,
+  "params": [],
+  "reply": "an ACK, with no data",
+  "fails": [],
+  "chf_note": "On RS-232 the FujiNet sends the modem's replies as raw bytes on its port, not as FujiBus packets: the cart never sees an answer, and each request ends after 5 seconds with FNERR 2, timed out. The FujiNet still does what it is asked.",
+  "example": "ref/MODEM_UNLISTEN.asm",
+  "expect": {
+   "reply": "NONE",
+   "note": "the reply goes out raw: the cart times out"
+  }
+ },
+ {
+  "device": "MODEM",
+  "dev": "50h",
+  "name": "MODEM_BAUDRATELOCK",
+  "code": "4Eh",
+  "summary": "Fix the modem's speed",
+  "nparam": 2,
+  "params": [
+   {
+    "size": 1,
+    "name": "lock",
+    "meaning": "1 to lock, 0 to free",
+    "range": "0, 1"
+   },
+   {
+    "size": 2,
+    "name": "baud",
+    "meaning": "the speed",
+    "range": "300-19200"
+   }
+  ],
+  "reply": "an ACK, with no data",
+  "fails": [],
+  "chf_note": "On RS-232 the FujiNet sends the modem's replies as raw bytes on its port, not as FujiBus packets: the cart never sees an answer, and each request ends after 5 seconds with FNERR 2, timed out. The FujiNet still does what it is asked.",
+  "example": "ref/MODEM_BAUDRATELOCK.asm",
+  "expect": {
+   "reply": "NONE",
+   "note": "the reply goes out raw: the cart times out"
+  }
+ },
+ {
+  "device": "MODEM",
+  "dev": "50h",
+  "name": "MODEM_AUTOANSWER",
+  "code": "4Fh",
+  "summary": "Answer calls by itself",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 1,
+    "name": "on",
+    "meaning": "1 on, 0 off",
+    "range": "0, 1"
+   }
+  ],
+  "reply": "an ACK, with no data",
+  "fails": [],
+  "chf_note": "On RS-232 the FujiNet sends the modem's replies as raw bytes on its port, not as FujiBus packets: the cart never sees an answer, and each request ends after 5 seconds with FNERR 2, timed out. The FujiNet still does what it is asked.",
+  "example": "ref/MODEM_AUTOANSWER.asm",
+  "expect": {
+   "reply": "NONE",
+   "note": "the reply goes out raw: the cart times out"
+  }
+ },
+ {
+  "device": "MODEM",
+  "dev": "50h",
+  "name": "MODEM_STATUS",
+  "code": "53h",
+  "summary": "The modem's lines",
+  "nparam": 1,
+  "params": [
+   {
+    "size": 1,
+    "name": "kind",
+    "meaning": "any value: it must be sent",
+    "range": "any"
+   }
+  ],
+  "reply_layout": [
+   [
+    0,
+    1,
+    "0"
+   ],
+   [
+    1,
+    1,
+    "C0h connected (DSR), 0Ch connected (CTS), 01h data or a call waiting"
+   ]
+  ],
+  "fails": [],
+  "chf_note": "On RS-232 the FujiNet sends the modem's replies as raw bytes on its port, not as FujiBus packets: the cart never sees an answer, and each request ends after 5 seconds with FNERR 2, timed out. The FujiNet still does what it is asked.",
+  "example": "ref/MODEM_STATUS.asm",
+  "expect": {
+   "reply": "NONE",
+   "note": "the reply goes out raw: the cart times out"
+  }
+ },
+ {
+  "device": "MODEM",
+  "dev": "50h",
+  "name": "MODEM_WRITE",
+  "code": "57h",
+  "summary": "Send to the modem",
+  "nparam": 0,
+  "params": [],
+  "payload": {
+   "size": "n",
+   "layout": [
+    [
+     "0",
+     "n",
+     "an AT command ending CR, or data when connected"
+    ]
+   ]
+  },
+  "reply": "an ACK, with no data",
+  "fails": [],
+  "chf_note": "On RS-232 the FujiNet sends the modem's replies as raw bytes on its port, not as FujiBus packets: the cart never sees an answer, and each request ends after 5 seconds with FNERR 2, timed out. The FujiNet still does what it is asked.",
+  "example": "ref/MODEM_WRITE.asm",
+  "expect": {
+   "reply": "NONE",
+   "note": "the reply goes out raw: the cart times out"
+  }
+ },
+ {
+  "device": "MODEM",
+  "dev": "50h",
+  "name": "MODEM_STREAM",
+  "code": "58h",
+  "summary": "Put the modem in its data mode",
+  "nparam": 0,
+  "params": [],
+  "reply_layout": [
+   [
+    0,
+    9,
+    "an Atari's POKEY registers $D200-$D208 for the speed"
+   ]
+  ],
+  "fails": [],
+  "chf_note": "On RS-232 the FujiNet sends the modem's replies as raw bytes on its port, not as FujiBus packets: the cart never sees an answer, and each request ends after 5 seconds with FNERR 2, timed out. The FujiNet still does what it is asked. Also changes the FujiNet's own serial speed for the bus: see the modem notes.",
+  "example": "ref/MODEM_STREAM.asm",
+  "expect": {
+   "reply": "NONE",
+   "note": "the reply goes out raw: the cart times out"
+  }
+ }
+]

@@ -1,0 +1,3 @@
+; FUJI_HASH_CLEAR: start a new hash.
+	REQ DEV_FUJI,FUJI_HASH_CLEAR,0
+	PI FNDO

@@ -1,0 +1,13 @@
+; FUJI_GET_HOST_PREFIX: set host slot 1's folder, then read it
+; back.
+	REQ DEV_FUJI,FUJI_SET_HOST_PREFIX,1
+	PARB 1
+	PAYS GHDOCS,256
+	PI FNDO
+	REQ DEV_FUJI,FUJI_GET_HOST_PREFIX,1
+	PARB 1		; host slot 1
+	PI FNDO
+	AT 0,2
+	PRINT FNREPLY
+	JMP NEXT
+GHDOCS:	DB "/docs",0

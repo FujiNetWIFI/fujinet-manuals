@@ -14,3 +14,5 @@ The following manuals are here:
 * [[FujiNet-Programmers-Manual-for-the-Superboard-II-and-Challenger-1P]]
 * [[FujiNet-Users-Manual-for-the-ZX-Spectrum]]
 * [[FujiNet-Programmers-Manual-for-the-ZX-Spectrum]]
+* [[FujiNet-Owners-Manual-for-the-Fairchild-Channel-F]]
+* [[FujiNet-Programmers-Guide-for-the-Fairchild-Channel-F]]

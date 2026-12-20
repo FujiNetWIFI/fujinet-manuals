@@ -1,0 +1,4 @@
+; NET_SET_INT_RATE: signal every 100 ms.
+	REQ DEV_N1,NET_SET_INT_RATE,1
+	PARB 100
+	PI FNDO

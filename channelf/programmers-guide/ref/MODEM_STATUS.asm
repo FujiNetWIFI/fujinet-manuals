@@ -1,0 +1,9 @@
+; MODEM_STATUS: two bytes; the second has the lines.
+	REQ DEV_MODEM,MODEM_STATUS,1
+	PARB 0
+	PI FNDO
+	AT 0,2
+	DCI FNREPLY+1
+	LM
+	LR 0,A
+	PI PRHEX

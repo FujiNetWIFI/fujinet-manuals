@@ -1,0 +1,9 @@
+; cart programmers-guide/listings/build/fujibank.bin
+; secs 60
+until "PAGE ID AO PAGE O RAN" 900
+until "PAGE ID A1 PAGE 1 RAN" 60
+until "NO PAGE 2: FF" 60
+untilram 8080 03 600
+stable 20 300
+text
+shot fujibank

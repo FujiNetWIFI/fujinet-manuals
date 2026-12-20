@@ -1,0 +1,9 @@
+; cart programmers-guide/listings/build/netget.bin
+; server python3 -I programmers-guide/fixtures/httpd.py 8080
+; secs 30
+until "FUJINET NEWS" 900
+until "WAY OF THE CARTRIDGE." 300
+until "HTTP GET      116 BYTES" 10
+stable 10
+text
+shot netget

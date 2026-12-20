@@ -1,0 +1,13 @@
+; NET_RMDIR: make a folder, then remove it.
+	REQ DEV_N1,NET_MKDIR,2
+	PARB 4
+	PARB 0
+	PAYS RMSPEC,256
+	PI FNDO
+	REQ DEV_N1,NET_RMDIR,2
+	PARB 4
+	PARB 0
+	PAYS RMSPEC,256
+	PI FNDO
+	JMP NEXT
+RMSPEC:	DB "N:TNFS://localhost/saves",0

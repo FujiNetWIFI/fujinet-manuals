@@ -1,0 +1,23 @@
+; Loading a Videocart image: Dodge It, from apps.irata.online.
+; env FN_SHOT_NET=1
+; tnfs build/fixtures/irata
+; host apps.irata.online
+until "FUJINET HOSTS"
+stable 30
+pick "apps.irata"
+press push
+until "APPLE_II"
+stable 40
+pick "Channel F"
+press push
+until "Alien Invasion"
+stable 40
+pick "Dodge It"
+shot dodge-pick
+press push
+until "BOOTING" 600
+stable 6
+shot dodge-booting
+gone "BOOTING" 3600
+stable 120 3600
+shot dodge-title

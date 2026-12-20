@@ -1,0 +1,4 @@
+; MODEM_SET_DUMP: start recording.
+	REQ DEV_MODEM,MODEM_SET_DUMP,1
+	PARB 1
+	PI FNDO

@@ -1,0 +1,6 @@
+; cart programmers-guide/listings/build/hello.bin
+; secs 30
+until "FUJINET CART FOUND" 600
+until "LINK UP" 300
+text
+shot hello

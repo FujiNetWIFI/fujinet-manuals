@@ -1,0 +1,8 @@
+; FUJI_GET_WIFI_ENABLED: 1 if the radio is on.
+	REQ DEV_FUJI,FUJI_GET_WIFI_ENABLED,0
+	PI FNDO
+	AT 0,2
+	DCI FNREPLY
+	LM
+	LR 0,A
+	PI PRDEC	; 1 on, 0 off

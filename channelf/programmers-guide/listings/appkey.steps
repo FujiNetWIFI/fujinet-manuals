@@ -1,0 +1,19 @@
+; cart programmers-guide/listings/build/appkey.bin
+; secs 60
+until "HIGH SCORE O" 900
+press push
+press push
+press push
+until "HIGH SCORE 3" 120
+press start
+until "SAVED" 300
+stable 10 300
+text
+shot appkey
+reset
+until "APP KEY CF76/2/1" 900
+until "HIGH SCORE 3" 300
+gone "SAVED" 10
+stable 10 300
+text
+shot appkey2

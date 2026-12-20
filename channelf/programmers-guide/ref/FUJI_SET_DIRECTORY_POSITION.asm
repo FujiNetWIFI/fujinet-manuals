@@ -1,0 +1,25 @@
+; FUJI_SET_DIRECTORY_POSITION: skip to the second entry (number
+; 1), as a page of a long folder does; then read it.
+
+	REQ DEV_FUJI,FUJI_MOUNT_HOST,1 ; host slot 0, the SD card
+	PARB 0
+	PI FNDO
+
+	REQ DEV_FUJI,FUJI_OPEN_DIRECTORY,1
+	PARB 0
+	PAYS ROOT,256	; "/", NUL-padded
+	PI FNDO
+
+	REQ DEV_FUJI,FUJI_SET_DIRECTORY_POSITION,1
+	PARW 1		; entry 1, counting from 0
+	PI FNDO
+	CI 0
+	BNZ SPDONE
+	REQ DEV_FUJI,FUJI_READ_DIR_ENTRY,2
+	PARB 23
+	PARB 0
+	PI FNDO
+	AT 0,2
+	PRINT FNREPLY
+SPDONE:	JMP NEXT
+ROOT:	DB "/",0

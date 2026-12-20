@@ -1,0 +1,8 @@
+; cart programmers-guide/listings/build/clock.bin
+; secs 60
+until "FUJINET CLOCK" 900
+until "ZONE UTC" 300
+untilram 8081 03 600
+stable 10 300
+text
+shot clock

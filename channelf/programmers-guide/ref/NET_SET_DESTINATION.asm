@@ -1,0 +1,22 @@
+; NET_SET_DESTINATION: the channel listens on 7002; send its
+; datagrams to the rig's server on 7001.
+
+	REQ DEV_N1,NET_OPEN,2
+	PARB 12
+	PARB 0
+	PAYS UURL,256
+	PI FNDO
+
+	REQ DEV_N1,NET_SET_DESTINATION,0
+	PAYS SDDEST,17	; with its NUL
+	PI FNDO
+	REQ DEV_N1,NET_WRITE,1	; and send one
+	PARW 4
+	DCI SDPING
+	XDC
+	PI FNTXS
+	PI FNDO
+	JMP NEXT
+UURL:	DB "N:UDP://127.0.0.1:7002/",0
+SDDEST:	DB "N:127.0.0.1:7001",0
+SDPING:	DB "PING",0

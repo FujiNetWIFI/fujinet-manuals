@@ -1,0 +1,84 @@
+; FujiBarrage, booted from apps.irata.online/fujibarrage/channelf/barrage.bin (the published
+; image, server fujinet.online:9913 baked in) against a private barraged (fujinet-fujibarrage
+; a2dfd95) on the rig's loopback, which the rig calls fujinet.online. Its rooms fill the empty
+; seats with computer tanks. The game draws its own text grid, so the waits here are timed.
+; env FN_SHOT_NET=1
+; tnfs build/fixtures/irata
+; host apps.irata.online fujinet.online
+; server exec /home/thomc/Workspace/fnpc-chf-manuals/servers/bin/barraged -stream 127.0.0.1:9913
+; throttle
+; secs 1500
+until "FUJINET HOSTS"
+stable 30
+pick "apps.irata"
+press push
+until "APPLE_II"
+stable 40
+pick "fujibarrage"
+press push
+stable 60
+pick "channelf"
+press push
+stable 60
+pick "barrage"
+press push
+gone "BOOTING" 3600
+wait 600
+shot title
+press push
+wait 300
+presswait push
+presswait down
+presswait down
+presswait push
+presswait down
+presswait down
+presswait push
+wait 60
+shot name
+press start
+wait 600
+shot rooms
+press push
+wait 600
+shot waiting
+press mode
+wait 300
+shot settings
+press mode
+wait 300
+presswait push 600
+wait 120
+shot shop
+press down
+press push
+wait 60
+shot shop-bought
+press start
+wait 300
+shot shop-done
+wait 1500
+shot field
+wait 600
+shot field2
+press up 20
+press push
+wait 600
+shot turn1
+wait 600
+shot turn2
+press twr
+press up 20
+press push
+wait 600
+shot turn3
+wait 600
+shot turn4
+press up 20
+press push
+wait 600
+shot turn5
+wait 900
+shot turn6
+wait 900
+shot turn7

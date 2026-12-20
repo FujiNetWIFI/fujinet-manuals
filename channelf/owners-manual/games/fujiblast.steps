@@ -1,0 +1,77 @@
+; FujiBlast, booted from apps.irata.online/fujiblast/channelf/fujiblst.bin (the published
+; image, server fujinet.online:9910 baked in) against a private fujiblastd (fujinet-fujiblast
+; d24a653) on the rig's loopback, called fujinet.online here. Its house bots sit at blast1-3
+; (one, two and three bots). The game draws its own text grid, so the waits are timed.
+; env FN_SHOT_NET=1
+; tnfs build/fixtures/irata
+; host apps.irata.online fujinet.online
+; server FUJIBLAST_STREAM_ADDR=127.0.0.1:9910 exec /home/thomc/Workspace/fnpc-chf-manuals/servers/bin/fujiblastd
+; throttle
+; secs 1500
+until "FUJINET HOSTS"
+stable 30
+pick "apps.irata"
+press push
+until "APPLE_II"
+stable 40
+pick "fujiblast"
+press push
+stable 60
+pick "channelf"
+press push
+stable 60
+pick "fujiblst"
+press push
+gone "BOOTING" 3600
+wait 600
+shot title
+press push
+wait 300
+presswait push
+presswait down
+presswait down
+presswait push
+presswait down
+presswait down
+presswait push
+wait 60
+shot name
+press start
+wait 600
+shot rooms
+press down
+press down
+wait 60
+shot rooms-picked
+press push
+wait 600
+shot waiting
+press right
+wait 120
+shot waiting-rounds
+presswait push 600
+wait 300
+shot arena
+press right 30
+press down 30
+press push
+wait 60
+shot bomb
+press left 40
+wait 120
+shot blast
+wait 600
+shot play2
+press up 30
+press push
+press down 40
+wait 600
+shot play3
+wait 900
+shot play4
+wait 900
+shot play5
+wait 900
+shot play6
+wait 900
+shot play7

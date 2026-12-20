@@ -1,0 +1,25 @@
+; cart programmers-guide/listings/build/fujidir.bin
+; sd programmers-guide/fixtures/sd/hello.txt
+; sd programmers-guide/fixtures/sd/docs
+; sd programmers-guide/listings/build/hello.bin programs/hello.bin
+; sd programmers-guide/listings/build/netget.bin programs/netget.bin
+; sd programmers-guide/listings/build/json.bin programs/json.bin
+; sd programmers-guide/listings/build/netcat.bin programs/netcat.bin
+; secs 60
+until "SD:/" 900
+until "PUSH OPENS  PULL: UP" 300
+stable 20 600
+text
+shot fujidir
+press down
+stable 10 300
+press push
+until "SD:/programs/" 600
+until "netget.bin" 300
+stable 20 600
+text
+shot fujidir2
+press pull
+until "SD:/" 600
+until "hello.txt" 600
+gone "netget.bin" 10

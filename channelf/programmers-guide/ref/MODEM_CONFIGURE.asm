@@ -1,0 +1,3 @@
+; MODEM_CONFIGURE: ACKed; the modem goes to 9600 baud.
+	REQ DEV_MODEM,MODEM_CONFIGURE,0
+	PI FNDO

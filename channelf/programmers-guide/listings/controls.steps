@@ -1,0 +1,20 @@
+; cart programmers-guide/listings/build/controls.bin
+; secs 30
+until "TIME MODE HOLD START" 600
+until "CCW CW PULL PUSH" 60
+down mode
+down push
+down l.twr
+down l.up
+stable 30 600
+expect 8080 02
+expect 8081 80
+expect 8082 28
+text
+shot controls
+up mode
+up push
+up l.twr
+up l.up
+stable 30 600
+expect 8080 00

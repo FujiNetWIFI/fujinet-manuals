@@ -1,0 +1,22 @@
+; cart programmers-guide/listings/build/netcat.bin
+; server python3 -I programmers-guide/fixtures/tcpd.py 7000
+; secs 60
+until "HELLO FROM THE RIG" 900
+until "PICK A   START SENDS" 120
+press twr
+press twr
+press twr
+press twr
+press twr
+press twr
+press twr
+until "PICK H" 60
+press push
+press twr
+press push
+until "> HI" 120
+press start
+until "YOU SAID: HI" 600
+stable 20 600
+text
+shot netcat

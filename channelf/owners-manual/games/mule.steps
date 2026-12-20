@@ -1,0 +1,138 @@
+; M.U.L.E., booted from apps.irata.online/mule/channelf/mule.bin (the published image, its
+; server http://fujinet.online:9900 baked in) against a private muleserver (fujinet-multiplayer-
+; mule 0afd3fa) on the rig's loopback, called fujinet.online here. Computers take the empty
+; seats when the lobby's countdown runs out. Its own text grid, so the waits are timed.
+; env FN_SHOT_NET=1
+; tnfs build/fixtures/irata
+; host apps.irata.online fujinet.online
+; server PORT=9900 MULE_STREAM_ADDR=127.0.0.1:9902 exec /home/thomc/Workspace/fnpc-chf-manuals/servers/bin/muleserver -web /home/thomc/Workspace/fnpc-chf-manuals/servers/src/mule/web
+; throttle
+; secs 2400
+until "FUJINET HOSTS"
+stable 30
+pick "apps.irata"
+press push
+until "APPLE_II"
+stable 40
+pick "mule/"
+press push
+stable 60
+pick "channelf"
+press push
+stable 60
+pick "mule.bin"
+press push
+gone "BOOTING" 3600
+wait 900
+shot name-empty
+presswait push
+presswait down
+presswait down
+presswait push
+presswait down
+presswait down
+presswait push
+wait 60
+shot name
+press start
+wait 600
+shot tables
+presswait push
+wait 900
+shot lobby
+presswait right
+wait 120
+shot species
+presswait push
+wait 300
+shot lobby-ready
+wait 600
+shot g01
+tryhold push 120
+wait 600
+shot g02
+tryhold push 120
+wait 600
+shot g03
+tryhold push 120
+wait 600
+shot g04
+tryhold push 120
+wait 600
+shot g05
+tryhold push 120
+wait 600
+shot g06
+tryhold push 120
+wait 600
+shot g07
+tryhold push 120
+wait 600
+shot g08
+tryhold push 120
+wait 600
+shot g09
+tryhold push 120
+wait 600
+shot g10
+tryhold push 120
+wait 600
+shot g11
+tryhold push 120
+wait 600
+shot g12
+tryhold push 120
+wait 600
+shot g13
+tryhold push 120
+wait 600
+shot g14
+tryhold push 120
+wait 600
+shot g15
+tryhold push 120
+wait 600
+shot g16
+tryhold push 120
+wait 600
+shot g17
+tryhold push 120
+wait 600
+shot g18
+tryhold push 120
+wait 600
+shot g19
+tryhold push 120
+wait 600
+shot g20
+tryhold push 120
+wait 600
+shot g21
+tryhold push 120
+wait 600
+shot g22
+tryhold push 120
+wait 600
+shot g23
+tryhold push 120
+wait 600
+shot g24
+tryhold push 120
+wait 600
+shot g25
+tryhold push 120
+wait 600
+shot g26
+tryhold push 120
+wait 600
+shot g27
+tryhold push 120
+wait 600
+shot g28
+tryhold push 120
+wait 600
+shot g29
+tryhold push 120
+wait 600
+shot g30
+tryhold push 120

@@ -1,0 +1,8 @@
+; MODEM_WRITE: an AT command, in the modem's command mode.
+	REQ DEV_MODEM,MODEM_WRITE,0
+	DCI MWCMD
+	XDC
+	PI FNTXS
+	PI FNDO
+	JMP NEXT
+MWCMD:	DB "AT",0DH,0

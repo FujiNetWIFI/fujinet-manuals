@@ -1,0 +1,17 @@
+; APETIME_GET_PRODOS: ProDOS keeps the hour and minute whole.
+	REQ DEV_CLOCK,APETIME_GET_PRODOS,1
+	PARB 0
+	PI FNDO
+
+	AT 0,2
+	DCI FNREPLY+3
+	LM		; the hour
+	LR 0,A
+	PI PRDEC2
+	PRINT CLCOLON
+	DCI FNREPLY+2
+	LM		; the minute
+	LR 0,A
+	PI PRDEC2
+	JMP NEXT
+CLCOLON: DB ":",0
