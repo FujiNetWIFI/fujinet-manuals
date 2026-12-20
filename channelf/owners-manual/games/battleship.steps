@@ -1,0 +1,113 @@
+; Battleship, booted from apps.irata.online/Channel F/FUJINET/Battleship.bin, against a
+; private server (FujiNetWIFI/servers 3d20393 fujinet-game-system/battleship) behind the
+; rig's TLS proxy. First boot: no name appkey, so the keyboard comes up.
+; env FN_SHOT_NET=1
+; tnfs build/fixtures/irata
+; host apps.irata.online
+; tls battleship.carr-designs.com=8102
+; server PORT=8102 exec /home/thomc/Workspace/fnpc-chf-manuals/servers/bin/bs
+; throttle
+; secs 900
+until "FUJINET HOSTS"
+stable 30
+pick "apps.irata"
+press push
+until "APPLE_II"
+stable 40
+pick "Channel F"
+press push
+until "Alien Invasion"
+stable 40
+pick "FUJINET/"
+press push
+until "Battleship"
+stable 40
+pick "Battleship"
+press push
+until "YOUR NAME" 3600
+stable 60
+shot name
+grid "ACE"
+until "CHOOSE A TABLE" 1200
+stable 60 3600
+shot tables
+pick "AI - 1 ON 1"
+press push
+until "WAITING" 1200
+stable 60 3600
+shot waiting
+press time
+until "HOW TO PLAY" 600
+stable 30
+shot help
+press push
+stable 60 3600
+press push
+until "STARTING" 1200
+shot starting
+until "PLACE YOUR" 3600
+stable 60 3600
+shot place
+press mode
+stable 30
+shot place-turned
+press mode
+stable 30
+press push
+stable 30
+press push
+stable 30
+press push
+stable 30
+press push
+stable 30
+press push
+until "YOUR TURN" 3600
+wait 120
+shot your-turn
+press right
+press right
+press down
+press push
+wait 900
+shot after-shot
+press right
+press push
+wait 900
+press down
+press push
+wait 900
+shot three-shots
+sh curl -s 'http://127.0.0.1:8102/debugEndGame/0?table=ai1&player=ACE' > /dev/null
+wait 540
+text
+shot game-over
+until "WAITING FOR" 3600
+stable 60 3600
+shot again
+press hold
+until "CHOOSE A TABLE" 1200
+stable 60 3600
+pick "AI - 3 BOTS"
+press push
+until "WAITING" 1200
+stable 60 3600
+shot waiting4
+press push
+until "PLACE YOUR" 3600
+stable 60 3600
+press push
+stable 30
+press push
+stable 30
+press push
+stable 30
+press push
+stable 30
+press push
+until "YOUR TURN" 5400
+wait 120
+press right
+press down
+wait 60
+shot quad

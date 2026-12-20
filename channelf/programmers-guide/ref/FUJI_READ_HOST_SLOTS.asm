@@ -1,0 +1,10 @@
+; FUJI_READ_HOST_SLOTS: the first two hosts, 32 bytes apart.
+	REQ DEV_FUJI,FUJI_READ_HOST_SLOTS,0
+	PI FNDO
+	CI 0
+	BNZ HSDONE
+	AT 0,2
+	PRINT FNREPLY	; host slot 0
+	AT 0,3
+	PRINT FNREPLY+32	; host slot 1
+HSDONE:

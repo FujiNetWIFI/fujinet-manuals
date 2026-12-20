@@ -1,0 +1,21 @@
+; Naming an empty host slot.
+; env FN_SHOT_NET=1
+; ini Host8 type TNFS
+; ini Host8 name
+until "FUJINET HOSTS"
+stable 30
+text
+pick "EMPTY"
+stable 20
+shot rename-empty
+press hold
+until "RENAME HOST"
+stable 30
+shot rename-keyboard
+type "tnfs.local"
+stable 20
+shot rename-typed
+key OK
+until "FUJINET HOSTS"
+stable 40
+shot rename-done

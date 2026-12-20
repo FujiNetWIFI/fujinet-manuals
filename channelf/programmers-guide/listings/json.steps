@@ -1,0 +1,10 @@
+; cart programmers-guide/listings/build/json.bin
+; server python3 -I programmers-guide/fixtures/httpd.py 8080
+; secs 30
+until "NAME    FujiNet" 900
+until "PLAYERS 2" 300
+until "MODEL   Channel F" 10
+until "GAME    Hockey" 10
+stable 10
+text
+shot json

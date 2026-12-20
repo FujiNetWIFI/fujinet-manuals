@@ -1,0 +1,21 @@
+; NET_SET_PARAMETER: end queried values with a NUL, ready to draw.
+
+	REQ DEV_N1,NET_OPEN,2
+	PARB 4
+	PARB 0
+	PAYS JURL,256
+	PI FNDO
+	REQ DEV_N1,NET_STATUS,0	; fetch it: 90 seconds
+	PI FNDO
+	REQ DEV_N1,NET_SET_PARSER,1
+	PARB 1		; 1: the JSON parser
+	PI FNDO
+	REQ DEV_N1,NET_PARSE,0
+	PI FNDO
+
+	REQ DEV_N1,NET_SET_PARAMETER,2
+	PARB 1		; 1: the line ending
+	PARB 0		; a NUL
+	PI FNDO
+	JMP NEXT
+JURL:	DB "N:HTTP://127.0.0.1:8080/data.json",0

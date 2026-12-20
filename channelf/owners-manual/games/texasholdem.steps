@@ -1,0 +1,73 @@
+; Texas Hold'em, booted from apps.irata.online/Channel F/FUJINET/Texas Hold'em.bin, against a
+; private server (FujiNetWIFI/servers 3d20393 fujinet-game-system/texasholdem/server) behind the
+; rig's TLS proxy, at "AI Room - 4 bots". First boot: no name appkey, so the keyboard comes up
+; (CONFIG's keyboard, cursor at $801C/$801D and case at $8020, as in 5 Card Stud's client).
+; env FN_SHOT_NET=1
+; tnfs build/fixtures/irata
+; host apps.irata.online
+; tls th.carr-designs.com=8104
+; server PORT=8104 exec /home/thomc/Workspace/fnpc-chf-manuals/servers/bin/th
+; throttle
+; secs 1200
+until "FUJINET HOSTS"
+stable 30
+pick "apps.irata"
+press push
+until "APPLE_II"
+stable 40
+pick "Channel F"
+press push
+until "Alien Invasion"
+stable 40
+pick "FUJINET/"
+press push
+until "Texas Hold"
+stable 40
+pick "Texas Hold"
+press push
+until "YOUR NAME" 3600
+stable 60
+shot name
+kbdat 801C 801D 8020
+type "Ace"
+stable 30
+shot name-typed
+key OK
+until "GAME LOBBY" 1200
+stable 60 3600
+shot lobby
+pick "4 bots"
+press push
+until "POT" 1800
+wait 120
+shot table
+until "FOLD|POST|CHECK" 3600
+stable 30 600
+shot moves
+presswait right
+stable 20 600
+shot move-picked
+presswait push
+wait 240
+shot after-move
+until "FOLD|POST|CHECK" 3600
+stable 30 600
+presswait right
+stable 20 600
+presswait push
+wait 240
+until "FOLD|POST|CHECK" 3600
+stable 30 600
+shot round3
+presswait push
+wait 240
+shot folded
+until "WON" 7200
+wait 30
+shot result
+wait 600
+shot result2
+presswait hold 1200
+until "GAME LOBBY" 1800
+stable 60 3600
+shot left

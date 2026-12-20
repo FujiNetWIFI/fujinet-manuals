@@ -1,0 +1,16 @@
+; The rig every Command Reference example runs in (tools/refrun.py puts
+; this first): an SD card with a file and a folder; a TNFS server, host
+; slot 1 ("localhost"); a web server on 8080, a TCP server on 7000 and
+; a UDP server on 7001; the WiFi set to HOME-NETWORK.
+; secs 200
+; sd programmers-guide/fixtures/sd/hello.txt
+; sd programmers-guide/fixtures/sd/docs
+; tnfs programmers-guide/fixtures/tnfs
+; ini Host2 type TNFS
+; ini Host2 name localhost
+; server python3 -I programmers-guide/fixtures/httpd.py 8080
+; server python3 -I programmers-guide/fixtures/tcpd.py 7000
+; env FN_SHOT_NET=1
+; server python3 -I programmers-guide/fixtures/udpd.py 7001
+; ini WiFi SSID HOME-NETWORK
+; ini WiFi passphrase CHANNELF76

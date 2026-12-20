@@ -1,0 +1,17 @@
+; NET_PARSE: read a JSON document so it can be queried.
+
+	REQ DEV_N1,NET_OPEN,2
+	PARB 4
+	PARB 0
+	PAYS JURL,256
+	PI FNDO
+	REQ DEV_N1,NET_STATUS,0	; fetch it: 90 seconds
+	PI FNDO
+	REQ DEV_N1,NET_SET_PARSER,1
+	PARB 1		; 1: the JSON parser
+	PI FNDO
+	REQ DEV_N1,NET_PARSE,0
+	PI FNDO
+
+	JMP NEXT
+JURL:	DB "N:HTTP://127.0.0.1:8080/data.json",0

@@ -1,0 +1,85 @@
+; Fujitzee, booted from apps.irata.online/Channel F/FUJINET/Fujitzee.bin, against a private
+; server (FujiNetWIFI/servers 3d20393 fujinet-game-system/fujitzee/server) behind the rig's
+; TLS proxy, at "AI Room - 2 bots". First boot: no name appkey, so the keyboard comes up.
+; env FN_SHOT_NET=1
+; tnfs build/fixtures/irata
+; host apps.irata.online
+; tls fujitzee.carr-designs.com=8103
+; server PORT=8103 exec /home/thomc/Workspace/fnpc-chf-manuals/servers/bin/fz
+; throttle
+; secs 900
+until "FUJINET HOSTS"
+stable 30
+pick "apps.irata"
+press push
+until "APPLE_II"
+stable 40
+pick "Channel F"
+press push
+until "Alien Invasion"
+stable 40
+pick "FUJINET/"
+press push
+until "Fujitzee"
+stable 40
+pick "Fujitzee"
+press push
+until "YOUR NAME" 3600
+stable 60
+shot name
+grid "ACE"
+until "CHOOSE A TABLE" 1200
+stable 60 3600
+shot tables
+pick "2 BO"
+presswait push
+until "WAITING ROOM" 1200
+stable 60 3600
+shot waiting
+presswait push
+until "STARTING" 1200
+wait 30
+shot starting
+until "YOUR TURN" 3600
+wait 120
+shot your-turn
+presswait push 900
+wait 300
+shot rolled
+presswait push 900
+wait 300
+presswait push 900
+wait 300
+shot third-roll
+presswait push 900
+wait 240
+shot scored
+wait 150
+shot their-turn
+press mode 150
+until "STANDINGS" 600
+wait 30
+shot standings
+press push 20
+gone "STANDINGS" 600
+until "YOUR TURN" 3600
+wait 120
+shot round2
+sh curl -s 'http://127.0.0.1:8103/state?table=ai2&player=ACE&skipToEnd=1' > /dev/null
+wait 90
+shot end-a
+wait 90
+shot end-b
+wait 90
+shot end-c
+wait 90
+shot end-d
+wait 90
+shot end-e
+until "WAITING ROOM" 1800
+stable 60 3600
+shot again
+presswait hold 900
+until "CHOOSE A TABLE" 1800
+stable 60 3600
+shot left

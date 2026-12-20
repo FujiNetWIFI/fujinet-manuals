@@ -1,0 +1,11 @@
+; The FujiNet's own information: a twist of the knob to the left, in any folder.
+; env FN_SHOT_NET=1
+; env FN_SHOT_VERSION=v1.6-0688d54c
+until "FUJINET HOSTS"
+stable 30
+press push
+stable 60
+press twl
+until "FUJINET INFO"
+stable 40
+shot info

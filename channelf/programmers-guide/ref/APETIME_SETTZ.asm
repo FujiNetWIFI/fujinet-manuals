@@ -1,0 +1,8 @@
+; APETIME_SETTZ: the other zone is US Eastern, for this session.
+	REQ DEV_CLOCK,APETIME_SETTZ,0
+	DCI STZONE
+	XDC
+	PI FNTXS
+	PI FNDO
+	JMP NEXT
+STZONE:	DB "EST5EDT",0

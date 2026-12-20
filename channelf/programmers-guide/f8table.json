@@ -1,0 +1,277 @@
+[
+ {
+  "mn": "LR",
+  "forms": [
+   "LR A,r",
+   "LR r,A",
+   "LR K,P",
+   "LR P,K",
+   "LR A,IS",
+   "LR IS,A"
+  ],
+  "does": "copies a register to another: A, r0-r11, K, Q, H, DC, PC1 (P), PC0 (P0), ISAR (IS), status (W, J); flags unchanged"
+ },
+ {
+  "mn": "LI",
+  "forms": [
+   "LI n"
+  ],
+  "does": "A = the byte that follows; flags unchanged"
+ },
+ {
+  "mn": "LIS",
+  "forms": [
+   "LIS n"
+  ],
+  "does": "A = 0 to 15 (short form); flags unchanged"
+ },
+ {
+  "mn": "CLR",
+  "forms": [
+   "CLR"
+  ],
+  "does": "A = 0; flags unchanged"
+ },
+ {
+  "mn": "LISU",
+  "forms": [
+   "LISU n"
+  ],
+  "does": "the ISAR's upper octal digit = 0 to 7: picks a bank of eight registers"
+ },
+ {
+  "mn": "LISL",
+  "forms": [
+   "LISL n"
+  ],
+  "does": "the ISAR's lower octal digit = 0 to 7"
+ },
+ {
+  "mn": "DCI",
+  "forms": [
+   "DCI addr"
+  ],
+  "does": "DC0 = the two bytes that follow"
+ },
+ {
+  "mn": "XDC",
+  "forms": [
+   "XDC"
+  ],
+  "does": "swaps DC0 and DC1"
+ },
+ {
+  "mn": "ADC",
+  "forms": [
+   "ADC"
+  ],
+  "does": "DC0 = DC0 + A, A taken as signed"
+ },
+ {
+  "mn": "LM",
+  "forms": [
+   "LM"
+  ],
+  "does": "A = the byte at DC0; DC0 + 1; flags unchanged"
+ },
+ {
+  "mn": "ST",
+  "forms": [
+   "ST"
+  ],
+  "does": "the byte at DC0 = A; DC0 + 1"
+ },
+ {
+  "mn": "AS",
+  "forms": [
+   "AS r",
+   "AS S",
+   "AS I",
+   "AS D"
+  ],
+  "does": "A = A + a register; all four flags (carry: an unsigned overflow)"
+ },
+ {
+  "mn": "AI",
+  "forms": [
+   "AI n"
+  ],
+  "does": "A = A + the byte that follows; all four flags"
+ },
+ {
+  "mn": "LNK",
+  "forms": [
+   "LNK"
+  ],
+  "does": "A = A + the carry; all four flags"
+ },
+ {
+  "mn": "INC",
+  "forms": [
+   "INC"
+  ],
+  "does": "A = A + 1; all four flags"
+ },
+ {
+  "mn": "NS",
+  "forms": [
+   "NS r",
+   "NS S",
+   "NS I",
+   "NS D"
+  ],
+  "does": "A = A AND a register; ZERO and SIGN, OVF and CARRY cleared"
+ },
+ {
+  "mn": "NI",
+  "forms": [
+   "NI n"
+  ],
+  "does": "A = A AND the byte that follows"
+ },
+ {
+  "mn": "XS",
+  "forms": [
+   "XS r",
+   "XS S",
+   "XS I",
+   "XS D"
+  ],
+  "does": "A = A XOR a register"
+ },
+ {
+  "mn": "OI",
+  "forms": [
+   "OI n"
+  ],
+  "does": "A = A OR the byte that follows"
+ },
+ {
+  "mn": "COM",
+  "forms": [
+   "COM"
+  ],
+  "does": "A = NOT A"
+ },
+ {
+  "mn": "SL",
+  "forms": [
+   "SL 1",
+   "SL 4"
+  ],
+  "does": "A shifted left 1 or 4 bits, zeros in"
+ },
+ {
+  "mn": "SR",
+  "forms": [
+   "SR 1",
+   "SR 4"
+  ],
+  "does": "A shifted right 1 or 4 bits, zeros in"
+ },
+ {
+  "mn": "CI",
+  "forms": [
+   "CI n"
+  ],
+  "does": "flags from (the byte that follows) - A; A unchanged: CARRY when it is >= A unsigned, ZERO when equal"
+ },
+ {
+  "mn": "BR",
+  "forms": [
+   "BR addr"
+  ],
+  "does": "branches, -128 to +127 bytes"
+ },
+ {
+  "mn": "BZ",
+  "forms": [
+   "BZ addr"
+  ],
+  "does": "branches if ZERO"
+ },
+ {
+  "mn": "BNZ",
+  "forms": [
+   "BNZ addr"
+  ],
+  "does": "branches unless ZERO"
+ },
+ {
+  "mn": "BC",
+  "forms": [
+   "BC addr"
+  ],
+  "does": "branches if CARRY"
+ },
+ {
+  "mn": "BNC",
+  "forms": [
+   "BNC addr"
+  ],
+  "does": "branches unless CARRY"
+ },
+ {
+  "mn": "BP",
+  "forms": [
+   "BP addr"
+  ],
+  "does": "branches if SIGN is set: the result's bit 7 was 0 (zero counts as plus)"
+ },
+ {
+  "mn": "BM",
+  "forms": [
+   "BM addr"
+  ],
+  "does": "branches if SIGN is clear: the result's bit 7 was 1"
+ },
+ {
+  "mn": "JMP",
+  "forms": [
+   "JMP addr"
+  ],
+  "does": "PC0 = the two bytes that follow; A = their high byte"
+ },
+ {
+  "mn": "PI",
+  "forms": [
+   "PI addr"
+  ],
+  "does": "PC1 = the return address, PC0 = the two bytes that follow; A = their high byte"
+ },
+ {
+  "mn": "POP",
+  "forms": [
+   "POP"
+  ],
+  "does": "PC0 = PC1: returns"
+ },
+ {
+  "mn": "PK",
+  "forms": [
+   "PK"
+  ],
+  "does": "PC1 = PC0, PC0 = K: calls the address in K"
+ },
+ {
+  "mn": "INS",
+  "forms": [
+   "INS n"
+  ],
+  "does": "A = I/O port 0 to 15; ZERO and SIGN"
+ },
+ {
+  "mn": "OUTS",
+  "forms": [
+   "OUTS n"
+  ],
+  "does": "I/O port 0 to 15 = A"
+ },
+ {
+  "mn": "DI",
+  "forms": [
+   "DI"
+  ],
+  "does": "interrupts off"
+ }
+]

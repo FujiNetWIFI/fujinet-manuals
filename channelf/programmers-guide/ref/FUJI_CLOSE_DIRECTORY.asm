@@ -1,0 +1,16 @@
+; FUJI_CLOSE_DIRECTORY: open the SD card's top folder, and close
+; it.
+
+	REQ DEV_FUJI,FUJI_MOUNT_HOST,1 ; host slot 0, the SD card
+	PARB 0
+	PI FNDO
+
+	REQ DEV_FUJI,FUJI_OPEN_DIRECTORY,1
+	PARB 0
+	PAYS ROOT,256	; "/", NUL-padded
+	PI FNDO
+
+	REQ DEV_FUJI,FUJI_CLOSE_DIRECTORY,0
+	PI FNDO
+	JMP NEXT
+ROOT:	DB "/",0

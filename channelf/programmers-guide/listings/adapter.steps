@@ -1,0 +1,11 @@
+; cart programmers-guide/listings/build/adapter.bin
+; env FN_SHOT_NET=1
+; env FN_SHOT_VERSION=v1.6-0688d54c
+; ini WiFi SSID HOME-NETWORK
+; secs 30
+until "MAC  24:OA:C4:SE:71:8O" 600
+until "IP   192.168.1.42" 10
+until "SSID HOME-NETWORK" 10
+stable 10
+text
+shot adapter

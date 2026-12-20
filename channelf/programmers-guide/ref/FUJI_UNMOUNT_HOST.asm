@@ -1,0 +1,7 @@
+; FUJI_UNMOUNT_HOST: mount host slot 1, then let it go.
+	REQ DEV_FUJI,FUJI_MOUNT_HOST,1
+	PARB 1
+	PI FNDO
+	REQ DEV_FUJI,FUJI_UNMOUNT_HOST,1
+	PARB 1		; host slot 1
+	PI FNDO

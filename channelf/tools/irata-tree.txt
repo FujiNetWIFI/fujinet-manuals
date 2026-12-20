@@ -1,0 +1,141 @@
+# apps.irata.online as listed over TNFS on 2026-12-19 (tools/fixtures.sh mirrors it)
+APPLE_II/
+APPLE_III/
+ASTROCADE/
+ATARI-2600/
+ATARI-5200/
+ATARI-7800/
+Arcadia/
+Atari_8-bit/
+Atari_Lynx/
+BBC/
+COCO/
+Channel F/
+ColecoVision/
+Coleco_Adam/
+DRAGON/
+H89/
+IBM_PC/
+INTV/
+MSX/
+Macintosh/
+NES/
+OSI/
+Odyssey2/
+SMS/
+Studio II/
+boot.zx
+commodore/
+fujibarrage/
+fujiblast/
+gpl.txt
+mule/
+plato.tap
+zx-spectrum/
+Channel F/Alien Invasion (USA).bin
+Channel F/Backgammon, Acey-Deucey (USA).bin
+Channel F/Baseball (USA).bin
+Channel F/Bowling (USA).bin
+Channel F/Casino Poker (USA).bin
+Channel F/Checkers (USA).bin
+Channel F/Demonstration Cartridge (USA).bin
+Channel F/Demonstration Cartridge 2 (USA).bin
+Channel F/Desert Fox, Shooting Gallery (USA).bin
+Channel F/Dodge It (USA).bin
+Channel F/Drag Race (USA).bin
+Channel F/FUJINET/
+Channel F/Galactic Space Wars, Lunar Lander (USA).bin
+Channel F/Hangman (USA).bin
+Channel F/Magic Numbers - Mind Reader + Nim (USA).bin
+Channel F/Math Quiz I - Addition + Subtraction (USA).bin
+Channel F/Math Quiz II - Multiplication + Division (USA).bin
+Channel F/Maze, Jailbreak, Blind-man's-bluff, Trailblazer (USA) (Alt 1).bin
+Channel F/Maze, Jailbreak, Blind-man's-bluff, Trailblazer (USA).bin
+Channel F/Memory Match 1 & 2 (USA).bin
+Channel F/Muehle, Tontauben-Schiessen, Kreatives Malspiel, Videoscope (Germany).bin
+Channel F/Ordtaevling (Sweden).bin
+Channel F/Pinball Challenge (USA) (Alt 1).bin
+Channel F/Pinball Challenge (USA).bin
+Channel F/Pro Football (USA).bin
+Channel F/Rat' Mal (Germany).bin
+Channel F/Robot War, Torpedo Alley (USA).bin
+Channel F/Schach (Germany).bin
+Channel F/Slot Machine (USA).bin
+Channel F/Sonar Search (USA).bin
+Channel F/Space War (USA).bin
+Channel F/Spitfire (USA).bin
+Channel F/Tic-Tac-Toe, Shooting Gallery, Doodle, Quadra-Doodle (USA).bin
+Channel F/Video Blackjack (USA).bin
+Channel F/Video Whizball (USA).bin
+Channel F/[BIOS] Fairchild Channel F (USA) (SL31253).bin
+Channel F/[BIOS] Fairchild Channel F (USA) (SL31254).bin
+Channel F/[BIOS] Fairchild Channel F (USA) (SL90025).bin
+Channel F/FUJINET/5 Card Stud.bin
+Channel F/FUJINET/Battleship.bin
+Channel F/FUJINET/Fujitzee.bin
+Channel F/FUJINET/Texas Hold'em.bin
+fujibarrage/channelf/barrage.bin
+fujiblast/channelf/fujiblst.bin
+mule/channelf/mule.bin
+fujibarrage/adam/
+fujibarrage/apple2/
+fujibarrage/arcadia/
+fujibarrage/astrocade/
+fujibarrage/atari/
+fujibarrage/atari2600/
+fujibarrage/atari5200/
+fujibarrage/atari7800/
+fujibarrage/channelf/
+fujibarrage/coco/
+fujibarrage/coleco/
+fujibarrage/h89/
+fujibarrage/h89-hdos/
+fujibarrage/intv/
+fujibarrage/msdos/
+fujibarrage/nes/
+fujibarrage/sms/
+fujibarrage/studio2/
+fujibarrage/zxspectrum/
+fujiblast/adam/
+fujiblast/apple2/
+fujiblast/arcadia/
+fujiblast/astrocade/
+fujiblast/atari/
+fujiblast/atari-2600/
+fujiblast/atari-5200/
+fujiblast/atari-7800/
+fujiblast/channelf/
+fujiblast/coco/
+fujiblast/coco3
+fujiblast/coleco/
+fujiblast/h89/
+fujiblast/intv/
+fujiblast/msdos/
+fujiblast/msx/
+fujiblast/nes/
+fujiblast/odyssey2/
+fujiblast/sms/
+fujiblast/studio2/
+fujiblast/zxspectrum/
+mule/adam/
+mule/apple2/
+mule/arcadia/
+mule/astrocade/
+mule/atari/
+mule/atari-2600/
+mule/atari5200/
+mule/atari7800/
+mule/channelf/
+mule/coco/
+mule/coleco/
+mule/h89-cpm/
+mule/h89-hdos/
+mule/intv/
+mule/lynx/
+mule/msdos/
+mule/msxrom/
+mule/nes/
+mule/o2/
+mule/sms/
+mule/studio2/
+mule/zxspectrum/

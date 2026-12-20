@@ -1,0 +1,18 @@
+; FUJI_SET_SSID: join KITCHEN-2G. The name and password go as one
+; 97-byte block: 33 bytes of name, 64 of password, NUL-padded.
+	REQ DEV_FUJI,FUJI_SET_SSID,0
+	PAYS SSNAME,33
+	PAYS SSPASS,64
+	PI FNDO		; A = 0: joined, and saved
+	CI 0
+	BNZ SSFAIL
+	AT 0,2
+	PRINT SSOK
+	JMP NEXT
+SSFAIL:	AT 0,2
+	PRINT SSNO
+	JMP NEXT
+SSNAME:	DB "KITCHEN-2G",0
+SSPASS:	DB "VIDEOCART",0
+SSOK:	DB "JOINED",0
+SSNO:	DB "COULD NOT JOIN",0

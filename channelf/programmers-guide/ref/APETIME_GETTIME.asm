@@ -1,0 +1,17 @@
+; APETIME_GETTIME: the FujiNet's time, as HH:MM.
+	REQ DEV_CLOCK,APETIME_GETTIME,1
+	PARB 0		; the FujiNet's own zone
+	PI FNDO
+
+	AT 0,2
+	DCI FNREPLY+3
+	LM		; the hour
+	LR 0,A
+	PI PRDEC2
+	PRINT CLCOLON
+	DCI FNREPLY+4
+	LM		; the minute
+	LR 0,A
+	PI PRDEC2
+	JMP NEXT
+CLCOLON: DB ":",0

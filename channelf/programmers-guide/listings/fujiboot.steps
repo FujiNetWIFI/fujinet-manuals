@@ -1,0 +1,15 @@
+; cart programmers-guide/listings/build/fujiboot.bin
+; sd programmers-guide/listings/build/hello.bin
+; secs 60
+until "PRESS START TO BOOT" 900
+expect FC06 02
+expect 8081 14
+stable 10 300
+text
+shot fujiboot
+press start
+until "HELLO, CHANNEL F" 900
+until "FUJINET CART FOUND" 300
+until "LINK UP" 60
+text
+shot fujiboot2
