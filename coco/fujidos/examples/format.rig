@@ -1,0 +1,14 @@
+// Chapter 14: the directory, read with DSKI$ and with DSKCON
+k ff50
+@bas dski.bas
+k ff50
+l RUN
+w 3000
+s format-dski
+l NEW
+@bas dskcon.bas
+k ff50
+l RUN
+w 3000
+s format-dskcon
+@reject ERROR

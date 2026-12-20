@@ -1,0 +1,10 @@
+// Chapter 12: NETCAT from the FujiDOS test disk
+// IP$ first: errata.md, F1.
+k ff50
+l PRINT IP$
+w 800
+l RUN "NETCAT"
+w 6000
+k ff0d
+w 12000
+s prog-netcat

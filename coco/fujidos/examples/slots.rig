@@ -1,0 +1,14 @@
+// DSKINI #, COPY between slots, BACKUP #
+@sd fdtests-1.3.dsk /LIBRARY/TOOLS.DSK
+@mount 1 1 /LIBRARY/TOOLS.DSK r
+k ff50
+l DSKINI #2,"MYDISK"
+w 4000
+l COPY "WEATHER.BAS:#1" TO #2
+w 4000
+l BACKUP #1 TO #3
+w 9000
+l DRIVE #2:DIR:DRIVE #0
+w 3000
+s slots
+@reject ERROR

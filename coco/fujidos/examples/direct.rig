@@ -1,0 +1,19 @@
+// Chapter 7: a stock list in a direct-access file
+@sd blank2.dsk /WORK.DSK
+@mount 1 1 /WORK.DSK w
+k ff50
+l DRIVE #1
+@bas stock-write.bas
+l RUN
+w 3000
+l NEW
+@bas stock-sell.bas
+l RUN
+w 3000
+l NEW
+@bas stock-read.bas
+k ff50
+l RUN
+w 3000
+s direct-read
+@reject ERROR

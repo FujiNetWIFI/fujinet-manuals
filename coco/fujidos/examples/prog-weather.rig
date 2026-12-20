@@ -1,0 +1,9 @@
+// Chapter 12: WEATHER from the FujiDOS test disk
+// IP$ first: errata.md, F1. Row 1 is the town the rig is in.
+@blank 1
+k ff50
+l PRINT IP$
+w 800
+l RUN "WEATHER"
+w 20000
+s prog-weather

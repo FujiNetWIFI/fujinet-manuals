@@ -1,0 +1,9 @@
+// FINFO, TIME$ and DATE$
+k ff50
+l FINFO
+w 3000
+l PRINT TIME$,DATE$
+w 1500
+s finfo
+@expect OK
+@reject ERROR

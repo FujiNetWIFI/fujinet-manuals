@@ -1,0 +1,8 @@
+// Chapter 12: DADJOKE from the FujiDOS test disk
+// IP$ first: errata.md, F1.
+k ff50
+l PRINT IP$
+w 800
+l RUN "DADJOKE"
+w 20000
+s prog-dadjoke

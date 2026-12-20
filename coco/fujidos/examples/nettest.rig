@@ -1,0 +1,9 @@
+// Chapter 12: NETTEST from the FujiDOS test disk
+// IP$ first: on firmware a60742caf a clock request before any other
+// FujiNet command crashes FujiNet-PC (errata.md, F1).
+l PRINT IP$
+w 800
+l RUN "NETTEST"
+w 90000
+s nettest
+@expect 0 FAILED

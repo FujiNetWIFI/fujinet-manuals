@@ -1,0 +1,3 @@
+// The power-up screen on a Color Computer 2
+s boot-coco2
+@expect FUJI-DOS 1.3 BECKER COCO 3
