@@ -1,0 +1,22 @@
+; timeout 300
+; Chapter B: the boot (FujiNet BASIC's banner, BEXEC*'s menu), memory, the first NCAT
+wait "D/C/W/M" 10
+key "SHIFT LOCK"
+type D
+wait "FUJINET BASIC 1.0" 90
+shot banner
+wait "Type the number" 60
+sleep 2
+shot menu
+type 9\r
+wait "system is now open" 30
+wait "Ok" 10
+cmd NEW 30
+cmd PRINT PEEK(8960);FRE(0) 60
+line " 99  10621"
+cmd DISK!"NCAT N:TNFS://MYHOST/" 120
+must "README.TXT"
+shot firstcat
+cmd PRINT PEEK(25600);PEEK(25605) 60
+line " 76  16"
+pass

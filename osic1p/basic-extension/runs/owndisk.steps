@@ -1,0 +1,36 @@
+; timeout 600
+; Section J: FujiNet BASIC copied onto a disk of your own (here a stock tutorial
+; disk five in drive B, over MODEM and COMPAR), as the appendix says
+; driveb stock
+; after python3 -I ../../../tools/owncheck.py "$FNOSI" fn/SD/run/b.65d
+include boot.inc
+cmd NEW 30
+cmd DISK!"SE B" 60
+cmd DISK!"LOAD BEXEC*" 120
+type 1 IFPEEK(8960)>126THENDISK!"CA 6400=37,1":DISK!"GO 6400"\r
+cmd DISK!"PUT BEXEC*" 120
+cmd DISK!"SE A" 60
+prompt A*
+cmd EXIT 60
+cmd CA 5400=37,1 60
+prompt B*
+cmd SE B 60
+cmd SA 37,1=5400/8 60
+prompt A*
+cmd SE A 60
+cmd CA 5400=38,1 60
+prompt B*
+cmd SE B 60
+cmd SA 38,1=5400/8 60
+prompt A*
+cmd SE A 60
+cmd CA 5400=39,1 60
+prompt B*
+cmd SE B 60
+cmd SA 39,1=5400/6 60
+prompt A*
+cmd SE A 60
+shot owndisk
+prompt Ok
+cmd RE B 60
+pass

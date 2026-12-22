@@ -1,0 +1,40 @@
+; timeout 400
+; Chapter E: a working session, NCAT, NDIR, NCATALOG, NTRANS and NTYPE
+; after test ! -e tnfs/SCRATCH
+; after test ! -e tnfs/GAMES/HAMURABI.BAS
+include boot.inc
+cmd PRINT CHR$(27);CHR$(28) 30
+cmd DISK!"NCD N:TNFS://MYHOST/" 120
+cmd DISK!"NMKDIR SCRATCH" 120
+cmd DISK!"NCAT" 120
+must "SCRATCH/"
+must " 5 entries"
+shot fs-cat
+cmd DISK!"NRMDIR SCRATCH" 120
+cmd PRINT CHR$(27);CHR$(28) 30
+cmd DISK!"NDIR GAMES/" 120
+must "STARTREK.BAS         5K"
+shot fs-dir
+cmd PRINT CHR$(27);CHR$(28) 30
+cmd DISK!"NTRANS 0,2" 60
+cmd DISK!"NTYPE DOCS/NOTES.TXT" 120
+line "Notes on the C1P"
+line "so each line ends in LF."
+shot ntype
+; translation 2 on NOPEN: NOTES.TXT's three LFs become CR LFs (66 bytes to 69)
+cmd DISK!"NOPEN 1,N:TNFS://MYHOST/DOCS/NOTES.TXT,4,2" 120
+cmd DISK!"NSTATUS 1,BW,CN,ER":PRINT BW 60
+line " 69"
+cmd DISK!"NREAD 1,A$,BW":DISK!"NCLOSE 1" 60
+cmd PRINT LEN(A$);ASC(MID$(A$,17,1));ASC(MID$(A$,18,1)) 60
+line " 69  13  10"
+; NDEL, and NCD's two ways up
+cmd DISK!"NDEL GAMES/HAMURABI.BAS" 120
+cmd DISK!"NCD GAMES/" 120
+cmd DISK!"NCAT" 120
+must " 2 entries"
+cmd DISK!"NCD N:.." 120
+cmd DISK!"NCAT" 120
+must "README.TXT"
+must " 4 entries"
+pass

@@ -1,6 +1,6 @@
 # FujiNet for the Superboard II and Challenger 1P
 
-Two preliminary books for the FujiNet card for the Ohio Scientific Superboard II and
+Three preliminary books for the FujiNet card for the Ohio Scientific Superboard II and
 Challenger 1P, Revision 0: the card that plugs into J1 of the Model 600 board, where OSI's
 Model 610 plugs in. The firmware is fujinet-firmware `pico/osic1p` and `fujiversal-osic1p`
 (bring-up branch `osic1p-dev`, `ee1087604`, at github.com/tschak909/fujinet-firmware); the
@@ -26,13 +26,14 @@ irata in the rig (2026-12-22). The tour in the Users Manual browses the folders 
 |---|---|
 | [users-manual/](users-manual/) | the card's parts, where it goes, the ribbon, power, CONFIG, disks, saving a program under OS-65D, the hardware, troubleshooting |
 | [programmers-manual/](programmers-manual/) | the pipe and the card's own commands, FujiBus, BASIC, 6502 assembly, C with fujinet-lib, the floppy interface; the full command reference |
+| [basic-extension/](basic-extension/) | OS-65D FujiNet BASIC: the N-commands from `DISK!` and `A*`, the printer as device 4, installing it on your own disk, its full source |
 
-Both are styled after Ohio Scientific's August 1978 *Superboard II / Challenger 1P Users
+All three are styled after Ohio Scientific's August 1978 *Superboard II / Challenger 1P Users
 Manual*, whose scan is in [learn/](learn/). That book was itself stamped "Preliminary".
 Every screen in them was captured from the card's own firmware in MAME's `c1pfn` rig, and
-every program in the Programmers Manual was run there.
+every program in the Programmers Manual and the FujiNet BASIC book was run there.
 
-Shared by both:
+Shared by all three:
 
 | Folder | Holds |
 |---|---|

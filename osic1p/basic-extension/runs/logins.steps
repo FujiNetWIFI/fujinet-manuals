@@ -1,0 +1,16 @@
+; timeout 500
+; Chapter H: NLOGIN to an FTP server; a login in an HTTP URL
+; after grep -q "PASS \*\*\*\*" ftp.log
+include boot.inc
+program ftpget
+cmd PRINT CHR$(27);CHR$(28) 30
+cmd RUN 120
+must "MYHOST, A TNFS SERVER OF YOUR OWN"
+shot ftp
+cmd NEW 30
+program httpauth
+cmd PRINT CHR$(27);CHR$(28) 30
+cmd RUN 120
+line "LOGGED IN: TRUE"
+shot httpauth
+pass

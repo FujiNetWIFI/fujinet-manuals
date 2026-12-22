@@ -1,0 +1,16 @@
+; timeout 400
+; Chapter I: device 4 is the FujiNet's printer
+; paper paper
+; after grep -q "PARTS ON HAND" fn/SD/paper
+; after grep -q "ON THE SCREEN TOO" fn/SD/paper
+include boot.inc
+program report
+cmd PRINT CHR$(27);CHR$(28) 30
+cmd RUN 120
+cmd LIST #4 120
+cmd DISK!"IO ,0A" 60
+cmd PRINT "ON THE SCREEN TOO" 60
+cmd DISK!"IO ,02" 60
+line "ON THE SCREEN TOO"
+shot printer
+pass

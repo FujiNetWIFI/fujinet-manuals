@@ -1,0 +1,12 @@
+; timeout 400
+; Chapter H: ECHO, a TCP server on port 6502
+; tcp 6502 HELLO C1P
+; after grep -q "HELLO C1P" tcp.txt
+include boot.inc
+program echo
+cmd PRINT CHR$(27);CHR$(28) 30
+cmd RUN 900
+line "CALLER!"
+line "HELLO C1P"
+shot echo
+pass

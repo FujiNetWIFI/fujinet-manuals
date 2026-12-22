@@ -1,0 +1,28 @@
+; timeout 400
+; Chapter C: errors, TRAP, the A* prompt
+include boot.inc
+cmd PRINT CHR$(27);CHR$(28) 30
+cmd DISK!"NOPEN 9,N:HTTP://ICANHAZIP.COM/,4,0" 60
+line " ERR #8 ERROR"
+cmd DISK!"NOPEN 1,N:TNFS://MYHOST/NOFILE.TXT,4,0" 120
+line " ERR #C ERROR"
+cmd DISK!"NREAD 1,A,5" 60
+line "?TM ERROR"
+shot errors
+cmd NEW 30
+program trap
+cmd PRINT CHR$(27);CHR$(28) 30
+cmd RUN 120
+line "TRAPPED: ERR # 12"
+line "FUJINET SAID 170"
+shot trap
+cmd PRINT CHR$(27);CHR$(28) 30
+prompt A*
+cmd EXIT 60
+cmd NCD N:TNFS://MYHOST/GAMES/ 120
+cmd NCAT 120
+must "STARTREK.BAS"
+shot astar
+prompt Ok
+cmd RE B 60
+pass

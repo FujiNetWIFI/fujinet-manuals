@@ -1,0 +1,17 @@
+; timeout 300
+; Section J: the disk runs/owndisk made boots with FujiNet BASIC (run owndisk first)
+; drivea owndisk/fn/SD/run/b.65d
+wait "D/C/W/M" 10
+key "SHIFT LOCK"
+type D
+wait "FUJINET BASIC 1.0" 90
+wait "Type the number" 60
+sleep 2
+type 9\r
+wait "system is now open" 30
+wait "Ok" 10
+cmd PRINT PEEK(8960) 60
+line " 99"
+cmd DISK!"NCAT N:TNFS://MYHOST/" 120
+must "README.TXT"
+pass

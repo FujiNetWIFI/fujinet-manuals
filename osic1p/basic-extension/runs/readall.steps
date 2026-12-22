@@ -1,0 +1,11 @@
+; timeout 300
+; Chapter D: the read loop, over a file longer than one NREAD
+include boot.inc
+program readall
+cmd PRINT CHR$(27);CHR$(28) 30
+cmd RUN 120
+line "ONE PACKET AT A TIME,"
+line "EIGHT."
+nolinewith "ERROR"
+shot readall
+pass

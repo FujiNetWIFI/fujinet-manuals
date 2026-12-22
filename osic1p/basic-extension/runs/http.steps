@@ -1,0 +1,15 @@
+; timeout 500
+; Chapter H: NHTTPMODE 3, a header; NHTTPMODE 4, a POST
+include boot.inc
+program headers
+cmd PRINT CHR$(27);CHR$(28) 30
+cmd RUN 120
+line "THE SERVER SAW OSI C1P"
+shot headers
+cmd NEW 30
+program post
+cmd PRINT CHR$(27);CHR$(28) 30
+cmd RUN 120
+must "THE SERVER GOT Challenger"
+shot post
+pass

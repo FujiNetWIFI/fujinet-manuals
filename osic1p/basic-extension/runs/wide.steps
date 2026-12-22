@@ -1,0 +1,11 @@
+; timeout 300
+; Chapters B and E: CONFIG saved the 48x12 layout, so OS-65D runs in it, where
+; NCATALOG's long lines fit
+; prefs 1
+include boot.inc
+d800 01
+cmd PRINT CHR$(27);CHR$(28) 30
+cmd DISK!"NCATALOG N:TNFS://MYHOST/GAMES/" 120
+must "STARTREK.BAS                      5K"
+shot fs-catalog
+pass

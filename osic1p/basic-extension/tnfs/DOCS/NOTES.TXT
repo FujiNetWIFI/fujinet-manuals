@@ -1,0 +1,3 @@
+Notes on the C1P
+kept on a Unix machine,
+so each line ends in LF.

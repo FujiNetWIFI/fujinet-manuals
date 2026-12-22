@@ -1,0 +1,17 @@
+; timeout 300
+; Chapter G: WHEREAMI, a JSON service queried by key
+include boot.inc
+program whereami
+cmd LIST 120
+must "40 DISK!"NJSONQUERY 1,IP$,/QUERY""
+cmd PRINT CHR$(27);CHR$(28) 30
+cmd RUN 120
+line "YOU ARE 203.0.113.42"
+line "IN Dallas, United States"
+shot whereami
+; the same names in small letters find the same values
+cmd PRINT CHR$(27);CHR$(28) 30
+cmd DISK!"NOPEN 1,N:HTTP://IP-API.COM/JSON/,4,0":DISK!"NJSONPARSE 1" 120
+typecase DISK!"NJSONQUERY 1,A$,/city":PRINT A$\r
+wait "Dallas" 120
+pass

@@ -1,0 +1,18 @@
+; timeout 400
+; Chapter F: NSAVE, NEW, NLOAD, RUN; then a program from the library
+; after test -s tnfs/LIB/HELLO.BAS
+include boot.inc
+cmd PRINT CHR$(27);CHR$(28) 30
+type 10 PRINT "HELLO FROM THE NET"\r
+cmd DISK!"NSAVE N:TNFS://MYHOST/LIB/HELLO.BAS" 120
+cmd NEW 30
+cmd DISK!"NLOAD N:TNFS://MYHOST/LIB/HELLO.BAS" 120
+cmd RUN 60
+line "HELLO FROM THE NET"
+shot library
+cmd PRINT CHR$(27);CHR$(28) 30
+cmd DISK!"NLOAD N:TNFS://MYHOST/LIB/STARS.BAS" 120
+cmd RUN 60
+line "****************"
+shot stars
+pass

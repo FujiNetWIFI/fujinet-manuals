@@ -1,0 +1,12 @@
+; timeout 300
+; Chapter D: WHATSMYIP, the fetch loop
+include boot.inc
+program myip
+cmd PRINT CHR$(27);CHR$(28) 30
+cmd LIST 120
+shot myip-list
+cmd PRINT CHR$(27);CHR$(28) 30
+cmd RUN 120
+line "MY IP IS 203.0.113.42"
+shot myip
+pass
