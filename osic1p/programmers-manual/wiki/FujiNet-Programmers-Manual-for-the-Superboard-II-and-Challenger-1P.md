@@ -6,9 +6,16 @@
 
 > **About this preliminary edition.** Every program here was run in MAME's Challenger 1P with
 > the card's own bus code grafted in, at the stock 0.98 MHz, against the FujiNet's firmware
-> built for a PC (fujinet-firmware `osic1p-dev` `ee1087604`). The page prints the files that
-> ran (`listings/`, `make -C listings check`: 22 runs, all pass). fujinet-lib's osic1p
-> target was its work in progress, not yet in a release.
+> built for a PC (the branch `osic1p-dev` `ee1087604` of
+> [tschak909/fujinet-firmware](https://github.com/tschak909/fujinet-firmware/tree/osic1p-dev)).
+> The page prints the files that ran (`listings/`, `make -C listings check`: 24 runs, all
+> pass). fujinet-lib's osic1p target is the branch `osic1p-dev` of
+> [tschak909/fujinet-lib](https://github.com/tschak909/fujinet-lib/tree/osic1p-dev), not yet
+> in a release.
+>
+> **The disks** are ready made on `APPS.IRATA.ONLINE` (CONFIG's host slot 3): the programs'
+> in `OSI/MANUAL/`, the DOS disks in `OSI/DOS/`. The network programs talk to public servers
+> (tcpbin.com's echo port 4242, GitHub, `APPS.IRATA.ONLINE`), so each works as printed.
 
 Superboard II and Challenger 1P are names Ohio Scientific, Inc. gave its computers. FujiNet
 is not affiliated with Ohio Scientific or its successors.
@@ -194,7 +201,7 @@ bytes waiting, connected, error), READ $52 (descriptor 5: how many), CLOSE $43.
 ```basic
 10 REM WEBGET: READ A WEB PAGE OVER FUJIBUS
 20 DIM P(80),R(600):D=49664:S=49665
-30 U$="N1:HTTP://127.0.0.1:8076/HELLO.TXT"
+30 U$="N1:HTTPS://APPS.IRATA.ONLINE/OSI/MANUAL/HELLO.TXT"
 40 REM OPEN N1 (113,79): READ (4), AS IT IS (0)
 50 P(0)=113:P(1)=79:P(5)=2:P(6)=4:P(7)=0
 60 FOR I=1 TO LEN(U$):P(7+I)=ASC(MID$(U$,I,1))
@@ -249,13 +256,61 @@ OK
 _
 ```
 
-BASIC moves about 27 bytes a second through the pipe. The ROM's PRINT takes CR back to the
-start of the line without moving down.
+Line 30's page is `HELLO.TXT` in `OSI/MANUAL/` on `APPS.IRATA.ONLINE`, which serves its files
+on the web too. With SHIFT LOCK down the C1P types capitals only; a path with small letters
+needs SHIFT LOCK up for them. BASIC moves about 27 bytes a second through the pipe. The ROM's
+PRINT takes CR back to the start of the line without moving down.
+
+### Program 5: WEATHER, in FujiNet BASIC
+
+FujiNet BASIC gives OS-65D 3.3's BASIC network commands as DOS commands (`DISK!"NOPEN ..."`,
+or typed at A\*), and the FujiNet printer as device 4. It needs OS-65D 3.3 and the card's
+memory on. Its disk is `OS65D33-FUJINET.65D` in `OSI/DOS/` on `APPS.IRATA.ONLINE` (tutorial
+disk five with FujiNet BASIC on tracks 37-39; 9 at the menu for BASIC); its source is
+[FujiNetWIFI/fujinet-osi](https://github.com/FujiNetWIFI/fujinet-osi), and every command is
+in the *OS-65D FujiNet BASIC Users Manual* (Appendix A, the quick reference). This is
+WEATHER.C in FujiNet BASIC:
+
+```basic
+10 REM WEATHER, IN FUJINET BASIC FOR OS-65D 3.3
+20 U$="N:HTTPS://APPS.IRATA.ONLINE/OSI/MANUAL/WEATHER.JSON"
+30 DISK!"NOPEN 1,U$,4,0"
+40 DISK!"NJSONPARSE 1"
+50 DISK!"NJSONQUERY 1,P$,/PLACE"
+60 DISK!"NJSONQUERY 1,S$,/NOW/SKY"
+70 DISK!"NJSONQUERY 1,T$,/NOW/TEMP"
+80 PRINT P$:PRINT "NOW ";S$;", ";T$;" F"
+90 FOR I=0 TO 2:Q$="/DAYS/"+MID$(STR$(I),2)+"/"
+100 R$=Q$+"DAY":DISK!"NJSONQUERY 1,D$,R$"
+110 R$=Q$+"SKY":DISK!"NJSONQUERY 1,K$,R$"
+120 R$=Q$+"HIGH":DISK!"NJSONQUERY 1,H$,R$"
+130 R$=Q$+"LOW":DISK!"NJSONQUERY 1,L$,R$"
+140 PRINT D$;" ";K$;" ";H$;"/";L$
+150 NEXT
+160 DISK!"NCLOSE 1"
+```
+
+```
+Fort Worth, Texas
+NOW Clear, 71 F
+Monday Sunny 75/52
+Tuesday Rain 68/49
+Wednesday Clouds 70/51
+
+Ok
+```
+
+All in capitals, as the C1P types: the FujiNet finds JSON's names whatever their case
+(`/NOW/TEMP` finds `now`/`temp`), but a web path cares, so this `WEATHER.JSON` is the copy on
+`APPS.IRATA.ONLINE`, whose folders are in capitals.
 
 ## C. 6502 assembly language
 
-ca65/ld65 at $2000 with `c1p.cfg`; `mk65d.py boot` (fujinet-firmware `pico/osic1p/tools`)
-puts the card's loader `boot.s` in track 0 and the program after it. Boot it from slot 1.
+ca65/ld65 at $2000 with `c1p.cfg`; `mk65d.py boot` (tschak909/fujinet-firmware `osic1p-dev`,
+`pico/osic1p/tools`) puts the card's loader `boot.s` (`pico/osic1p/client`) in track 0 and
+the program after it. Boot it from slot 1. The disks are in `OSI/MANUAL/` on
+`APPS.IRATA.ONLINE`: `FUJIINFO.65D`, `NETCAT.65D`, `NETCATC.65D`, `WEATHER.65D`,
+`MOUNTER.65D`, `BOOTDISK.65D`, `INDEX.65D`.
 
 ```asm
 ;=====================================================================
@@ -581,7 +636,7 @@ bus_call:
 
 `screen.inc` (printing into the 24x24 window) is in `listings/asm/`.
 
-### Program 5: FUJIINFO
+### Program 6: FUJIINFO
 
 ```asm
 ;=====================================================================
@@ -742,15 +797,19 @@ VERSION  v1.6-ee1087604
 FUJIINFO DONE
 ```
 
-### Program 6: NETCAT
+### Program 7: NETCAT
 
 ```asm
 ;=====================================================================
 ; NETCAT.S -- a line terminal on a TCP connection.
 ;
 ; Opens N1 on the address below, shows what comes in, then takes a
-; line from the keyboard and sends it with a CR. After each line it
+; line from the keyboard and sends it with CR LF. After each line it
 ; listens a while for the answer. An empty line hangs up.
+;
+; tcpbin.com's port 4242 sends back each line it gets. Its lines end
+; in LF, the C1P's in CR LF, so N1 opens with translation 2: the
+; FujiNet turns CR LF into LF going out, and LF into CR LF coming back.
 ;
 ; The keyboard is read with the monitor ROM's own routine at $FD00,
 ; which waits for a key, so nothing new shows while you type: it
@@ -779,7 +838,7 @@ then:   .res 1                  ; TICK at the last look
 keylen: .res 1
 
 .segment "BSS"
-keyline: .res MAXLINE + 1
+keyline: .res MAXLINE + 2
 
 .segment "STARTUP"
 
@@ -796,12 +855,12 @@ start:  cld
         jmp halt
 
 :       lda #NET1               ; OPEN: mode 12 (read and write),
-        ldx #OPEN               ; translation 0 (none), the address
+        ldx #OPEN               ; translation 2 (LF), the address
         ldy #2
         jsr bus_new
         lda #12
         jsr bus_byte
-        lda #0
+        lda #2
         jsr bus_byte
         lda #<address
         sta txt
@@ -942,8 +1001,8 @@ show:   lda #<(REPLY + 6)
         jmp @next
 @done:  rts
 
-; A line from the keyboard into keyline, keylen long, CR on the end
-; (not counted in keylen until it is sent: the CR goes too).
+; A line from the keyboard into keyline, keylen long, CR LF on the end
+; when it isn't empty (counted in keylen: they go too).
 getline:
         lda #0
         sta keylen
@@ -972,22 +1031,29 @@ getline:
         beq @none
         lda #$0D
         sta keyline,x
+        lda #$0A
+        sta keyline+1,x
+        inc keylen
         inc keylen
 @none:  rts
 
-address: .byte "N1:TCP://127.0.0.1:8077", 0
+address: .byte "N1:TCP://TCPBIN.COM:4242", 0
 ```
 
 ```
 NETCAT
 CONNECTED.
-HELLO FROM THE SERVER.
 > HI THERE
-ECHO: HI THERE
+HI THERE
 > THIS IS A C1P
-ECHO: THIS IS A C1P
+THIS IS A C1P
 >
 ```
+
+tcpbin.com's port 4242 sends back each line; its lines end in LF, the C1P's (as the FujiNet
+sees them) in CR LF. So N1 opens with translation 2 (LF): CR LF going out becomes LF, LF
+coming back becomes CR LF. For another service change `address` and the translation: 0
+none, 1 CR, 2 LF, 3 CR LF.
 
 ## D. C with fujinet-lib
 
@@ -995,13 +1061,17 @@ cl65 `-t osic1p -O --start-addr 0x1000` against `r2r/osic1p/fujinet.osic1p.lib`;
 need an 8K C1P with the card's RAM on. `clrscr()` first (osic1p conio has no constructor);
 `"\r\n"` for a new line; `cputs`/`cprintf`, no stdout.
 
-### Program 7: NETCAT.C
+### Program 8: NETCAT.C
 
 ```c
 /*
  * NETCAT.C -- a TCP connection on N1 through fujinet-lib: what you
  * type goes out a line at a time, what comes back goes on the screen.
  * An empty line hangs up.
+ *
+ * tcpbin.com's port 4242 sends back each line it gets. Its lines end
+ * in LF, the C1P's in CR LF, so N1 opens with translation 2: the
+ * FujiNet turns CR LF into LF going out, and LF into CR LF coming back.
  *
  * cc65's osic1p conio has no constructor: until clrscr() its screen
  * pointer is 0, so clrscr() comes first.
@@ -1012,7 +1082,7 @@ need an 8K C1P with the card's RAM on. `clrscr()` first (osic1p conio has no con
 
 #define PASSES 40     /* keyboard looks between network looks */
 
-static const char spec[] = "N1:TCP://127.0.0.1:8077";
+static const char spec[] = "N1:TCP://TCPBIN.COM:4242";
 static char line[60];
 static uint8_t buf[256];
 
@@ -1039,7 +1109,7 @@ int main(void)
   clrscr();
   cputs("NETCAT IN C\r\n");
   network_init();
-  if (network_open(spec, 12, 0) != FN_ERR_OK) {  /* 12: read+write */
+  if (network_open(spec, 12, 2) != FN_ERR_OK) {  /* read+write, LF */
     cputs("CAN'T CONNECT.\r\n");
     return 1;
   }
@@ -1053,9 +1123,10 @@ int main(void)
         if (!len)
           break;                      /* an empty line hangs up */
         line[len++] = '\r';
+        line[len++] = '\n';
         network_write(spec, line, len);
         len = 0;
-      } else if (len < sizeof line - 1) {
+      } else if (len < sizeof line - 2) {
         line[len++] = key;
         cputc(key);
       }
@@ -1088,19 +1159,19 @@ int main(void)
 ```
 NETCAT IN C
 CONNECTED.
-HELLO FROM THE SERVER.
 HI FROM C
-ECHO: HI FROM C
+HI FROM C
 ```
 
-### Program 8: WEATHER.C
+### Program 9: WEATHER.C
 
 ```c
 /*
- * WEATHER.C -- fetch a JSON document over HTTP and let the FujiNet's
+ * WEATHER.C -- fetch a JSON document over HTTPS and let the FujiNet's
  * JSON parser pick fields out of it: the C1P never sees the JSON.
+ * The document is this book's own WEATHER.JSON, on GitHub.
  *
- *   OPEN   N1:HTTP://host/path, mode 4 (read)
+ *   OPEN   N1:HTTPS://host/path, mode 4 (read)
  *   PARSE  the FujiNet reads the whole reply and parses it
  *   QUERY  /now/temp, /days/0/day ... each answer is plain text
  */
@@ -1109,7 +1180,9 @@ ECHO: HI FROM C
 #include <conio.h>
 #include <fujinet-network.h>
 
-static const char url[] = "N1:HTTP://127.0.0.1:8076/WEATHER.JSON";
+static const char url[] = "N1:HTTPS://raw.githubusercontent.com/"
+  "FujiNetWIFI/fujinet-manuals/main/osic1p/programmers-manual/"
+  "listings/www/WEATHER.JSON";
 static char path[24];
 static char query[MAX_JSON_QUERY_LEN];  /* fujinet-lib sends all 256 */
 static char value[40];
@@ -1162,6 +1235,9 @@ int main(void)
 }
 ```
 
+The document is this manual's own `listings/www/WEATHER.JSON`, read from GitHub: a C string
+holds the small letters GitHub's paths need.
+
 ```
 WEATHER, BY JSON
 
@@ -1176,7 +1252,7 @@ Wednesday  Clouds 70/51
 WEATHER DONE
 ```
 
-### Program 9: MOUNTER.C
+### Program 10: MOUNTER.C
 
 ```c
 /*
@@ -1302,6 +1378,10 @@ DRIVE SLOTS NOW
 MOUNTER DONE
 ```
 
+The microSD card here holds three DOS disks in a folder `osi/`, copied from
+`APPS.IRATA.ONLINE`'s `OSI/DOS/`. MOUNTER shows a folder's first nine entries only, so it can't
+page on to `OSI/` in `APPS.IRATA.ONLINE`'s long top folder.
+
 ## E. The floppy interface
 
 | Register | Bit | Means |
@@ -1321,7 +1401,7 @@ The ACIA ($C010/$C011) gives the track a byte at a time, 8E1 at 125 kbit/s, 88 Â
 turn is 200 ms. A `.65D` holds 2304 bytes a track, 1 to 80 tracks. The index waits until the
 track is in the card; a rewritten sector lands on the sector it replaces.
 
-### Program 10: BOOTDISK
+### Program 11: BOOTDISK
 
 The ROM's D reads track 0: address (high first), a page count, the pages; then jumps.
 
@@ -1395,7 +1475,7 @@ ONE TRACK, AND THIS
 PROGRAM IS ALL OF IT.
 ```
 
-### Program 11: INDEX
+### Program 12: INDEX
 
 ```asm
 ;=====================================================================
@@ -1583,13 +1663,18 @@ THAT IS 300 RPM
 - **F1:** READ DIRECTORY ENTRY ($F6) shortens a long name by cutting out its middle; a name
   cut that way can't be opened.
 - **F2:** READ DEVICE SLOTS ($F2) gives the file name without its folders.
-- **F3:** nothing of the card is in a FujiNet release yet (`osic1p-dev`).
+- **F3:** nothing of the card is in a FujiNet release yet: tschak909/fujinet-firmware
+  `osic1p-dev`; CONFIG's source is FujiNetWIFI/fujinet-config `osic1p-dev`.
 - **L1:** fujinet-lib sends 256 bytes of JSON query, and of path for SET_DEVICE_FULLPATH and
   OPEN_DIRECTORY, whatever the string's length; near $C000 that would read registers that act
   on reads. Give it full-size buffers.
 - **L2:** fujinet-lib flushes before each call and leaves each reply's closing $C0 in the
   pipe: flush first when mixing your own pipe code with it.
-- **L3:** the osic1p target is not in a fujinet-lib release yet.
+- **L3:** the osic1p target is not in a fujinet-lib release yet (tschak909/fujinet-lib
+  `osic1p-dev`).
+- **L4:** fujinet-lib's osic1p settings say the C1P's line end is CR (`FUJI_NATIVE_EOL`); the
+  firmware translates to and from CR LF, the card's bus's. With a translation on, send lines
+  ending in CR LF.
 - **C1, C2:** cc65's osic1p console needs `clrscr()` first, and has no stdout.
 
 The full FujiBus command reference (118 commands) is Appendix F-1 of the PDF, typeset from

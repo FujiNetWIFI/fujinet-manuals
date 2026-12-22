@@ -68,7 +68,8 @@ fixed, the places in this book that work around them can go. All were seen in th
 / F2: READ DEVICE SLOTS (\$F2) gives each slot's file name without its folders: a disk mounted
   from #tt("/osi/os65d33.65d") reads back as #tt("os65d33.65d").
 / F3: Nothing of the card is in a FujiNet release yet: its firmware is on the branch
-  osic1p-dev of fujinet-firmware, which this edition follows.
+  osic1p-dev of github.com/tschak909/fujinet-firmware, which this edition follows, and the
+  source of its CONFIG on the branch osic1p-dev of github.com/FujiNetWIFI/fujinet-config.
 
 #sub[In fujinet-lib]
 
@@ -80,7 +81,12 @@ fixed, the places in this book that work around them can go. All were seen in th
   and MOUNTER do).
 / L2: The library flushes the pipe before every call and leaves each reply's closing 192 in
   it. A program mixing its own pipe code with the library's must flush first too.
-/ L3: The osic1p target is not in a fujinet-lib release yet.
+/ L3: The osic1p target is not in a fujinet-lib release yet: it is on the branch osic1p-dev
+  of github.com/tschak909/fujinet-lib.
+/ L4: The library's osic1p settings give the C1P's line end as CR (#tt("FUJI_NATIVE_EOL")),
+  but the firmware translates to and from CR LF, the line end of the card's bus. With a
+  translation on, a line the C1P sends ends in CR LF or it isn't turned into the network's,
+  and each line that comes in ends in CR LF. NETCAT and NETCAT.C send CR LF.
 
 #sub[In cc65 on the C1P]
 
@@ -92,8 +98,9 @@ fixed, the places in this book that work around them can go. All were seen in th
 #sub[Not tried for this edition]
 
 A 4K C1P running these programs (they need 8K); the 1.97 MHz speed-up; the 48X12 and 32X28
-layouts; BASIC's #tt("WAIT 49665,128"); OS-65D's BASIC talking to the pipe; and any service
-beyond the test machine's own web and echo servers.
+layouts; BASIC's #tt("WAIT 49665,128"); OS-65D's BASIC talking to the pipe with PEEK and POKE
+(FujiNet BASIC talks to it in machine code); and any service beyond the three the programs
+use: tcpbin.com, GitHub and APPS.IRATA.ONLINE.
 
 #part("F-3. Summary")
 

@@ -1,5 +1,5 @@
-; The power-on prompt, D, CONFIG's host slots and drive slots, the SD's folders, OS-65D
-; picked into slot 1 and booted.
+; The power-on prompt, D, CONFIG's host slots and drive slots, APPS.IRATA.ONLINE's folders
+; down to OSI/DOS/, OS-65D 3.3 picked into slot 1 and booted.
 ; timeout 300
 ; env FN_SHOT_NET=1
 wait "D/C/W/M" 10
@@ -16,14 +16,42 @@ shot drives
 type P
 wait "HOST SLOTS" 20
 sleep 1
+type 3
+sleep 0.5
 type \r
-wait "OSI/" 20
+wait "APPLE_II/" 60
 sleep 2
 shot browse-root
+type .
+wait "OSI/" 30
+sleep 1
+type D
+sleep 0.4
+type D
+sleep 0.4
+type D
+sleep 0.4
+type D
+sleep 0.4
+type D
+sleep 0.4
+type D
+sleep 0.4
+type D
+sleep 0.4
+type D
+sleep 0.4
+sleep 1.5
+must "> OSI/"
+shot browse-page2
 type \r
-wait "OS65D33.65D" 20
+wait "MANUAL/" 30
 sleep 2
 shot browse-osi
+type \r
+wait "OS65D33.65D" 30
+sleep 2
+shot browse-dos
 type F
 wait "FILTER:" 10
 sleep 1
@@ -36,7 +64,10 @@ shot filtered
 type D
 sleep 0.5
 type D
+sleep 0.5
+type D
 sleep 1
+must "> OS65D33.65D"
 shot filtered-pick
 type \r
 wait "RET R/O W R/W" 20

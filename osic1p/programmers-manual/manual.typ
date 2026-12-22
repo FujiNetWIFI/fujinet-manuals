@@ -9,10 +9,13 @@
 //   fujinet-firmware  osic1p-dev ee1087604: pico/osic1p (c1p_card.h,
 //                     c1p_disk.h, client/boot.s), pico/common
 //                     (fuji_pipe.h), lib/device/rs232 (Appendix A)
-//   fujinet-lib       ~/Workspace/fnlib-osic1p (the osic1p target,
-//                     uncommitted)
+//   fujinet-lib       tschak909/fujinet-lib osic1p-dev 31ccfb9 (the
+//                     osic1p target)
+//   fujinet-osi       e97cf0d: FujiNet BASIC for OS-65D (Program 5)
 //   listings/         every program here, proven in MAME c1pfn:
-//                     make -C listings check (22 runs); FINDINGS.md
+//                     make -C listings check (24 runs); FINDINGS.md
+// Disks: apps.irata.online OSI/DOS/ and OSI/MANUAL/ (published
+// 2026-12-22, each booted from there in the rig).
 //
 // Build: make   (typst compile --root .. --font-path ../fonts)
 // ============================================================

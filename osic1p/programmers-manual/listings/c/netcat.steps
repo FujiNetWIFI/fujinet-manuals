@@ -1,15 +1,15 @@
-; NETCAT in C: a line to the rig's echo server and back, then hang up.
+; NETCAT in C: a line to tcpbin.com's echo port and back, then hang up.
 ; mount 0 %DIR%/build/netcat.65d
-; echo
+; realtime
 ; timeout 240
 tap
 wait "D/C/W/M" 10
 key "SHIFT LOCK"
 type D
-wait "HELLO FROM THE SERVER." 60
+wait "CONNECTED." 60
 sleep 1
 type "HI FROM C\r"
-wait "ECHO: HI FROM C" 30
+twice "HI FROM C" 30
 sleep 1
 shot c-netcat
 type "\r"

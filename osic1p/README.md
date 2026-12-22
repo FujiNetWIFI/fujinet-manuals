@@ -3,8 +3,24 @@
 Two preliminary books for the FujiNet card for the Ohio Scientific Superboard II and
 Challenger 1P, Revision 0: the card that plugs into J1 of the Model 600 board, where OSI's
 Model 610 plugs in. The firmware is fujinet-firmware `pico/osic1p` and `fujiversal-osic1p`
-(bring-up branch `osic1p-dev`, `ee1087604`); the hardware is fujinet-hardware
-`OSI-Challenger-1P/FujiNet-C1P-Rev0`.
+(bring-up branch `osic1p-dev`, `ee1087604`, at github.com/tschak909/fujinet-firmware); the
+hardware is fujinet-hardware `OSI-Challenger-1P/FujiNet-C1P-Rev0`. CONFIG's source is the
+branch `osic1p-dev` of FujiNetWIFI/fujinet-config, fujinet-lib's osic1p target the branch
+`osic1p-dev` of tschak909/fujinet-lib, and FujiNet BASIC for OS-65D is FujiNetWIFI/fujinet-osi.
+
+## The disks
+
+The books send readers to `apps.irata.online` (CONFIG's host slot 3), folder `OSI/`:
+
+| Folder | Holds | From |
+|---|---|---|
+| `OSI/DOS/` | `OS65D31.65D`, `OS65D32.65D`, `OS65D33.65D`, `TUTOR5.65D`, `PICODOS.65D`, `CPM65.65D`, `OS65D33-FUJINET.65D` | fujinet-firmware `pico/osic1p/tools/fetch-disks.sh` (osiweb and Mark's Lab via douggilliland/Retro-Computers; CP/M-65 via osiemu); FujiNet BASIC built from fujinet-osi `e97cf0d` |
+| `OSI/MANUAL/` | `FUJIINFO.65D`, `NETCAT.65D`, `NETCATC.65D`, `WEATHER.65D`, `MOUNTER.65D`, `BOOTDISK.65D`, `INDEX.65D`, `HELLO.TXT`, `WEATHER.JSON` | `make -C programmers-manual/listings`, and its `www/` |
+
+`OSI/MANUAL/` is served on the web too (https://apps.irata.online/OSI/MANUAL/), for the
+programs typed on the C1P, which types capitals only. Every disk there was booted from
+irata in the rig (2026-12-22). The tour in the Users Manual browses the folders live, so
+`make screens` shows irata as it is that day.
 
 | Book | For |
 |---|---|

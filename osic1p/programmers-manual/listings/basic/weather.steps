@@ -1,0 +1,25 @@
+; WEATHER: FujiNet BASIC for OS-65D 3.3 reads WEATHER.JSON from apps.irata.online
+; and has the FujiNet pick it apart, as WEATHER.C does in Section D.
+; mount 0 %DIR%/build/os65d33-fujinet.65d
+; timeout 900
+wait "D/C/W/M" 10
+key "SHIFT LOCK"
+type D
+wait "FUJINET BASIC 1.0" 120
+wait "Tutorial disk five" 90
+sleep 3
+type 9\r
+wait "system is now open" 30
+wait "Ok" 10
+type NEW\r
+sleep 1
+typefile %DIR%/weather.bas 2
+typeln "FOR I=1 TO 24:PRINT:NEXT:RUN" 1
+wait "Wednesday" 300
+sleep 2
+must "Fort Worth, Texas"
+must "NOW Clear, 71 F"
+must "Monday Sunny 75/52"
+must "Wednesday Clouds 70/51"
+shot b-fnweather
+pass

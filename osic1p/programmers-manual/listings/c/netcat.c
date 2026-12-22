@@ -3,6 +3,10 @@
  * type goes out a line at a time, what comes back goes on the screen.
  * An empty line hangs up.
  *
+ * tcpbin.com's port 4242 sends back each line it gets. Its lines end
+ * in LF, the C1P's in CR LF, so N1 opens with translation 2: the
+ * FujiNet turns CR LF into LF going out, and LF into CR LF coming back.
+ *
  * cc65's osic1p conio has no constructor: until clrscr() its screen
  * pointer is 0, so clrscr() comes first.
  */
@@ -12,7 +16,7 @@
 
 #define PASSES 40     /* keyboard looks between network looks */
 
-static const char spec[] = "N1:TCP://127.0.0.1:8077";
+static const char spec[] = "N1:TCP://TCPBIN.COM:4242";
 static char line[60];
 static uint8_t buf[256];
 
@@ -39,7 +43,7 @@ int main(void)
   clrscr();
   cputs("NETCAT IN C\r\n");
   network_init();
-  if (network_open(spec, 12, 0) != FN_ERR_OK) {  /* 12: read+write */
+  if (network_open(spec, 12, 2) != FN_ERR_OK) {  /* read+write, LF */
     cputs("CAN'T CONNECT.\r\n");
     return 1;
   }
@@ -53,9 +57,10 @@ int main(void)
         if (!len)
           break;                      /* an empty line hangs up */
         line[len++] = '\r';
+        line[len++] = '\n';
         network_write(spec, line, len);
         len = 0;
-      } else if (len < sizeof line - 1) {
+      } else if (len < sizeof line - 2) {
         line[len++] = key;
         cputc(key);
       }

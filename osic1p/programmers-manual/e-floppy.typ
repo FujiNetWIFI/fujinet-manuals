@@ -59,7 +59,7 @@ of address (high byte first), a count of 256-byte pages, then the pages, which i
 that address and runs. A track holds 2304 bytes, so a program of eight pages fits in track 0
 alone, and a one-track disk image is a whole disk.#ix("boot track")
 
-#program("Program 10: BOOTDISK", "asm/bootdisk.s", size: 8.6pt)
+#program("Program 11: BOOTDISK", "asm/bootdisk.s", size: 8.6pt)
 
 #program("MKBOOT.PY: the three bytes, and the track", "asm/mkboot.py", size: 8.4pt)
 
@@ -67,11 +67,13 @@ alone, and a one-track disk image is a whole disk.#ix("boot track")
 
 BOOTDISK lifts the head first (port B bit 7), since the ROM leaves it loaded. A longer
 program needs a loader in track 0 that reads the tracks after it: the card's own
-#tt("boot.s"), in fujinet-firmware, is the one the other programs in this Manual use.
+#tt("boot.s"), in the firmware's #tt("pico/osic1p/client"), is the one the other programs in
+this Manual use. Both disks are in OSI/MANUAL/ on APPS.IRATA.ONLINE: BOOTDISK.65D and
+INDEX.65D.
 
 #part("Timing a turn")
 
-#program("Program 11: INDEX", "asm/index.s", size: 8.6pt)
+#program("Program 12: INDEX", "asm/index.s", size: 8.6pt)
 
 #scr("a-index", "Four turns of drive A", width: 3.0in)
 

@@ -1,6 +1,5 @@
-; WEBGET: N1 OPEN, STATUS, READ and CLOSE from BASIC, against the rig's web server.
+; WEBGET: N1 OPEN, STATUS, READ and CLOSE from BASIC: HELLO.TXT on apps.irata.online.
 ; timeout 300
-; http
 wait "D/C/W/M" 10
 key "SHIFT LOCK"
 type C

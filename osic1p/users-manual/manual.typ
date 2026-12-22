@@ -11,8 +11,11 @@
 //   fujinet-firmware  osic1p-dev ee1087604: pico/osic1p (the card),
 //                     lib/device/rs232/osic1pFuji.h, the board's pin map
 //                     (lights), lib/utils (the filter's wildcards)
-//   fujinet-config    ~/Workspace/fncfg-osic1p src/osic1p (every screen
-//                     and key; uncommitted)
+//   fujinet-config    FujiNetWIFI/fujinet-config osic1p-dev 0431936,
+//                     src/osic1p (every screen and key)
+//   apps.irata.online OSI/DOS/ and OSI/MANUAL/ (published 2026-12-22;
+//                     the tour browses them live), each disk booted from
+//                     there in the rig
 //   OSI               the 1978 Users Manual, the C1P Technical Report
 //                     (where the 610 goes), the 600 parts layout (J1)
 // Screens are video RAM captured from MAME's c1pfn (the card's own
