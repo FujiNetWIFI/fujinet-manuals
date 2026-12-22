@@ -268,7 +268,8 @@ or typed at A\*), and the FujiNet printer as device 4. It needs OS-65D 3.3 and t
 memory on. Its disk is `OS65D33-FUJINET.65D` in `OSI/DOS/` on `APPS.IRATA.ONLINE` (tutorial
 disk five with FujiNet BASIC on tracks 37-39; 9 at the menu for BASIC); its source is
 [FujiNetWIFI/fujinet-osi](https://github.com/FujiNetWIFI/fujinet-osi), and every command is
-in the *OS-65D FujiNet BASIC Users Manual* (Appendix A, the quick reference). This is
+in the [OS-65D FujiNet BASIC Users Manual](OS-65D-FujiNet-BASIC-Users-Manual) (section J
+has them all on one page). This is
 WEATHER.C in FujiNet BASIC:
 
 ```basic

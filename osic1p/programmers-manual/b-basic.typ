@@ -128,8 +128,8 @@ Its disk is OS65D33-FUJINET.65D, in OSI/DOS/ on APPS.IRATA.ONLINE: OSI's OS-65D 
 C1P, with FujiNet BASIC on tracks 37 to 39 and a first line in BEXEC\* that loads it. Put it
 in drive A with CONFIG and boot: FujiNet BASIC says FUJINET BASIC 1.0, and at OS-65D's menu
 9 leaves for BASIC. Its source is in fujinet-osi, at github.com/FujiNetWIFI/fujinet-osi, and
-every command is in its own book, the _OS-65D FujiNet BASIC Users Manual_: Appendix A there
-is the quick reference.
+every command is in its own book, the _OS-65D FujiNet BASIC Users Manual_: Section J there
+has them all on one page.
 
 This program is WEATHER.C of Section D, in FujiNet BASIC:
 

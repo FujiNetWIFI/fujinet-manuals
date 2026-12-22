@@ -9,6 +9,7 @@
 #   make screens    run every program and capture every screen again (tools/rig.sh:
 #                   MAME's c1pfn, fujinet-pc, private servers; FNOSI built)
 #   make listing    copy FujiNet BASIC's source from FNOSI into listing/
+#   make wiki       the GitHub-wiki edition, from wiki/template.md
 
 TYPST := $(firstword $(wildcard /usr/bin/typst) $(shell command -v typst 2>/dev/null))
 PDF   := fujinet-basic-users-manual-osic1p.pdf
@@ -38,6 +39,10 @@ screens:
 listing:
 	cp $(FNOSI)/src/fujnet.s $(FNOSI)/src/*.inc $(FNOSI)/src/fujnet.cfg listing/
 
+WIKI := wiki/OS-65D-FujiNet-BASIC-Users-Manual.md
+wiki:
+	python3 -I ../tools/mkwiki.py wiki/template.md $(WIKI)
+
 check: $(PDF)
 	@python3 -I tools/cmdcheck.py listing/hook.inc .
 	@cmp -s listing/hook.inc $(FNOSI)/src/hook.inc 2>/dev/null || \
@@ -50,4 +55,4 @@ check: $(PDF)
 clean:
 	rm -rf $(PDF) preview build
 
-.PHONY: all watch preview screens listing check clean
+.PHONY: all watch preview screens listing wiki check clean
