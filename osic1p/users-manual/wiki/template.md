@@ -10,8 +10,12 @@
 > program running on the card's own firmware in an emulator: MAME's Challenger 1P with the
 > card's bus code grafted in, talking to the FujiNet's firmware built for a PC. Cable
 > routing, mounting and anything else only a real machine can show may change as the first
-> boards are tried. The firmware is the fujinet-firmware branch `osic1p-dev`, not yet in a
-> release.
+> boards are tried. The firmware is the branch `osic1p-dev` of
+> [tschak909/fujinet-firmware](https://github.com/tschak909/fujinet-firmware/tree/osic1p-dev),
+> not yet in a release; CONFIG's source is the branch `osic1p-dev` of
+> [FujiNetWIFI/fujinet-config](https://github.com/FujiNetWIFI/fujinet-config/tree/osic1p-dev).
+> The disks this page uses are on `APPS.IRATA.ONLINE` (host slot 3), in `OSI/`: see
+> [Where the disks are](#where-the-disks-are).
 
 Superboard II and Challenger 1P are names Ohio Scientific, Inc. gave its computers. FujiNet
 is not affiliated with Ohio Scientific or its successors.
@@ -125,13 +129,44 @@ A host is where disk images live: SD (the microSD card) or a TNFS server. RETURN
 host, E edits it, P goes to the drive slots, C to the network screen, K to the card's
 settings, ESC mounts the drives and boots.
 
+### Where the disks are
+
+A new microSD card is empty. The disks this manual uses are on `APPS.IRATA.ONLINE`, host
+slot 3, in its folder `OSI/`, beside the network games for the C1P:
+
+- **`OSI/DOS/`:** `OS65D31.65D`, `OS65D32.65D`, `OS65D33.65D` (OS-65D 3.1, 3.2, 3.3 for the
+  C1P); `TUTOR5.65D` (OS-65D 3.3's tutorial disk five); `OS65D33-FUJINET.65D` (OS-65D 3.3
+  with FujiNet BASIC); `PICODOS.65D` (PICO-DOS 1.1); `CPM65.65D` (CP/M-65).
+- **`OSI/MANUAL/`:** the Programmers Manual's programs, a disk each.
+
+The OS-65D and PICO-DOS disks are Ohio Scientific's, as the osiweb.org and Mark's Lab
+(osi.marks-lab.com) archives keep them, from the copy at
+[douggilliland/Retro-Computers](https://github.com/douggilliland/Retro-Computers); Ohio
+Scientific's rights stay with their owners. CP/M-65 is David Given's
+([davidgiven/cpm65](https://github.com/davidgiven/cpm65)), from the osiemu emulator's disks.
+FujiNet BASIC is the FujiNet project's
+([FujiNetWIFI/fujinet-osi](https://github.com/FujiNetWIFI/fujinet-osi)). A server's disks
+are for reading: put them in read-only, and copy one to the microSD card to change it.
+
 ### Choosing a disk image
+
+{{screen browse-root}}
+
+`APPS.IRATA.ONLINE`'s top folder has a folder for each computer; `OSI/` is on its second
+page (`.`):
+
+{{screen browse-page2}}
 
 {{screen browse-osi}}
 
+{{screen browse-dos}}
+
 U and D move, `,` and `.` page, RETURN opens a folder or chooses an image, B goes up, F
-filters (`*` any letters, `?` one; capitals don't matter: `OS65D*`), N makes a new disk, C
-copies, ESC goes back.
+filters files (`*` any letters, `?` one; capitals don't matter: `OS65D*`; folders always
+show, and the filter stays on in the folders you open), N makes a new disk, C copies, ESC
+goes back.
+
+{{screen filtered-pick}}
 
 Choosing an image asks for a drive slot: RETURN or R puts it in read-only, W read-write, E
 empties the slot.
@@ -155,7 +190,12 @@ R and W change the mode, E ejects, X ejects all, ESC boots:
 
 N in a folder makes a 40-track (90K) blank `.65D`; CONFIG adds the `.65D`, asks for a slot,
 and puts it there read-write. A DOS must prepare it: OS-65D 3.2's DISKETTE COPIER copies
-drive A onto it. C copies the image under the bar to another host or folder (C COPY HERE).
+drive A onto it. C copies the image under the bar to another host or folder (C COPY HERE):
+here `OS65D31.65D` from `APPS.IRATA.ONLINE`'s `OSI/DOS/` onto the microSD card.
+
+{{screen copy-host}}
+
+{{screen copy-dest}}
 
 ### The card's settings (K)
 
@@ -174,7 +214,8 @@ Below, CONFIG says whether it sees a 630, and what it sees of a 610 where the ca
 
 Saving a BASIC program under OS-65D 3.1, on a working copy:
 
-1. Copy `OSI/OS65D31.65D` into `WORK/`; put the copy in slot 1 with W (read-write); ESC.
+1. Copy `OSI/DOS/OS65D31.65D` from `APPS.IRATA.ONLINE` onto the microSD card; open SD and put
+   the copy in slot 1 with W (read-write); ESC.
 2. At FUNCTION? type `UNLOCK`.
 3. `RUN"CREATE"`, password `PASS`, file name `HELLO`, first track `33`, number of tracks `2`
    (with one, PUT says ERR #D), `Y`.
@@ -189,8 +230,11 @@ Saving a BASIC program under OS-65D 3.1, on a working copy:
 
 ### Other disks
 
-OS-65D 3.2 starts at a menu (DISKETTE COPIER copies A to B), OS-65D 3.3 at A\*, PICO-DOS asks
-MEMORY SIZE?, CP/M-65 starts at A> and draws across the whole of video memory:
+All in `OSI/DOS/`. OS-65D 3.2 starts at a menu (DISKETTE COPIER copies A to B), OS-65D 3.3 at
+A\*, tutorial disk five at a menu, OS-65D 3.3 with FujiNet BASIC says FUJINET BASIC 1.0 (it
+needs the card's memory on; the Programmers Manual and the OS-65D FujiNet BASIC Users Manual
+have its commands), PICO-DOS asks MEMORY SIZE?, CP/M-65 starts at A> and draws across the
+whole of video memory:
 
 {{screen cpm65 whole}}
 
@@ -222,7 +266,8 @@ USB on the card. J1 has no reset line: the card takes the 6502's reset-vector fe
 | 8-10 | ground | 11 | (none) | 12-14 | A2, A1, A0 |
 
 **Web page:** browse to the IP on CONFIG's network screen. **Firmware:** board
-`fujiversal-osic1p`, built from `osic1p-dev` until it joins a release; flash over USB-C with
+`fujiversal-osic1p`, built from `osic1p-dev` (tschak909/fujinet-firmware) until it joins a
+release; `.OS5` images convert to `.65D` with its `pico/osic1p/tools/mk65d.py`; flash over USB-C with
 the FujiNet flasher; the FujiNet updates the bus controller by itself on its next start.
 
 ## E. Troubleshooting hints

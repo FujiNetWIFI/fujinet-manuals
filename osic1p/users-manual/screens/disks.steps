@@ -1,5 +1,6 @@
-; Naming a host slot, a new disk, and copying a disk to another host.
-; timeout 400
+; Naming a host slot; a new disk on the microSD card; copying OS65D31.65D from
+; APPS.IRATA.ONLINE's OSI/DOS/ onto the microSD card.
+; timeout 500
 ; env FN_SHOT_NET=1
 wait "D/C/W/M" 10
 key "SHIFT LOCK"
@@ -19,10 +20,7 @@ sleep 1
 type 1
 sleep 0.5
 type \r
-wait "OSI/" 20
-sleep 1
-type \r
-wait "OS65D33.65D" 20
+wait "SD:/" 20
 sleep 1
 type N
 wait "NEW NAME:" 10
@@ -42,28 +40,57 @@ shot new-creating
 wait "ESC BACK TO THE HOSTS" 60
 sleep 2
 shot new-done
-type D
-sleep 0.4
-type D
-sleep 0.4
-type C
-wait "COPY TO HOST" 20
-sleep 2
-shot copy-host
-type \r
-wait "C COPY HERE ESC STOP" 20
+key ESC 0.3
+wait "HOST SLOTS" 20
 sleep 1
-shot copy-root
-type D
+type 3
 sleep 0.5
 type \r
-wait "SD:/WORK/" 20
+wait "APPLE_II/" 60
 sleep 1
+type .
+wait "OSI/" 30
+sleep 1
+type D
+sleep 0.4
+type D
+sleep 0.4
+type D
+sleep 0.4
+type D
+sleep 0.4
+type D
+sleep 0.4
+type D
+sleep 0.4
+type D
+sleep 0.4
+type D
+sleep 1
+must "> OSI/"
+type \r
+wait "MANUAL/" 30
+sleep 1
+type \r
+wait "OS65D31.65D" 30
+sleep 1
+type D
+sleep 1
+must "> OS65D31.65D"
+type C
+wait "COPY TO HOST" 20
+sleep 1
+type 1
+sleep 1
+shot copy-host
+type \r
+wait "C COPY HERE ESC STOP" 30
+sleep 2
 shot copy-dest
 type C
 sleep 0.3
 shot copying
-wait "ESC BACK TO THE HOSTS" 60
+wait "ESC BACK TO THE HOSTS" 120
 sleep 2
 shot copied
 pass

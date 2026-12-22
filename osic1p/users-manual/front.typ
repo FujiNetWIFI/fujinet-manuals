@@ -21,11 +21,13 @@ today.
 
 Cable routing, mounting, and anything else that only a real machine can show may change as
 the first boards are tried. So may the firmware: this edition follows the bring-up branch
-osic1p-dev of fujinet-firmware, which has not yet joined the FujiNet releases.
+osic1p-dev of fujinet-firmware, at github.com/tschak909/fujinet-firmware, which has not yet
+joined the FujiNet releases.
 
 FujiNet is free, open hardware and software, made by volunteers. The card's design is in the
-fujinet-hardware repository, its firmware in fujinet-firmware, and the CONFIG program in
-fujinet-config, all at github.com/FujiNetWIFI.
+fujinet-hardware repository at github.com/FujiNetWIFI, and its CONFIG program on the branch
+osic1p-dev of fujinet-config there. The disks this Manual uses are on APPS.IRATA.ONLINE, the
+server in CONFIG's host slot 3, in its folder OSI/: see "Where the disks are" in Section C.
 
 #v(0.25in)
 #align(center, text(size: 11.4pt, underline(offset: 3pt, stroke: 0.7pt, "NOTICE")))

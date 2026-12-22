@@ -1,6 +1,5 @@
-; WEATHER: WEATHER.JSON from the rig's web server, picked apart by the FujiNet.
+; WEATHER: the book's WEATHER.JSON from GitHub, picked apart by the FujiNet.
 ; mount 0 %DIR%/build/weather.65d
-; http
 ; timeout 240
 tap
 wait "D/C/W/M" 10

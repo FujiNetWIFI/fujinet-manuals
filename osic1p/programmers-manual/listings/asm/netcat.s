@@ -2,8 +2,12 @@
 ; NETCAT.S -- a line terminal on a TCP connection.
 ;
 ; Opens N1 on the address below, shows what comes in, then takes a
-; line from the keyboard and sends it with a CR. After each line it
+; line from the keyboard and sends it with CR LF. After each line it
 ; listens a while for the answer. An empty line hangs up.
+;
+; tcpbin.com's port 4242 sends back each line it gets. Its lines end
+; in LF, the C1P's in CR LF, so N1 opens with translation 2: the
+; FujiNet turns CR LF into LF going out, and LF into CR LF coming back.
 ;
 ; The keyboard is read with the monitor ROM's own routine at $FD00,
 ; which waits for a key, so nothing new shows while you type: it
@@ -32,7 +36,7 @@ then:   .res 1                  ; TICK at the last look
 keylen: .res 1
 
 .segment "BSS"
-keyline: .res MAXLINE + 1
+keyline: .res MAXLINE + 2
 
 .segment "STARTUP"
 
@@ -49,12 +53,12 @@ start:  cld
         jmp halt
 
 :       lda #NET1               ; OPEN: mode 12 (read and write),
-        ldx #OPEN               ; translation 0 (none), the address
+        ldx #OPEN               ; translation 2 (LF), the address
         ldy #2
         jsr bus_new
         lda #12
         jsr bus_byte
-        lda #0
+        lda #2
         jsr bus_byte
         lda #<address
         sta txt
@@ -195,8 +199,8 @@ show:   lda #<(REPLY + 6)
         jmp @next
 @done:  rts
 
-; A line from the keyboard into keyline, keylen long, CR on the end
-; (not counted in keylen until it is sent: the CR goes too).
+; A line from the keyboard into keyline, keylen long, CR LF on the end
+; when it isn't empty (counted in keylen: they go too).
 getline:
         lda #0
         sta keylen
@@ -225,7 +229,10 @@ getline:
         beq @none
         lda #$0D
         sta keyline,x
+        lda #$0A
+        sta keyline+1,x
+        inc keylen
         inc keylen
 @none:  rts
 
-address: .byte "N1:TCP://127.0.0.1:8077", 0
+address: .byte "N1:TCP://TCPBIN.COM:4242", 0

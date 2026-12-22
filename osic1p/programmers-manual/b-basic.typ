@@ -7,8 +7,9 @@
 
 The BASIC in the computer's ROM can reach the card with PEEK and POKE, and nothing else is
 needed to talk to the FujiNet. It is slow, about 27 bytes a second through the pipe, but it is
-always there, and it shows every byte. This section's four programs find the card, prove a
-trap, read the host slots in a packet built by hand, and read a web page.#ix("BASIC")
+always there, and it shows every byte. This section's first four programs find the card,
+prove a trap, read the host slots in a packet built by hand, and read a web page. The fifth
+is OS-65D's BASIC with FujiNet BASIC, which does the packets for it.#ix("BASIC")
 
 To get to BASIC: press #BREAK, then #key("C"), and answer MEMORY SIZE? and TERMINAL WIDTH?
 with #RETURN. With the card's memory on, BASIC says 31999 BYTES FREE. #SHIFTLOCK must be down
@@ -104,10 +105,44 @@ how much has come, reads it, and closes:#ix("network devices")#ix("web page")
   [READ], [\$52 (82)], [one two-byte parameter (descriptor 5): how many. Reply: the bytes.],
   [CLOSE], [\$43 (67)], [no parameters.])
 
-The address here is the test server the program was proven against; put any web page's in
-line 30, as #tt("N1:HTTP://") and the rest. Line 150 reads at most 512 bytes at a time, which
-is all R() holds.
+Line 30's page is HELLO.TXT, beside this Manual's disks in OSI/MANUAL/ on APPS.IRATA.ONLINE,
+which serves its files on the web too. Put any web page's address there instead, as
+#tt("N1:HTTP://") or #tt("N1:HTTPS://") and the rest. With #SHIFTLOCK down the C1P types
+capitals only: a page whose path has small letters needs #SHIFTLOCK up while you type them.
+Line 150 reads at most 512 bytes at a time, which is all R() holds.
 
 The ROM's PRINT takes a carriage return (13) back to the start of the line *without* moving
 down, so line 190 makes a 13 a PRINT of its own, and line 200 drops the line feeds (10) a web
 page has.
+
+#part("FujiNet BASIC for OS-65D")
+
+OS-65D 3.3's BASIC can leave the packets to FujiNet BASIC: a resident program that gives
+OS-65D the network commands of the Apple II's FujiNet BASIC, as DOS commands. A program sends
+one with #tt("DISK!\"...\""), as it sends OS-65D's own, or you type it at the A\* prompt.
+There are commands to open, read, write and close a connection, to parse JSON, and to work
+with files on a server, and the FujiNet printer is OS-65D's device 4. FujiNet BASIC needs
+OS-65D 3.3 and 32K: the card's memory on.#ix("FujiNet BASIC")#ix("OS-65D")
+
+Its disk is OS65D33-FUJINET.65D, in OSI/DOS/ on APPS.IRATA.ONLINE: OSI's OS-65D 3.3 for the
+C1P, with FujiNet BASIC on tracks 37 to 39 and a first line in BEXEC\* that loads it. Put it
+in drive A with CONFIG and boot: FujiNet BASIC says FUJINET BASIC 1.0, and at OS-65D's menu
+9 leaves for BASIC. Its source is in fujinet-osi, at github.com/FujiNetWIFI/fujinet-osi, and
+every command is in its own book, the _OS-65D FujiNet BASIC Users Manual_: Appendix A there
+is the quick reference.
+
+This program is WEATHER.C of Section D, in FujiNet BASIC:
+
+#program("Program 5: WEATHER, IN FUJINET BASIC", "basic/weather.bas")
+
+#scr("b-fnweather", "The same document as WEATHER.C, from OS-65D's BASIC", width: 3.0in)
+
+NOPEN opens channel 1 for reading (4), translation 0. NJSONPARSE has the FujiNet read the
+whole document and parse it, and each NJSONQUERY puts one field into a string. A string
+argument with a \$ in it is a BASIC string, as U\$ and R\$ are; any other is text as it
+stands, as /PLACE is.
+
+Everything is in capitals, as the C1P types it. The FujiNet finds JSON's names whatever their
+case, so /NOW/TEMP finds "now" and "temp". A web server's paths do care, and this copy of
+WEATHER.JSON is on APPS.IRATA.ONLINE, whose folders are named in capitals.
+

@@ -1,18 +1,20 @@
-; NETCAT: a line terminal to the rig's echo server, two lines, then hang up.
+; NETCAT: a line terminal to tcpbin.com's echo port, two lines, then hang up.
 ; mount 0 %DIR%/build/netcat.65d
-; echo
+; realtime
 ; timeout 240
 tap
 wait "D/C/W/M" 10
 key "SHIFT LOCK"
 type D
-wait "HELLO FROM THE SERVER." 60
-sleep 2.5
+wait "CONNECTED." 60
+wait "> " 30
+sleep 1
 type "HI THERE\r"
-wait "ECHO: HI THERE" 30
+twice "HI THERE" 30
+wait "> " 30
 sleep 2.5
 type "THIS IS A C1P\r"
-wait "ECHO: THIS IS A C1P" 30
+twice "THIS IS A C1P" 30
 sleep 2.5
 shot a-netcat
 type "\r"

@@ -56,14 +56,11 @@ text = text.replace('C1P_STEPS=$STEPS C1P_TRACE=${TRACE:+$OUT/fdc.trace} timeout
 open(path, "w").write(text)
 PY
 
-# The SD the screens browse, made fresh for each scenario: the DOS images under osi/, an
-# empty work/, and whatever its `; sd DEST DISK` lines put there (DISK from build/disks).
+# The SD the screens browse, made fresh for each scenario: empty, as a reader's new
+# microSD card is, but for what its `; sd DEST DISK` lines put there (DISK from
+# build/disks). The DOS disks the screens browse are APPS.IRATA.ONLINE's OSI/DOS/, live.
 fresh_sd() {
     find "$FNPC/SD" -mindepth 1 -maxdepth 1 ! -name .run -exec rm -rf {} +
-    mkdir -p "$FNPC/SD/osi" "$FNPC/SD/work"
-    for disk in os65d33 os65d32 os65d31 picodos cpm65a tutor5; do
-        cp "$C1P/build/disks/$disk.65d" "$FNPC/SD/osi/"
-    done
     while read -r semi key dest src; do
         [ "$semi" = ";" ] && [ "$key" = sd ] || continue
         mkdir -p "$(dirname "$FNPC/SD/$dest")"

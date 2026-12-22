@@ -17,9 +17,16 @@ bus code grafted in, at the stock 0.98 MHz, talking to the FujiNet's firmware bu
 The book prints the very files that ran, so a listing can't drift from a program that works.
 Every screen shown is the program's own, captured from video memory.
 
-This edition follows the bring-up branch osic1p-dev of fujinet-firmware, and the osic1p
-target of fujinet-lib as it stood in December 2026, before either joined a release. Section
-F lists what writing the programs turned up.
+This edition follows the card's bring-up branches as they stood in December 2026, before
+they joined a release: osic1p-dev of fujinet-firmware, at github.com/tschak909/fujinet-firmware,
+and osic1p-dev of fujinet-lib, at github.com/tschak909/fujinet-lib. Section F lists what
+writing the programs turned up.
+
+The programs' disks are ready made on APPS.IRATA.ONLINE, the server in CONFIG's host slot 3:
+this Manual's in its folder OSI/MANUAL/, and the DOS disks in OSI/DOS/. Every listing's
+source is in the fujinet-manuals repository at github.com/FujiNetWIFI, in
+osic1p/programmers-manual/listings, and the network programs talk to public servers, so each
+works as printed.
 
 #v(0.25in)
 #align(center, text(size: 11.4pt, underline(offset: 3pt, stroke: 0.7pt, "NOTICE")))

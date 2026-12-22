@@ -126,6 +126,19 @@ local function shows(text)
     return screen_text():find(text, 1, true) ~= nil or window_text():find(text, 1, true) ~= nil
 end
 
+-- How many times the text shows on the screen's rows (an echo repeats a typed line).
+local function count_shown(text)
+    local total, from = 0, 1
+    local screen = screen_text()
+    while true do
+        local found = screen:find(text, from, true)
+        if not found then
+            return total
+        end
+        total, from = total + 1, found + #text
+    end
+end
+
 local function finish(passed, why)
     if verdict_given then
         return
@@ -237,6 +250,13 @@ local function run_step()
             advance = true
         elseif tnow - step_start > (secs or 30) then
             finish(false, "timeout waiting for " .. text)
+            return
+        end
+    elseif verb == "twice" then
+        if count_shown(text) >= 2 then
+            advance = true
+        elseif tnow - step_start > (secs or 30) then
+            finish(false, "timeout waiting for a second " .. text)
             return
         end
     elseif verb == "type" then

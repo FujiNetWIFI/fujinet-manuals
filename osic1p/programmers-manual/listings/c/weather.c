@@ -1,8 +1,9 @@
 /*
- * WEATHER.C -- fetch a JSON document over HTTP and let the FujiNet's
+ * WEATHER.C -- fetch a JSON document over HTTPS and let the FujiNet's
  * JSON parser pick fields out of it: the C1P never sees the JSON.
+ * The document is this book's own WEATHER.JSON, on GitHub.
  *
- *   OPEN   N1:HTTP://host/path, mode 4 (read)
+ *   OPEN   N1:HTTPS://host/path, mode 4 (read)
  *   PARSE  the FujiNet reads the whole reply and parses it
  *   QUERY  /now/temp, /days/0/day ... each answer is plain text
  */
@@ -11,7 +12,9 @@
 #include <conio.h>
 #include <fujinet-network.h>
 
-static const char url[] = "N1:HTTP://127.0.0.1:8076/WEATHER.JSON";
+static const char url[] = "N1:HTTPS://raw.githubusercontent.com/"
+  "FujiNetWIFI/fujinet-manuals/main/osic1p/programmers-manual/"
+  "listings/www/WEATHER.JSON";
 static char path[24];
 static char query[MAX_JSON_QUERY_LEN];  /* fujinet-lib sends all 256 */
 static char value[40];

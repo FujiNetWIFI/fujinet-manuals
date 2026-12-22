@@ -112,19 +112,29 @@ The Programmer's Manual's Appendix B is drawn from F2-F8.
 
 - FUJIBUS: `C0 70 F4 06 00 6B 00 C0`, then `C0 70 06 06 01 8B 00` + 256 bytes.
 - WEBGET:
-  - OPEN `C0 71 4F 2A 00 1F 02 04 00 "N1:HTTP://127.0.0.1:8076/HELLO.TXT" C0`, then ACK
-    `C0 71 06 06 00 7D 00 C0`.
+  - OPEN `C0 71 4F 39 00 8F 02 04 00 "N1:HTTPS://APPS.IRATA.ONLINE/OSI/MANUAL/HELLO.TXT" C0`,
+    then ACK `C0 71 06 06 00 7D 00 C0`.
   - STATUS `C0 71 53 06 00 CA 00 C0`, then `… 3D 00 00 01`.
   - READ `C0 71 52 08 00 0E 05 3D 00 C0`, then 61 bytes.
   - CLOSE `C0 71 43 06 00 BA 00 C0`.
 - FUJIINFO: CONTROL 08 and 60, then `C0 70 C4 06 00 3B 00 C0` with a 240-byte reply.
 - asm NETCAT:
-  - OPEN `… 0C 00 "N1:TCP://127.0.0.1:8077"`.
-  - WRITE `C0 71 57 11 00 20 05 09 00 "HI THERE\r" C0`.
+  - OPEN `C0 71 4F 20 00 02 02 0C 02 "N1:TCP://TCPBIN.COM:4242" C0`: mode 12, translation 2.
+  - WRITE `C0 71 57 12 00 2C 05 0A 00 "HI THERE\r\n" C0`.
 - fujinet-lib sends descriptors 0Ah, 10h, 15h and 0Dh where the book's library sends 02h,
   00h and 05h. It FLUSHes before every call and leaves each reply's closing C0 for the next
   FLUSH.
 - MOUNTER: F4, F9, F7, F6 (maxlen 14h), F5, E2, F8 01 01, F2.
+
+## F10. The C1P's line end: CR in fujinet-lib, CR LF in the firmware
+
+Found moving the NETCATs to tcpbin.com:4242 (2026-12-22), which echoes only lines that end in
+LF and answers with LF. With N1 opened in translation 2 (LF) and lines ending in CR, the
+FujiNet sent `HI FROM C\r` as it was: no echo, and tcpbin hung up 15 s later. The firmware's
+RS232 bus gives `busEOL()` = CR LF (fujinet-firmware osic1p-dev `lib/bus/rs232/rs232.h`), and
+translation swaps the native EOL for the network's, so only CR LF becomes LF. fujinet-lib's
+osic1p target says `FUJI_NATIVE_EOL "\r"`. Both NETCATs now end a line with CR LF and pass
+both ways; a received LF arrives as CR LF, which their printing already handles.
 
 ## Not tested
 
@@ -133,5 +143,5 @@ The Programmer's Manual's Appendix B is drawn from F2-F8.
 - the 1.97 MHz speed-up;
 - the 48x12 and 32x28 layouts;
 - BASIC's `WAIT 49665,128`;
-- OS-65D's BASIC;
-- any service beyond the rig's own web and echo servers.
+- OS-65D's BASIC with PEEK and POKE (FujiNet BASIC, `basic/weather.bas`, is tested);
+- any service beyond tcpbin.com:4242, raw.githubusercontent.com and apps.irata.online.

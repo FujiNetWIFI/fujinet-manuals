@@ -7,10 +7,11 @@
 #   make frames    decode the FujiBus traffic the last check's scenarios tapped
 #
 # Variables, passed down: FW (a fujinet-firmware tree with pico/osic1p),
-# FNLIB (fujinet-lib with the osic1p target built); rig.sh reads FW, WORK,
+# FNLIB (fujinet-lib with the osic1p target built), FNBASIC (fujinet-osi's
+# FujiNet BASIC, built); rig.sh reads FW, WORK,
 # FNPC, FUJINET_TCP, FNPC_WEB, PORT_HTTP, PORT_ECHO. See README.md.
 
-SCENARIOS := basic/poketest basic/probe basic/fujibus basic/webget \
+SCENARIOS := basic/poketest basic/probe basic/fujibus basic/webget basic/weather \
              asm/fujiinfo asm/netcat asm/bootdisk asm/index \
              c/netcat c/weather c/mounter
 
