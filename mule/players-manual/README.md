@@ -12,6 +12,7 @@ This is the player's guide to [The FujiNet Multiplayer M.U.L.E.](https://github.
 - Intellivision
 - Bally Astrocade
 - Atari 2600
+- OSI Challenger 1P
 
 Each edition is built three ways from a single source:
 
@@ -84,11 +85,11 @@ The converted graphics in the screenshots are Electronic Arts'.
 
 ### Wiki
 
-Copy `wiki/*.md` and `wiki/images/` into a checkout of the wiki's git repository (`fujinet-firmware.wiki.git`), then commit and push. `MULE-Players-Guide.md` is the landing page and links to the ten editions.
+Copy `wiki/*.md` and `wiki/images/` into a checkout of the wiki's git repository (`fujinet-firmware.wiki.git`), then commit and push. `MULE-Players-Guide.md` is the landing page and links to the eleven editions.
 
 ### WordPress (fujinet.online)
 
-The WXR holds a parent page, *M.U.L.E. Player's Guide*, with ten child pages, plus one attachment entry for each picture. The importer copies each picture from the URL given in its attachment entry, `--media-base` (`MEDIA=` in the Makefile).
+The WXR holds a parent page, *M.U.L.E. Player's Guide*, with eleven child pages, plus one attachment entry for each picture. The importer copies each picture from the URL given in its attachment entry, `--media-base` (`MEDIA=` in the Makefile).
 
 1. Put the contents of `wordpress/images.zip` at that URL. The default is `https://apps.irata.online/mule/manual/images/`; build with `MEDIA=...` to use another location.
 2. In WordPress, go to Tools → Import → WordPress, upload `mule-players-guide.wxr`, assign the author, and tick **Download and import file attachments**.

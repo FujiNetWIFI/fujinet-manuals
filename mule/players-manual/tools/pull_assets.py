@@ -44,6 +44,8 @@ TARGETS = {
     "intv":       ((1, 1), None,               (64, 48, 64, 64)),
     "astrocade":  ((2, 2), None,               (32, 34, 32, 24)),
     "atari-2600": ((2, 2), None,               None),   # shots are 2x wide already
+    "osic1p":     ((1, 1), None,               (96, 96, 64, 72)),   # (4:3 already)
+    "osic1p-48":  ((1, 1), None,               (16, 48, 80, 96)),
 }
 
 # the test board's plots (teststart.c): plot number per icon

@@ -1,6 +1,6 @@
 # M.U.L.E. — THE FUJINET MULTIPLAYER EDITION: PLAYER'S GUIDE
 # (1983 Electronic Arts M.U.L.E. booklet styling, square pages)
-# One source, ten editions, three outputs: PDF, FujiNet wiki, WordPress (WXR),
+# One source, eleven editions, three outputs: PDF, FujiNet wiki, WordPress (WXR),
 # plus a one-page cheat sheet (PDF) per edition.
 # Requires Typst 0.13+ and python3 with PyYAML and Pillow.
 
@@ -9,7 +9,7 @@ GAME  ?= $(HOME)/Workspace/fujinet-multiplayer-mule
 # where the WordPress importer will fetch the pictures from (see README.md)
 MEDIA ?= https://apps.irata.online/mule/manual/images/
 
-PLATFORMS := atari apple2 coco msdos adam msx lynx intv astrocade a2600
+PLATFORMS := atari apple2 coco msdos adam msx lynx intv astrocade a2600 osic1p
 # file name for each edition
 NAME_atari     := Atari-8-bit
 NAME_apple2    := Apple-II
@@ -21,6 +21,7 @@ NAME_lynx      := Atari-Lynx
 NAME_intv      := Intellivision
 NAME_astrocade := Bally-Astrocade
 NAME_a2600     := Atari-2600
+NAME_osic1p    := OSI-Challenger-1P
 PDFS := $(foreach p,$(PLATFORMS),pdf/MULE-Players-Guide-$(NAME_$(p)).pdf)
 SHEETS := $(foreach p,$(PLATFORMS),pdf/MULE-Cheat-Sheet-$(NAME_$(p)).pdf)
 TYPSTFLAGS := --font-path fonts --ignore-system-fonts

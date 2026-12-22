@@ -331,4 +331,45 @@ a2600:
     - [RESET held for a second, Leave the table]
     - [Left difficulty switch at A, Sound off]
 
-order: [atari, apple2, coco, msdos, adam, msx, lynx, intv, astrocade, a2600]
+osic1p:
+  name: Challenger 1P
+  machine: C1P
+  long: Ohio Scientific Challenger 1P and Superboard II
+  slug: osic1p
+  shots: osic1p
+  shots_alt: osic1p-48
+  alt_name: 48 x 12
+  alt_once: true
+  file: mule.65d
+  tnfs: tnfs://irata.online/mule/osic1p/mule.65d
+  needs:
+    - An Ohio Scientific Challenger 1P or Superboard II with 8K on its board (a Series II for the 48 x 12 screen)
+    - The FujiNet card for the Challenger 1P, with its 24K of RAM turned on
+    - An OSI 630 board for colour and sound (optional)
+    - A joystick (optional)
+  boot:
+    - "In CONFIG, mount *mule.65d* in drive A and press ESC: CONFIG boots it. CONFIG's settings pick the screen (24X24 or 48X12) and the colour."
+    - "The game reads each phase from the disk as it begins: a pause of a second or so (a little longer the first time, over the network)."
+    - "Pressing ESC at the table list ends the game and brings up the ROM's prompt, D/C/W/M ?. Press D to start CONFIG again."
+  notes:
+    - "The C1P draws the game with its own characters. The M.U.L.E. is its robot, and the tables in **The Land** show how a plot looks."
+    - "With a 630 board in colour, each colonist is a little man in their colour, and their plots, name and numbers are tinted with it. In black and white, colonists and their plots show seat numbers, 1 to 4."
+    - "On a Series II's 48 x 12 screen the plots are wider, and text pages fold two lines into a row. This guide shows the 24 x 24 screen in colour, with 48 x 12 pictures where they differ."
+    - "Sound needs the 630 board. Without one the game is silent."
+  keys:
+    stick: the joystick (or W A S D)
+    button: SPACE
+    end: RETURN
+    leave: ESC
+    sitout: "0"
+    mute: CTRL-S
+  controls:
+    - [W A S D or the joystick, "Walk; move up and down in auctions; left and right in the lobby"]
+    - [SPACE or the joystick's button, The button]
+    - [RETURN, "End your development turn; finish your name"]
+    - ["0", "Declaring: sit this good out"]
+    - [ESC, "Leave the table (at the table list: quit)"]
+    - [RUB OUT, Rub out (name entry)]
+    - [CTRL-S, Sound off and on]
+
+order: [atari, apple2, coco, msdos, adam, msx, lynx, intv, astrocade, a2600, osic1p]
