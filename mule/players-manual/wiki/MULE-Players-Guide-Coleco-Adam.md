@@ -28,7 +28,7 @@
 
 The colony ship has dropped you on Irata with a little money, a little food and a lot of hope. Over twelve months you will claim land, buy M.U.L.E.s, fit them out to farm, make energy or mine, and trade what they produce. You are competing with the other colonists to be the richest. But you are also stuck with them: if the colony fails, everybody loses.
 
-This edition of M.U.L.E. is played over the Internet with **FujiNet**. Your Adam plays the game on its own screen while a server keeps everyone's colony in step. The other three colonists can be playing on an Atari, an Apple, a CoCo, a PC, an Adam, an MSX, a Lynx, an Intellivision, an Astrocade or a 2600. Any seat that no person takes is played by the computer, so there is always a full colony of four.
+This edition of M.U.L.E. is played over the Internet with **FujiNet**. Your Adam plays the game on its own screen while a server keeps everyone's colony in step. The other three colonists can be playing on an Atari, an Apple, a CoCo, a PC, an Adam, an MSX, a Lynx, an Intellivision, an Astrocade, a 2600 or a Challenger 1P. Any seat that no person takes is played by the computer, so there is always a full colony of four.
 
 ### What You Will Need
 
@@ -150,7 +150,7 @@ The colony is a map of **45 plots**: five rows of nine. The **town**, with its s
 
 <img src="images/mule-adam-09-develop-map.png" width="480" alt="Develop map">
 
-*The town in the middle, the river through it, mountains and plains on either side. A coloured frame shows who owns a plot. The figure inside shows what it makes.*
+*The town in the middle, the river through it, mountains and plains on either side. A plot in its owner's colour is theirs. The figure inside shows what it makes.*
 
 ### What Grows Where
 

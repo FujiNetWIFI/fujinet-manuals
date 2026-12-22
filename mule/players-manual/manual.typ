@@ -1,7 +1,7 @@
 // =============================================================================
 // M.U.L.E. -- The FujiNet Multiplayer Edition: Player's Guide
 //
-// One source, ten editions:
+// One source, eleven editions:
 //   typst compile --font-path fonts --input platform=atari manual.typ out.pdf
 // The text, tables and pictures for the edition come from build/<platform>.json
 // (tools/expand.py, from content/*.yaml), so this file is only the house
@@ -253,7 +253,7 @@
     set text(size: 7.6pt)
     [*M.U.L.E.* was designed by Ozark Softscape (Dan Bunten, Bill Bunten, Jim Rushing and Alan Watson) and published by Electronic Arts in 1983 for the Atari 400 and 800.]
     parbreak()
-    [*The FujiNet Multiplayer Edition* is a network version made by the FujiNet community. A server plays the original's Tournament Game by its original rules, and clients on ten machines show it the 1983 way. Its pictures are converted from the 1983 Atari disk and remain the property of their owners.]
+    [*The FujiNet Multiplayer Edition* is a network version made by the FujiNet community. A server plays the original's Tournament Game by its original rules, and clients on eleven machines show it the 1983 way. Its pictures are converted from the 1983 Atari disk and remain the property of their owners.]
     parbreak()
     [The pictures in this guide were taken from the #ed.name edition of the game. Everything in it applies to every edition: only the pictures, the controls and the way the game is loaded differ.]
     parbreak()

@@ -32,7 +32,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 C = os.path.join(ROOT, "content")
 
-ALT_SCENES = ("02-lobby", "08-develop-town", "09-develop-map")   # MS-DOS: CGA beside PCjr
+ALT_SCENES = ("02-lobby", "08-develop-town", "09-develop-map")   # MS-DOS: CGA beside PCjr; C1P: 48 x 12
 GOODS = ("food", "energy", "smithore", "crystite")
 
 
@@ -76,6 +76,7 @@ class Ed:
         alt = self.p.get("shots_alt")
         self.alt = alt
         self.alt_manifest = self._manifest(alt) if alt else None
+        self.alt_shown = set()
 
     @staticmethod
     def _manifest(t):
@@ -90,6 +91,10 @@ class Ed:
 
     def alt_scene(self, n):
         if self.alt and n in ALT_SCENES and n in self.alt_manifest["scenes"]:
+            if self.p.get("alt_once"):          # each second picture only where it first appears
+                if n in self.alt_shown:
+                    return None
+                self.alt_shown.add(n)
             return {"img": f"assets/{self.alt}/screens/{n}.png", "label": self.p.get("alt_name", "")}
         return None
 

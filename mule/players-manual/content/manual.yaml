@@ -19,7 +19,7 @@ chapters:
   blocks:
   - p: "**M.U.L.E.** is a game of exploration and economic development. Up to four players try to settle a distant planet with the help of the M.U.L.E., a mule-like machine they will all learn to hate."
   - p: "The colony ship has dropped you on Irata with a little money, a little food and a lot of hope. Over twelve months you will claim land, buy M.U.L.E.s, fit them out to farm, make energy or mine, and trade what they produce. You are competing with the other colonists to be the richest. But you are also stuck with them: if the colony fails, everybody loses."
-  - p: "This edition of M.U.L.E. is played over the Internet with **FujiNet**. Your {machine} plays the game on its own screen while a server keeps everyone's colony in step. The other three colonists can be playing on an Atari, an Apple, a CoCo, a PC, an Adam, an MSX, a Lynx, an Intellivision, an Astrocade or a 2600. Any seat that no person takes is played by the computer, so there is always a full colony of four."
+  - p: "This edition of M.U.L.E. is played over the Internet with **FujiNet**. Your {machine} plays the game on its own screen while a server keeps everyone's colony in step. The other three colonists can be playing on an Atari, an Apple, a CoCo, a PC, an Adam, an MSX, a Lynx, an Intellivision, an Astrocade, a 2600 or a Challenger 1P. Any seat that no person takes is played by the computer, so there is always a full colony of four."
   - h: What You Will Need
   - gen: needs
   - h: About This Guide
@@ -87,7 +87,7 @@ chapters:
   title: The Land
   blocks:
   - p: "The colony is a map of **45 plots**: five rows of nine. The **town**, with its store, sits in the very middle. The **river** runs down the middle column. **Mountains** are scattered on either side, one, two or three peaks to a plot. Everything else is open **plains**. Hidden underground, there are deposits of **Crystite**."
-  - shot: { scene: 09-develop-map, title: The Colony, caption: "The town in the middle, the river through it, mountains and plains on either side. A coloured frame shows who owns a plot. The figure inside shows what it makes." }
+  - shot: { scene: 09-develop-map, title: The Colony, caption: "The town in the middle, the river through it, mountains and plains on either side. A plot in its owner's colour is theirs. The figure inside shows what it makes." }
   - h: What Grows Where
   - p: "A M.U.L.E. on a plot produces one of four goods. How much it makes depends on the ground. The numbers below are the average monthly output of one M.U.L.E., before any bonuses or luck."
   - gen: terrain

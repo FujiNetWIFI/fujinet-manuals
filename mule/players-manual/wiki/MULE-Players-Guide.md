@@ -16,5 +16,6 @@ M.U.L.E. is played over the Internet with FujiNet. Up to four colonists share a 
 - [[Intellivision|MULE-Players-Guide-Intellivision]] (Mattel Intellivision)
 - [[Bally Astrocade|MULE-Players-Guide-Bally-Astrocade]] (Bally Professional Arcade / Astrocade)
 - [[Atari 2600|MULE-Players-Guide-Atari-2600]] (Atari 2600 VCS)
+- [[Challenger 1P|MULE-Players-Guide-Challenger-1P]] (Ohio Scientific Challenger 1P and Superboard II)
 
 A printable PDF of each guide is available as well.
