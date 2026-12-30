@@ -41,6 +41,12 @@ type D
 sleep 0.4
 type D
 sleep 0.4
+type D
+sleep 0.4
+type D
+sleep 0.4
+type D
+sleep 0.4
 sleep 1.5
 must "> OSI/"
 shot browse-page2
@@ -83,7 +89,7 @@ sleep 1
 type P
 wait "DRIVE SLOTS" 20
 sleep 2
-must "1 R/O OS65D33.65D"
+must "1A R/O OS65D33.65D"
 shot drives-mounted
 key ESC 0.3
 sleep 0.4

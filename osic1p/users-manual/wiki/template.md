@@ -38,7 +38,7 @@ Ohio Scientific's Model 610 accessory board plugs in. It does the 610's work, an
 
 - **24K of memory** at $2000-$7FFF, three blocks of 8K. With the 600 board's 8K, BASIC has
   31999 bytes free.
-- **Two disk drives,** A and B, answering exactly as the 610's mini-floppy interface. The
+- **Four disk drives,** A to D, answering exactly as the 610's mini-floppy interface. The
   ROM's D boots from them; OS-65D, PICO-DOS and CP/M-65 run from them unchanged. The
   diskettes are `.65D` disk images on the card's microSD or on a server.
 - **The FujiNet:** joined to your WiFi, it keeps the disk images, reaches servers, and
@@ -173,7 +173,8 @@ empties the slot.
 
 {{screen pick-slot}}
 
-**Slots 1 and 2 are the computer's drives A and B.** The other six are for programs that
+**Slots 1 to 4 are the computer's drives A to D,** and CONFIG shows each one's letter. In
+OS-65D, `SE C` at the `A*` prompt turns to drive C. The other four are for programs that
 read disk images through the card.
 
 ### Drive slots and booting

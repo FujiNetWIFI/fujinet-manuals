@@ -55,8 +55,8 @@ track of drive A and runs it.]
 hosts and the disks.]
 #gloss("Disk image")[A file that holds everything a diskette would: on the card, a .65D file
 of 40 tracks.]
-#gloss("Drive slot")[One of the FujiNet's eight places for a disk image. Slots 1 and 2 are
-the computer's drives A and B.]
+#gloss("Drive slot")[One of the FujiNet's eight places for a disk image. Slots 1 to 4 are
+the computer's drives A to D.]
 #gloss("FujiBus")[The language programs use to ask the FujiNet for things, sent through the
 card's pipe.]
 #gloss("FujiNet")[The network computer on the card, an ESP32-S3, and the free project that

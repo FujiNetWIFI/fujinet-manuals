@@ -67,6 +67,13 @@ type D
 sleep 0.4
 type D
 sleep 1
+type D
+sleep 0.4
+type D
+sleep 0.4
+type D
+sleep 0.4
+sleep 1
 must "> OSI/"
 type \r
 wait "MANUAL/" 30

@@ -5,7 +5,7 @@
 
 CONFIG is the FujiNet's own program for the computer. It starts each time you switch the
 computer on and press #key("D"), and it is how you tell the FujiNet which network to join,
-where your disk images are, and which of them go in drives A and B. When you are done,
+where your disk images are, and which of them go in drives A to D. When you are done,
 #ESC puts the disks in the drives and boots the computer from drive A.#ix("CONFIG")
 
 Every CONFIG screen has the same parts: a title line with the network's name, a heading for
@@ -123,9 +123,11 @@ and shows the image's size.#ix("drive slots")
 
 #scr("pick-slot", "Which slot for OS65D33.65D?", width: 3.1in, label: <fig-slot>)
 
-The FujiNet has eight drive slots. *Slots 1 and 2 are the computer's drives A and B,* the two
-drives the 610's mini-floppy interface had. The other six are kept for programs that read
-disk images through the card themselves; the computer's DOS does not see them.
+The FujiNet has eight drive slots. *Slots 1 to 4 are the computer's drives A to D,* the four
+drives OS-65D, PICO-DOS and CP/M can choose, and CONFIG shows each one's letter beside its
+number. In OS-65D, SE C at the A\* prompt, or DISK!"SE C" in BASIC, turns to drive C. The
+other four slots are kept for programs that read disk images through the card themselves; the
+computer's DOS does not see them.
 
 #warning[Put the master copy of a disk in read-only. Use read-write only for a disk you mean
 to change: a working copy.]
@@ -199,7 +201,7 @@ it:
   turned off goes quiet at the next reset, so CONFIG never pulls its own memory out from under
   itself; until then the screen shows OFF\* (#figref(<fig-cardoff>)). DIP means the switch on
   the card is holding the block off.
-- *4: Floppy drives.* The card's drives A and B, on and off the same way.
+- *4: Floppy drives.* The card's drives A to D, on and off the same way.
 - *5: Layout.* How CONFIG and your programs lay out the screen: 24X24 (every C1P), 48X12 (a
   Series II), or 32X28 (the Superboard III's screen).
 - *6: Color.* On for a 630 color board. NONE means CONFIG sees no 630.

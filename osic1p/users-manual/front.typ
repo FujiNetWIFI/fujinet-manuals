@@ -10,7 +10,7 @@
 This Manual describes the FujiNet for the Ohio Scientific Superboard II and Challenger 1P,
 Revision 0: a card that plugs into J1, the 40-pin expansion socket of the Model 600 board,
 where Ohio Scientific's own Model 610 accessory board plugs in. It gives the computer 24K of
-memory, two disk drives whose diskettes are files on an SD card or a server, and a way onto
+memory, four disk drives whose diskettes are files on an SD card or a server, and a way onto
 the network.
 
 This edition was written from the card's Revision 0 design files and its firmware. Every

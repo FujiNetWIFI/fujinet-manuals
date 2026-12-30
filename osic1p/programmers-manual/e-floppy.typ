@@ -5,26 +5,26 @@
 
 #sub[Introduction]
 
-The card's drives A and B answer as the 610's mini-floppy interface did, down to the timing:
+The card's drives A to D answer as the 610's mini-floppy interface did, down to the timing:
 a 6820 PIA at \$C000 to choose a drive, move the head and see the index hole, and a 6850 ACIA
 at \$C010 that hands over the bytes of the track as the diskette turns under the head. The
-diskettes are disk images in drive slots 1 and 2. This section shows what a program sees
+diskettes are disk images in drive slots 1 to 4. This section shows what a program sees
 there, then makes a disk of its own and times a turn.#ix("floppy interface")
 
 #part("The PIA")
 
 #ttable(columns: (1.0in, 0.8in, 1fr),
   [Register], [Bit], [Means],
-  [\$C000 port A], [0], [drive A not ready (0 = ready)],
+  [\$C000 port A], [0], [drive A or C not ready (0 = ready)],
   [], [1], [not at track 0 (0 = at track 0)],
-  [], [4], [drive B not ready],
+  [], [4], [drive B or D not ready],
   [], [5], [the diskette can be written (1 = yes)],
-  [], [6], [an output: 1 chooses drive A, 0 drive B],
+  [], [6], [an output: 1 chooses drive A or C, 0 drive B or D],
   [], [7], [the index hole: 0 while it passes],
   [\$C002 port B], [0], [1 read, 0 write],
   [], [2], [the step direction: 1 toward track 0, 0 away],
   [], [3], [step: one track each time it goes from 1 to 0],
-  [], [5], [1 chooses the A/B pair],
+  [], [5], [1 chooses the A/B pair, 0 the C/D pair],
   [], [7], [the head: 0 loaded, 1 lifted])
 #ix("PIA")
 

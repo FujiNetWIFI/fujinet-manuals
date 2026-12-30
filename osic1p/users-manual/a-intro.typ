@@ -14,7 +14,7 @@ board plugs in. It does the 610's work, and then some:
 
 - *24K of memory* at addresses 8192 to 32767 (hex \$2000 to \$7FFF), in three blocks of 8K.
   With the 600 board's own 8K, BASIC has 31999 bytes free.#ix("memory")
-- *Two disk drives,* A and B, answering exactly as the 610's mini-floppy interface answers.
+- *Four disk drives,* A to D, answering exactly as the 610's mini-floppy interface answers.
   The ROM's D boots from them, and OS-65D, PICO-DOS and CP/M-65 run from them unchanged. The
   diskettes are files: disk images on the card's microSD or on a server.#ix("disk drives")
 - *The FujiNet itself:* a small computer of its own, joined to your WiFi, which keeps track

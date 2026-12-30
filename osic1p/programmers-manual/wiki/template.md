@@ -193,15 +193,15 @@ page on to `OSI/` in `APPS.IRATA.ONLINE`'s long top folder.
 
 | Register | Bit | Means |
 |---|---|---|
-| $C000 port A | 0 / 4 | drive A / B not ready |
+| $C000 port A | 0 / 4 | drive A or C / B or D not ready |
 | | 1 | not at track 0 |
 | | 5 | writable (1) |
-| | 6 | output: 1 drive A, 0 drive B |
+| | 6 | output: 1 drive A or C, 0 drive B or D |
 | | 7 | index hole: 0 while it passes |
 | $C002 port B | 0 | 1 read, 0 write |
 | | 2 | step direction: 1 toward track 0 |
 | | 3 | step on 1 to 0 |
-| | 5 | 1 the A/B pair |
+| | 5 | 1 the A/B pair, 0 the C/D pair |
 | | 7 | head: 0 loaded |
 
 The ACIA ($C010/$C011) gives the track a byte at a time, 8E1 at 125 kbit/s, 88 µs a byte; a

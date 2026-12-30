@@ -26,7 +26,7 @@ this list against the firmware: 118 commands, every one here.#ix("FujiBus", sub:
     no bytes at all. With the modem off in the FujiNet's settings, it doesn't answer. The card
     has no serial port of its own for it.],
   "DISK": [These are the FujiNet's drive slots 1 to 8, read and written a sector at a time
-    through the pipe. The computer's own drives A and B are slots 1 and 2 seen through the
+    through the pipe. The computer's own drives A to D are slots 1 to 4 seen through the
     floppy interface (Section E).],
   "PRINTER": [What a program writes here becomes pages the FujiNet keeps, to read on its web
     page.],

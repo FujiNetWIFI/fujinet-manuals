@@ -66,7 +66,7 @@
   [Computer], [Ohio Scientific Superboard II or Challenger 1P (Model 600 board), 8K of memory on the board for CONFIG],
   [Connection], [J1, 40 pins, by a straight-through ribbon with DIP-40 plugs; J2 for a 610 or 620 behind the card],
   [Memory], [24K, \$2000-\$7FFF, three blocks of 8K, each switched on and off by CONFIG],
-  [Disk drives], [two (A, B), as the 610's mini-floppy interface: 6820 PIA at \$C000, 6850 ACIA at \$C010; 300 turns a minute],
+  [Disk drives], [four (A to D), as the 610's mini-floppy interface: 6820 PIA at \$C000, 6850 ACIA at \$C010; 300 turns a minute],
   [Disk images], [.65D, 1 to 80 tracks; new disks 40 tracks (90K)],
   [Pipe], [\$C200-\$C203, to the FujiNet],
   [Processor speed], [the stock 0.98 MHz, and the 1.97 MHz speed-up],
